@@ -90,6 +90,7 @@ function NetworksTab() {
   const [flash, setFlash] = useState<{ ok: boolean; msg: string } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [confirmKill, setConfirmKill] = useState<Provider | 'ALL' | null>(null)
+  const [restoreAll, setRestoreAll] = useState(false)
   const [adding, setAdding] = useState(false)
   const [pName, setPName] = useState('')
   const [pSlug, setPSlug] = useState('')
@@ -128,6 +129,16 @@ function NetworksTab() {
     if (r.ok) load()
   }
 
+  const doRestore = async () => {
+    if (!restoreAll) return
+    setBusy('restore')
+    const r = await call('/api/admin/ads/kill', 'POST', { restore: true })
+    note(r.ok, r.msg || '')
+    setBusy(null)
+    setRestoreAll(false)
+    if (r.ok) load()
+  }
+
   const addProvider = async () => {
     setBusy('add')
     const r = await call('/api/admin/ads/providers', 'POST', { name: pName, slug: pSlug, notes: pNotes || undefined })
@@ -150,6 +161,12 @@ function NetworksTab() {
             className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white hover:bg-red-500"
           >
             <PowerOff className="h-4 w-4" /> قاطع الطوارئ — إيقاف الكل
+          </button>
+          <button
+            onClick={() => setRestoreAll(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-500"
+          >
+            <Power className="h-4 w-4" /> إعادة تشغيل الكل
           </button>
         </div>
       </div>
@@ -189,13 +206,28 @@ function NetworksTab() {
       {confirmKill && (
         <Modal title="تأكيد الإيقاف الفوري" onClose={() => setConfirmKill(null)}>
           <p className="mb-5 text-sm text-zinc-300">
-            هتوقف {confirmKill === 'ALL' ? 'كل الشبكات الإعلانية' : `شبكة «${(confirmKill as Provider).name}»`} فورًا على الموقع كله — الشبكة تختفي من serve في نفس اللحظة.
+            هتوقف {confirmKill === 'ALL' ? 'كل الشبكات الإعلانية والإعلانات الداخلية على الموقع' : `شبكة «${(confirmKill as Provider).name}»`} فورًا — تختفي من serve في نفس اللحظة.
           </p>
           <div className="flex justify-end gap-2">
             <button onClick={() => setConfirmKill(null)} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">إلغاء</button>
             <button onClick={doKill} disabled={busy === 'kill'}
               className="flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500 disabled:opacity-50">
               {busy === 'kill' ? <Loader className="h-4 w-4 animate-spin" /> : <PowerOff className="h-4 w-4" />} تأكيد الإيقاف
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {restoreAll && (
+        <Modal title="تأكيد إعادة تشغيل الإعلانات" onClose={() => setRestoreAll(false)}>
+          <p className="mb-5 text-sm text-zinc-300">
+            هتُعاد تشغيل كل الشبكات الإعلانية والإعلانات الداخلية المتوقفة على الموقع كله — الإعلانات ترجع للظهور على serve فورًا.
+          </p>
+          <div className="flex justify-end gap-2">
+            <button onClick={() => setRestoreAll(false)} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">إلغاء</button>
+            <button onClick={doRestore} disabled={busy === 'restore'}
+              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-50">
+              {busy === 'restore' ? <Loader className="h-4 w-4 animate-spin" /> : <Power className="h-4 w-4" />} تأكيد إعادة التشغيل
             </button>
           </div>
         </Modal>

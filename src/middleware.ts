@@ -6,6 +6,19 @@ import { guard } from '@/lib/rateLimit';
 
 const BUILD_SHA = process.env.NEXT_PUBLIC_BUILD_SHA || 'unknown';
 
+// كاش قصير جدًا (5 ثواني) لحالة الصيانة داخل الـisolate: قبل كده كل طلب غير
+// إداري (صفحة/API) كان بيعمل قراءة D1 لـ site settings. مع 5 ثواني تأخير
+// أقصى في تفعيل/إلغاء الصيانة، القراءات بتقل بمئات المرات على الترافيك العالي.
+const MAINT_TTL_MS = 5_000;
+let maintCache: { at: number; on: boolean } | null = null;
+async function isMaintenanceOn(): Promise<boolean> {
+  const now = Date.now();
+  if (maintCache && now - maintCache.at < MAINT_TTL_MS) return maintCache.on;
+  const settings = await getSiteSettingsFresh();
+  maintCache = { at: now, on: !!settings.maintenance_mode };
+  return maintCache.on;
+}
+
 /**
  * لاند بيدج الصيانة — HTML مستقل بلا أي طلبات خارجية حرجة (الخط وحده optional):
  * أورورا متحركة + حلقات 3D + نجوم + عداد تنازلي حي (Flip) + فتح تلقائي عند الانتهاء.
@@ -201,8 +214,7 @@ export async function middleware(request: NextRequest) {
       path === '/maintenance';
     if (!bypass) {
       try {
-        const settings = await getSiteSettingsFresh();
-        if (settings.maintenance_mode) {
+        if (await isMaintenanceOn()) {
           const until = await getMaintenanceUntil();
           const stillActive = !until || Date.now() < until;
           if (stillActive) {
@@ -224,8 +236,12 @@ export async function middleware(request: NextRequest) {
   if (username && password) {
     const authHeader = request.headers.get('authorization');
     if (authHeader && authHeader.startsWith('Basic ')) {
-      const base64 = authHeader.slice('Basic '.length);
-      const decoded = atob(base64);
+      const base64 = authHeader.slice('Basic '.length).trim();
+      // atob بيرمي InvalidCharacterError لو الهيدر مش base64 صالح — من غير
+      // try/catch كان أي طلب بهيدر Authorization مشوّه بيطلّع 500 على كل
+      // مسارات /admin و/api/admin بدل ما يكمّل لفحص الجلسة.
+      let decoded = '';
+      try { decoded = atob(base64); } catch { decoded = ''; }
       const colonIndex = decoded.indexOf(':');
       if (colonIndex !== -1) {
         const userOk = await safeEqual(decoded.slice(0, colonIndex), username);
@@ -244,6 +260,16 @@ export async function middleware(request: NextRequest) {
     }
   } catch (error) {
     console.error('D1 auth check failed:', error);
+  }
+
+  // واجهات /api/admin لازم ترجّع 401 JSON: الـredirect كان بيخلّي fetch() يتبع
+  // التحويل ويستلم صفحة /login (HTML) فيفشل res.json() والواجهة تبان "الزرار
+  // مابيشتغلش" من غير أي رسالة (مثلًا لما الجلسة تنتهي وأنت في لوحة التحكم).
+  if (request.nextUrl.pathname.startsWith('/api/admin')) {
+    return NextResponse.json(
+      { error: 'Unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
+    );
   }
 
   return NextResponse.redirect(

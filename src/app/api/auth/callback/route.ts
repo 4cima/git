@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { handleAuthCallback, SESSION_COOKIE, SESSION_MAX_AGE } from '@/lib/auth-server';
 import { signPlayerToken } from '@/lib/player-bridge';
 import { guard } from '@/lib/rateLimit';
+import { isSafeNext, isStreamUrl } from '@/lib/safe-next';
 
 export async function GET(req: NextRequest) {
   // نفس دلو /api/auth/google — الفحص الأول في handleAuthCallback هو حالة
@@ -21,21 +22,32 @@ export async function GET(req: NextRequest) {
   // Post-login redirect target — validated on read (stream, 4cima.com or
   // relative path starting with "/" only; open-redirect protection).
   const rawNext = req.cookies.get('auth_next')?.value || '';
-  const nextOk = !!rawNext && /^(https:\/\/(www\.)?4cima\.(stream|com)\/|\/)/i.test(rawNext);
-  const toStream = !!rawNext && /^https:\/\/(www\.)?4cima\.stream\//i.test(rawNext);
+  const nextOk = isSafeNext(rawNext);
+  const toStream = nextOk && isStreamUrl(rawNext);
   const display = result.user?.name?.trim() || '';
-  const avatarUrl = (result.user?.avatar_url || '').trim();
+  // الصورة بتتبعت في الـURL — نقبل بس رابط https قصير (صورة Google). صورة
+  // data:URL المرفوعة من المستخدم (حتى 1MB base64) كانت بتنفخ الرابط والتوكن
+  // لمئات الكيلوبايت فيرفضه 4cima.stream/الحافة (414/431) ويتكسر الرجوع للمشغّل.
+  const rawAvatar = (result.user?.avatar_url || '').trim();
+  const avatarUrl = /^https:\/\//i.test(rawAvatar) && rawAvatar.length <= 512 ? rawAvatar : '';
   let target = '/';
-  if (nextOk && rawNext) {
+  if (nextOk) {
     if (toStream) {
       // Back to the player: display name + avatar (public values) plus the
       // short-lived signed player bridge token for the watch-page heart.
-      const extra = new URLSearchParams();
-      if (display) extra.set('who', display);
-      if (avatarUrl) extra.set('avatar', avatarUrl);
-      try { extra.set('pt', await signPlayerToken(result.user!)); } catch { /* no bridge */ }
-      const qs = extra.toString();
-      target = rawNext + (qs ? (rawNext.includes('?') ? '&' : '?') + qs : '');
+      // بنبني الرابط بـURL بدل لصق نص — عشان لو فيه #fragment ما تنزلقش
+      // الباراميترات جواه.
+      try {
+        const u = new URL(rawNext);
+        if (display) u.searchParams.set('who', display);
+        if (avatarUrl) u.searchParams.set('avatar', avatarUrl);
+        try {
+          u.searchParams.set('pt', await signPlayerToken({ ...result.user!, avatar_url: avatarUrl }));
+        } catch { /* no bridge */ }
+        target = u.toString();
+      } catch {
+        target = '/';
+      }
     } else {
       target = rawNext;
     }

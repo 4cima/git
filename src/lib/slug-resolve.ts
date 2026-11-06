@@ -28,13 +28,17 @@ export async function resolveCanonicalSlug(
   table: DetailsTable
 ): Promise<string | null> {
   const tmdbId = extractTmdbIdFromSlug(slug)
+  // ORDER BY (slug = ?) DESC: لو فيه تطابق سلاج مباشر وصف تاني بيطابق tmdb_id
+  // (مثلًا سلاج رقمي يتصادف مع tmdb_id لعمل تاني) نرجّع التطابق المباشر دايمًا؛
+  // من غير الترتيب كان LIMIT 1 بيختار صف عشوائي منهم.
   const row = await executeFirst<{ slug: string }>(
     `SELECT slug FROM ${table}
      WHERE (slug = ? OR tmdb_id = ?)
        AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
        ${qualityGate(table)}
+     ORDER BY (slug = ?) DESC
      LIMIT 1`,
-    [slug, tmdbId ?? -1]
+    [slug, tmdbId ?? -1, slug]
   )
   return row?.slug ?? null
 }

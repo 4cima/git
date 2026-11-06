@@ -22,8 +22,9 @@ export async function GET(
             WHERE (slug = ? OR tmdb_id = ?)
               AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
               AND release_year IS NOT NULL AND release_year >= 2000
+            ORDER BY (slug = ?) DESC
             LIMIT 1`,
-      [slug, tmdbId ?? -1]
+      [slug, tmdbId ?? -1, slug]
     )
     
     if (!movie) {

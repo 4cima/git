@@ -46,7 +46,7 @@ requiredKeys.forEach(key => {
 })
 
 export const FLAGS = {
-  ADS_ENABLED: true,
+  ADS_ENABLED: false,
 }
 
 // re-export for backwards compatibility & tests

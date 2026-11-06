@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { FLAGS } from '../../../lib/constants'
+import { useAdsEnabled } from '../../../lib/adsRuntime'
 import { buildAdsterraSnippet, mountAdInto, unmountAd } from './adsterraQueue'
 import type { AdRecord } from '@/data/ads/4cima.com'
 
@@ -43,6 +43,7 @@ export const AdsterraBanner = ({
   const boxRef = useRef<HTMLDivElement>(null)   // reserved box (final displayed size)
   const stageRef = useRef<HTMLDivElement>(null) // ad mount point @ original px size, scaled
   const [failed, setFailed] = useState(false)
+  const adsOn = useAdsEnabled() // البوابة الرئيسية + قاطع وقت التشغيل
   const fail = useCallback(() => {
     setFailed(true)
     onFailure?.()
@@ -50,20 +51,20 @@ export const AdsterraBanner = ({
 
   useEffect(() => {
     const el = stageRef.current
-    if (!el || !FLAGS.ADS_ENABLED) return
+    if (!el || !adsOn) return
     mountAdInto(el, buildAdsterraSnippet(ad.key, ad.width, ad.height))
     return () => {
       // unmountAd يلغي أي تركيب قيد الانتظار في الطابور لهذه الحاوية
       // قبل تفريغها — يمنع تكرار الـ iframe مع StrictMode/إعادة التركيب
       unmountAd(el)
     }
-  }, [ad.key, ad.width, ad.height])
+  }, [ad.key, ad.width, ad.height, adsOn])
 
   /* كشف فشل الإعلان — راجع التوثيق أعلاه */
   /* كشف فشل الإعلان — راجع التوثيق أعلاه */
   useEffect(() => {
     const stage = stageRef.current
-    if (!stage || !FLAGS.ADS_ENABLED) return
+    if (!stage || !adsOn) return
 
     const timers: number[] = []
     const scheduled = new WeakSet<HTMLIFrameElement>()
@@ -126,7 +127,7 @@ export const AdsterraBanner = ({
       timers.forEach((t) => window.clearTimeout(t))
       mo.disconnect()
     }
-  }, [ad.key, ad.width, ad.height, fail])
+  }, [ad.key, ad.width, ad.height, fail, adsOn])
 
   // Apply the scale BEFORE paint so the ad is never visible cropped, and keep
   // the box's height fixed (aspect-ratio already reserves it) — zero layout shift.
@@ -145,10 +146,10 @@ export const AdsterraBanner = ({
     const ro = new ResizeObserver(apply)
     ro.observe(box)
     return () => ro.disconnect()
-  }, [ad.width, ad.height])
+  }, [ad.width, ad.height, adsOn])
 
   /* عند الفشل: الصندوق يبقى بمقاسه (visibility:hidden) — لا اختفاء يزق المحتوى (CLS) */
-  if (!FLAGS.ADS_ENABLED) return null
+  if (!adsOn) return null
 
   return (
     <div
@@ -188,7 +189,8 @@ const FRAME_Y = 'rounded-2xl bg-gradient-to-b from-blue-500/60 via-slate-700/70 
 export function AdFrame({ ad, variant }: { ad: AdRecord; variant: 'x' | 'y' }) {
   const [failed, setFailed] = useState(false)
   const onFailure = useCallback(() => setFailed(true), [])
-  if (!FLAGS.ADS_ENABLED) return null
+  const adsOn = useAdsEnabled()
+  if (!adsOn) return null
   // زون معطّلة من ملف البيانات (enabled: false) → لا صندوق ولا سكربت إطلاقًا
   if (ad.enabled === false) return null
   if (variant === 'y') {

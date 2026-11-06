@@ -27,8 +27,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
      WHERE (slug = ? OR tmdb_id = ?)
        AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
      AND release_year IS NOT NULL AND release_year >= 2000
+     ORDER BY (slug = ?) DESC
      LIMIT 1`,
-    [slug, tmdbId]
+    [slug, tmdbId, slug]
   )
   // العمل غير موجود → 404 فعلي (كان يُرجع { title: 'فيلم غير موجود' } مع HTTP 200 — سبب الـ soft 404)
   if (!movie) notFound()
@@ -120,8 +121,9 @@ export default async function MovieDetails({ params }: PageProps) {
      WHERE (slug = ? OR tmdb_id = ?)
        AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
      AND release_year IS NOT NULL AND release_year >= 2000
+     ORDER BY (slug = ?) DESC
      LIMIT 1`,
-    [slug, tmdbId]
+    [slug, tmdbId, slug]
   )
   if (!movieData) notFound()
   if (movieData.slug && movieData.slug !== slug) {

@@ -104,6 +104,10 @@ export async function handleAuthCallback(req: NextRequest) {
   const googleSub = (payload.sub as string) || '';
   const email     = ((payload.email as string) || '').toLowerCase();
   if (!googleSub || !email) return null;
+  // إيميل غير مُتحقَّق منه = ممكن حد يسجّل بإيميل مش بتاعه (خصوصًا حسابات
+  // Workspace) ويطابق ADMIN_EMAILS فيبقى أدمن. جوجل بترجّع email_verified
+  // true لحسابات Gmail العادية، فالفحص مش بيأثر على المستخدمين الحقيقيين.
+  if (payload.email_verified === false || payload.email_verified === 'false') return null;
 
   const userId = `google:${googleSub}`;
   const name   = (payload.name    as string) || '';
@@ -126,8 +130,22 @@ export async function handleAuthCallback(req: NextRequest) {
     [userId, email, name, avatar, role, now, now],
   );
 
+  // كان الـUPDATE القديم بيكتب فوق name/avatar_url/role في كل تسجيل دخول:
+  //  - الاسم اللي المستخدم غيّره من الإعدادات (وعليه كولداون 24 ساعة) بيرجع
+  //    لاسم جوجل مع كل دخول.
+  //  - الصورة المرفوعة (data:URL) بتتمسح وترجع لصورة جوجل.
+  //  - المشرف (supervisor) بيتخفّض لـ user في كل دخول، فصلاحياته بتضيع.
+  // دلوقتي: الاسم يتعبّى من جوجل بس لو فاضي؛ الصورة تتحدّث من جوجل بس لو
+  // فاضية أو أصلها رابط https (يعني مش مرفوعة يدويًا)؛ الدور: أدمن لو الإيميل
+  // في ADMIN_EMAILS، ولو كان أدمن وشالوه من القايمة ينزل user، وغير كده
+  // الدور الحالي (user/supervisor) يفضل زي ما هو.
   await executeAll(
-    `UPDATE users SET name = ?, avatar_url = ?, role = ?, last_login_at = ? WHERE id = ?`,
+    `UPDATE users SET
+       name       = CASE WHEN name IS NULL OR TRIM(name) = '' THEN ? ELSE name END,
+       avatar_url = CASE WHEN avatar_url IS NULL OR avatar_url = '' OR avatar_url LIKE 'https://%' THEN ? ELSE avatar_url END,
+       role       = CASE WHEN ? = 'admin' THEN 'admin' WHEN role = 'admin' THEN 'user' ELSE role END,
+       last_login_at = ?
+     WHERE id = ?`,
     [name, avatar, role, now, userId],
   );
 

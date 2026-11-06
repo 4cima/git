@@ -33,20 +33,31 @@ const ALLOWED_COMMANDS: Record<string, { cmd: string; args: string[]; risk: 'low
 
 export async function POST(request: NextRequest) {
   try {
-    const { action, confirm } = await request.json()
-
-    // الطبقة 1: حارس الإدارة (نفس باقي الـAPIs)
+    // الطبقة 1: حارس الإدارة (نفس باقي الـAPIs) — قبل قراءة الـbody عشان
+    // الطلب غير المصرّح بيتقفل فورًا من غير ما نحلل مدخلاته.
     const denied = await requireAdmin(request)
     if (denied) return denied
 
-    // الطبقة 2: كلمة سر العمليات
+    const parsed = (await request.json().catch(() => null)) as { action?: unknown; confirm?: unknown } | null
+    const action = typeof parsed?.action === 'string' ? parsed.action : ''
+    const confirm = Boolean(parsed?.confirm)
+
+    // الطبقة 2: كلمة سر العمليات — fail-closed: لو OPERATIONS_PANEL_PASSWORD
+    // مش متظبط، الكود القديم كان بيقارن الهيدر الفاضي بنص فاضي (safeEqual('', ''))
+    // فيعدّي! دلوقتي غياب الكلمة في البيئة = رفض دايمًا.
+    const expectedPassword = process.env.OPERATIONS_PANEL_PASSWORD ?? ''
+    if (!expectedPassword)
+      return NextResponse.json({ error: 'لوحة العمليات غير مفعّلة (OPERATIONS_PANEL_PASSWORD غير مضبوط)' }, { status: 503 })
     const opsPassword = request.headers.get('x-operations-password') ?? ''
-    const passwordOk = await safeEqual(opsPassword, process.env.OPERATIONS_PANEL_PASSWORD ?? '')
+    const passwordOk = opsPassword.length > 0 && (await safeEqual(opsPassword, expectedPassword))
     if (!passwordOk)
       return NextResponse.json({ error: 'كلمة سر العمليات غير صحيحة' }, { status: 403 })
 
-    // الطبقة 3: أمر مسموح فقط
-    const commandConfig = ALLOWED_COMMANDS[action]
+    // الطبقة 3: أمر مسموح فقط — hasOwn: ALLOWED_COMMANDS[action] كان بيرجّع
+    // دوال Object.prototype لو action = "constructor" / "toString".
+    const commandConfig = Object.prototype.hasOwnProperty.call(ALLOWED_COMMANDS, action)
+      ? ALLOWED_COMMANDS[action]
+      : undefined
     if (!commandConfig) return NextResponse.json({ error: 'أمر غير مسموح' }, { status: 400 })
 
     if (commandConfig.risk === 'high' && !confirm)

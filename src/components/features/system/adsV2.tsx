@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { ADS_V2, hasScriptSrc } from '@/config/adsV2'
-import { FLAGS } from '@/lib/constants'
+import { useAdsEnabled } from '@/lib/adsRuntime'
 import { isHostAllowed } from '@/lib/adsAllowlist'
 import { AdsterraBanner } from './AdsterraBanner'
 import { getAdByNum } from '@/data/ads/4cima.com'
@@ -140,7 +140,8 @@ export function NetSlot({
   minHeight?: number
   className?: string
 }) {
-  if (!FLAGS.ADS_ENABLED) return null
+  const adsOn = useAdsEnabled() // البوابة الرئيسية + قاطع وقت التشغيل (adsRuntime)
+  if (!adsOn) return null
   if (!scriptSrc.trim()) return null
   return (
     <SnippetBox
@@ -168,13 +169,15 @@ function MonetagTag({ zoneId, scriptSrc, guard }: { zoneId: string; scriptSrc: s
 
 /** Monetag Vignette Banner — بعرض الشاشة (أعلى الصفحات + تحت هيرو الرئيسية) */
 export function VignetteSlot({ guard = 'vignette' }: { guard?: string }) {
-  if (!FLAGS.ADS_ENABLED) return null
+  const adsOn = useAdsEnabled() // البوابة الرئيسية + قاطع وقت التشغيل (adsRuntime)
+  if (!adsOn) return null
   return <MonetagTag zoneId={ADS_V2.vignette.zoneId} scriptSrc={ADS_V2.vignette.scriptSrc} guard={guard} />
 }
 
 /** Monetag In-Page Push — محل 160×600 سايدبار التفاصيل (عمودي) */
 export function InPagePushSlot() {
-  if (!FLAGS.ADS_ENABLED) return null
+  const adsOn = useAdsEnabled() // البوابة الرئيسية + قاطع وقت التشغيل (adsRuntime)
+  if (!adsOn) return null
   return <MonetagTag zoneId={ADS_V2.inPagePush.zoneId} scriptSrc={ADS_V2.inPagePush.scriptSrc} guard="inpage-push" />
 }
 
@@ -189,7 +192,8 @@ export function NativeCardSlot({
   /** تجاوز الارتفاع المحجوز الافتراضي (240/260) — للمواضع الصغيرة */
   minHeight?: number
 }) {
-  if (!FLAGS.ADS_ENABLED) return null
+  const adsOn = useAdsEnabled() // البوابة الرئيسية + قاطع وقت التشغيل (adsRuntime)
+  if (!adsOn) return null
   if (!ADS_V2.native.scriptSrc.trim()) return <>{legacy}</>
   const hash = ADS_V2.native.scriptSrc.match(/\/([0-9a-f]{16,64})\/invoke\.js/)?.[1]
   return (
@@ -223,7 +227,9 @@ export function MultiTagSlot({
   className?: string
   minHeight?: number
 }) {
-  if (!FLAGS.ADS_ENABLED) return legacy ?? null
+  // الإعلانات متوقفة مؤقتًا: لا شيء إطلاقًا — حتى الـlegacy لا يُعرض
+  const adsOn = useAdsEnabled() // البوابة الرئيسية + قاطع وقت التشغيل (adsRuntime)
+  if (!adsOn) return null
   if (!hasScriptSrc(ADS_V2.multiTag)) return <>{legacy}</>
   return (
     <SnippetBox
@@ -241,9 +247,10 @@ export function MultiTagSlot({
 
 /** Social Bar (Adsterra) — تاج عالمي يُحقن بعد أول رسمة + idle */
 function SocialBarAd() {
+  const adsOn = useAdsEnabled()
   useEffect(() => {
     const scriptSrc = ADS_V2.socialBar.scriptSrc
-    if (!FLAGS.ADS_ENABLED || !scriptSrc.trim()) return
+    if (!adsOn || !scriptSrc.trim()) return
     if (document.querySelector('script[src*="professionalsusceptible.com/6b/2d"]')) return
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
@@ -255,21 +262,22 @@ function SocialBarAd() {
     }
     if (document.readyState === 'complete') onLoaded()
     else window.addEventListener('load', onLoaded, { once: true })
-  }, [])
+  }, [adsOn])
   return null
 }
 
 /** Video Slider (HilltopAds) — يُحقن بعد مهلة (45 ثانية افتراضيًا) */
 function VideoSliderAd() {
+  const adsOn = useAdsEnabled()
   useEffect(() => {
     const { scriptSrc, zoneId } = ADS_V2.videoSlider
-    if (!FLAGS.ADS_ENABLED || !scriptSrc.trim()) return
+    if (!adsOn || !scriptSrc.trim()) return
     if (document.querySelector('script[data-zone="' + zoneId + '"]')) return
     const timer = window.setTimeout(() => {
       injectScriptTo(document.body, scriptSrc, zoneId)
     }, ADS_V2.videoSlider.delayMs)
     return () => clearTimeout(timer)
-  }, [])
+  }, [adsOn])
   return null
 }
 
@@ -279,8 +287,9 @@ function VideoSliderAd() {
  * والسكربت نفسه بيفتح داخل ضغطة حقيقية بتردد داشبورد مونتاج. */
 function MonetagPopunderSiteWide() {
   const pathname = usePathname()
+  const adsOn = useAdsEnabled()
   useEffect(() => {
-    if (!FLAGS.ADS_ENABLED) return
+    if (!adsOn) return
     const cfg = ADS_V2.popunderWide
     if (!cfg.scriptUrl.trim() || !cfg.zoneId) return
     // تفاصيل الأفلام/المسلسلات = ملك طابور المشاهدة (هيلتوب) — مونتاج يستثنيها
@@ -292,7 +301,7 @@ function MonetagPopunderSiteWide() {
     s.dataset.zone = cfg.zoneId
     s.src = cfg.scriptUrl
     document.body.appendChild(s)
-  }, [pathname])
+  }, [pathname, adsOn])
   return null
 }
 
@@ -315,6 +324,7 @@ export function StickyBottomAd() {
   const [closed, setClosed] = useState(false)
   const [failed, setFailed] = useState(false)
   const [filled, setFilled] = useState(false)
+  const adsOn = useAdsEnabled()
   const fillProbeRef = useRef<HTMLDivElement>(null)
   const onFailure = useCallback(() => setFailed(true), [])
 
@@ -332,7 +342,7 @@ export function StickyBottomAd() {
     return () => window.clearInterval(id)
   }, [closed, failed, filled])
 
-  if (closed || failed || !FLAGS.ADS_ENABLED) return null
+  if (closed || failed || !adsOn) return null
   if (!hasScriptSrc(ADS_V2.stickyMobile)) return null
 
   return (

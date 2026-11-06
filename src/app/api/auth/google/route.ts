@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { beginGoogleAuth } from '@/lib/auth-server';
 import { guard } from '@/lib/rateLimit';
+import { isSafeNext } from '@/lib/safe-next';
 
 export async function GET(req: NextRequest) {
   // حد بداية تسجيل الدخول — نفس دلو callback (20/دقيقة لكل IP) فمحاولة دخول
@@ -13,10 +14,11 @@ export async function GET(req: NextRequest) {
   const isLocalhost = origin.includes('localhost') || origin.includes('127.0.0.1');
 
   // Optional post-login redirect target. Allowed: 4cima.stream, 4cima.com
-  // (absolute) or a relative path starting with "/" — anything else is
-  // rejected (open-redirect protection). Stored in a short-lived httpOnly cookie.
+  // (absolute) or a relative path starting with a single "/" — anything else
+  // (including "//host" and "/\host") is rejected (open-redirect protection).
+  // Stored in a short-lived httpOnly cookie.
   const next = req.nextUrl.searchParams.get('next') || '';
-  if (next && /^(https:\/\/(www\.)?4cima\.(stream|com)\/|\/)/i.test(next)) {
+  if (isSafeNext(next)) {
     res.cookies.set('auth_next', next, {
       httpOnly: true,
       secure:   !isLocalhost,

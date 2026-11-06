@@ -21,8 +21,15 @@ export async function GET(
     // المرحلة 2 بند 3: احتياط tmdb_id لأي صيغة سلاج (رقم / w-{id}-{year} / {كلمات}-{id})
     const tmdbId = extractTmdbIdFromSlug(slug)
     const series = await executeFirst(
-      'SELECT * FROM tv_series WHERE (slug = ? OR tmdb_id = ?) LIMIT 1',
-      [slug, tmdbId ?? -1]
+      // نفس بوابة العرض المستخدمة في صفحة المسلسل (clean/approved + سنة ≥ 2000):
+      // المسار ده كان بيرجّع حتى المسلسلات المحجوبة (blocked) لأي حد يعرف الـslug.
+      `SELECT * FROM tv_series
+        WHERE (slug = ? OR tmdb_id = ?)
+          AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
+          AND first_air_year IS NOT NULL AND first_air_year >= 2000
+        ORDER BY (slug = ?) DESC
+        LIMIT 1`,
+      [slug, tmdbId ?? -1, slug]
     )
     
     if (!series) {

@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
      WHERE (slug = ? OR tmdb_id = ?)
        AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
      AND first_air_year IS NOT NULL AND first_air_year >= 2000
-     LIMIT 1`, [slug, tmdbId]
+     ORDER BY (slug = ?) DESC
+     LIMIT 1`, [slug, tmdbId, slug]
   )
   // العمل غير موجود → 404 فعلي (كان يُرجع { title: 'مسلسل غير موجود' } مع HTTP 200 — سبب الـ soft 404)
   if (!series) notFound()
@@ -118,8 +119,9 @@ export default async function SeriesDetails({ params }: PageProps) {
      WHERE (slug = ? OR tmdb_id = ?)
        AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
      AND first_air_year IS NOT NULL AND first_air_year >= 2000
+     ORDER BY (slug = ?) DESC
      LIMIT 1`,
-    [slug, tmdbId]
+    [slug, tmdbId, slug]
   )
   if (!seriesData) notFound()
   if (seriesData.slug && seriesData.slug !== slug) {

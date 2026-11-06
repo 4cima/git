@@ -472,7 +472,7 @@ export const VideoPlayer = ({ url, subtitles = [], introStart, introEnd, title, 
           {isYouTube && (
             <Button
               variant="primary"
-              onClick={() => window.open(watchUrl, '_blank')}
+              onClick={() => window.open(watchUrl, '_blank', 'noopener,noreferrer')}
             >
               {lang === 'ar' ? 'المشاهدة على يوتيوب' : 'Watch on YouTube'}
             </Button>

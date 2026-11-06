@@ -12,9 +12,12 @@ export async function GET(
        (يحفظ حظوظ أي صيغة قديمة/احتياطية، وبالنهاية يعمل النداء للسلاج المخزّن). */
     const canonical = await resolveCanonicalSlug(slug, 'movies').catch(() => null)
     const target = canonical || slug
-    const searchParams = request.nextUrl.searchParams
-    const limit = searchParams.get('limit') || '8'
-    const response = await fetch(`${WORKER_URL}/api/movies/${target}/cast?limit=${limit}`)
+    // limit: عدد صحيح 1..50 فقط — القيمة الخام كانت بتتمرّر للـworker كما هي
+    const rawLimit = Number.parseInt(request.nextUrl.searchParams.get('limit') || '8', 10)
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 50) : 8
+    // encodeURIComponent: Next بيفك ترميز الـslug (%2e%2e%2f → ../) فكان ممكن
+    // يتحوّل الطلب لمسار تاني في الـworker. الترميز بيخلّيه جزء مسار واحد.
+    const response = await fetch(`${WORKER_URL}/api/movies/${encodeURIComponent(target)}/cast?limit=${limit}`)
     if (!response.ok) return NextResponse.json({ data: [] }, { status: 200 })
     const data = await response.json()
     return NextResponse.json(data)

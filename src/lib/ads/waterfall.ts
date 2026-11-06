@@ -18,7 +18,7 @@
  */
 
 import { isHostAllowed } from '@/lib/adsAllowlist'
-import { FLAGS } from '@/lib/constants'
+import { adsAllowedNow, onAdsEnabled } from '@/lib/adsRuntime'
 import { ADS_V2 } from '@/config/adsV2'
 
 const WF_KEY = 'ads_wf_v2'
@@ -105,7 +105,7 @@ function injectPopunder(net: NetworkId, cfg: { scriptUrl: string; zoneId: string
  */
 export function watchFlowStart(): { fired: boolean; waitForMs: number } {
   if (typeof window === 'undefined') return { fired: false, waitForMs: 0 }
-  if (!FLAGS.ADS_ENABLED) return { fired: false, waitForMs: 0 }
+  if (!adsAllowedNow()) return { fired: false, waitForMs: 0 }
 
   const state = readState()
   state.clicks += 1
@@ -168,8 +168,13 @@ let preArmedOnce = false
  */
 export function preArmPopunder(): void {
   if (preArmedOnce || typeof window === 'undefined') return
+  // لو رد قاطع الإعلانات لسه ما وصلش (أو الإعلانات مقفولة): نأجّل التسليح لحد ما
+  // تتأكد إنها مسموحة — من غير ما نعلّم preArmedOnce، وإلا مش هيتسلّح أبدًا.
+  if (!adsAllowedNow()) {
+    onAdsEnabled(preArmPopunder)
+    return
+  }
   preArmedOnce = true
-  if (!FLAGS.ADS_ENABLED) return
   const state = readState()
   for (const net of ['hilltop', 'monetag'] as NetworkId[]) {
     if (state.fired[net]) continue

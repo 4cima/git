@@ -2,14 +2,23 @@ import { NextRequest, NextResponse } from 'next/server'
 import { executeAll, executeFirst } from '@/lib/db'
 import { getCurrentUser } from '@/lib/auth-server'
 import { validateUsername, canChangeUsername } from '@/lib/usernameValidator'
+import { guard } from '@/lib/rateLimit'
 
 export async function PUT(request: NextRequest) {
+  const limited = guard(request, 'profile-update', 20)
+  if (limited) return limited
   const user = await getCurrentUser(request)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { username, avatar_url } = await request.json()
+  // request.json() من غير catch كان بيرمي على body فاضي/مشوّه فيرجّع 500
+  const parsed = await request.json().catch(() => null) as { username?: unknown; avatar_url?: unknown } | null
+  if (!parsed || typeof parsed !== 'object') {
+    return NextResponse.json({ error: 'طلب غير صالح' }, { status: 400 })
+  }
+  const username = typeof parsed.username === 'string' ? parsed.username : ''
+  const avatar_url = typeof parsed.avatar_url === 'string' ? parsed.avatar_url : null
 
-  if (!username?.trim()) {
+  if (!username.trim()) {
     return NextResponse.json({ error: 'اسم المستخدم مطلوب' }, { status: 400 })
   }
 
@@ -21,6 +30,12 @@ export async function PUT(request: NextRequest) {
   const avatar = avatar_url || null
   if (avatar && !avatar.startsWith('https://') && !SAFE_AVATAR_DATA_URL.test(avatar)) {
     return NextResponse.json({ error: 'صيغة الصورة غير مدعومة — المسموح: JPG أو PNG أو WebP' }, { status: 400 })
+  }
+  // سقف الحجم: upload-avatar بيحدّ الملف بـ1MB (≈1.4MB كـbase64) لكن المسار ده
+  // كان بيقبل data:URL بأي حجم — صف مستخدم ضخم بيتقرأ في كل getCurrentUser.
+  const MAX_AVATAR_CHARS = 1_500_000
+  if (avatar && (avatar.length > MAX_AVATAR_CHARS || (avatar.startsWith('https://') && avatar.length > 512))) {
+    return NextResponse.json({ error: 'الصورة كبيرة جدًا' }, { status: 413 })
   }
 
   const trimmed = username.trim()

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { killSession, SESSION_COOKIE } from '@/lib/auth-server';
+import { isSafeNext, isStreamUrl } from '@/lib/safe-next';
 
 export async function GET(req: NextRequest) {
   await killSession(req);
@@ -8,8 +9,8 @@ export async function GET(req: NextRequest) {
   // so no stale identity remains in the URL.
   const next = req.nextUrl.searchParams.get('next') || '';
   let target = '/';
-  if (next && /^(https:\/\/(www\.)?4cima\.(stream|com)\/|\/)/i.test(next)) {
-    if (/^https:\/\/(www\.)?4cima\.stream\//i.test(next)) {
+  if (isSafeNext(next)) {
+    if (isStreamUrl(next)) {
       try {
         const u = new URL(next);
         u.searchParams.delete('who');

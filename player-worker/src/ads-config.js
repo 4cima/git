@@ -18,7 +18,7 @@
  */
 
 export const STREAM_ADS = {
-  enabled: true,
+  enabled: false,
 
   // بانرات أدستيرا — حساب 4cima.stream (6022089) — زونات من
   // المصدر الرسمي src/data/ads/4cima.stream.ts (الإعلانات رقم 4/1/6/3).

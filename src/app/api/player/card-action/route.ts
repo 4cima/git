@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { executeAll, executeFirst } from '@/lib/db';
 import { bearerFrom, playerCors, verifyPlayerToken } from '@/lib/player-bridge';
 import { guard } from '@/lib/rateLimit';
+import { parseCardItem, contentTypeFamily } from '@/lib/user-input';
 
 export const runtime = 'nodejs'
 
@@ -25,37 +26,38 @@ export async function POST(req: NextRequest) {
   if (!payload) return withCors({ error: 'Unauthorized' }, req, 401);
 
   const body = await req.json().catch(() => null);
-  if (!body?.content_type || !body?.tmdb_id) {
-    return withCors({ error: 'Bad request' }, req, 400);
-  }
-  const { content_type, tmdb_id, title, poster_path } = body;
+  const item = parseCardItem(body);
+  if (!item) return withCors({ error: 'Bad request' }, req, 400);
+  const { content_type, tmdb_id, title, poster_path } = item;
   const uid = payload.uid;
+  const fam = contentTypeFamily(content_type);
+  const ph = fam.map(() => '?').join(',');
 
   const fav = await executeFirst<{ id: number }>(
-    `SELECT id FROM favorites WHERE user_id=? AND content_type=? AND tmdb_id=?`,
-    [uid, content_type, tmdb_id],
+    `SELECT id FROM favorites WHERE user_id=? AND content_type IN (${ph}) AND tmdb_id=?`,
+    [uid, ...fam, tmdb_id],
   );
   if (fav) {
     await executeAll(
-      `DELETE FROM favorites WHERE user_id=? AND content_type=? AND tmdb_id=?`,
-      [uid, content_type, tmdb_id],
+      `DELETE FROM favorites WHERE user_id=? AND content_type IN (${ph}) AND tmdb_id=?`,
+      [uid, ...fam, tmdb_id],
     );
     await executeAll(
       `INSERT OR IGNORE INTO completed_watch (user_id, content_type, tmdb_id, title, poster_path)
        VALUES (?,?,?,?,?)`,
-      [uid, content_type, tmdb_id, title || null, poster_path || null],
+      [uid, content_type, tmdb_id, title, poster_path],
     );
     return withCors({ ok: true, newState: 'completed' }, req);
   }
 
   const comp = await executeFirst<{ id: number }>(
-    `SELECT id FROM completed_watch WHERE user_id=? AND content_type=? AND tmdb_id=?`,
-    [uid, content_type, tmdb_id],
+    `SELECT id FROM completed_watch WHERE user_id=? AND content_type IN (${ph}) AND tmdb_id=?`,
+    [uid, ...fam, tmdb_id],
   );
   if (comp) {
     await executeAll(
-      `DELETE FROM completed_watch WHERE user_id=? AND content_type=? AND tmdb_id=?`,
-      [uid, content_type, tmdb_id],
+      `DELETE FROM completed_watch WHERE user_id=? AND content_type IN (${ph}) AND tmdb_id=?`,
+      [uid, ...fam, tmdb_id],
     );
     return withCors({ ok: true, newState: 'neutral' }, req);
   }
@@ -63,7 +65,7 @@ export async function POST(req: NextRequest) {
   await executeAll(
     `INSERT OR IGNORE INTO favorites (user_id, content_type, content_id, tmdb_id, title, poster_path)
      VALUES (?,?,?,?,?,?)`,
-    [uid, content_type, 0, tmdb_id, title || null, poster_path || null],
+    [uid, content_type, 0, tmdb_id, title, poster_path],
   );
   return withCors({ ok: true, newState: 'favorite' }, req);
 }
