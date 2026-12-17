@@ -2,7 +2,7 @@
 
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { useState, useRef, useMemo, memo, useEffect } from 'react'
+import { useState, useRef, useMemo, memo } from 'react'
 import { Home, Film, Tv, Menu, X, LogIn, User, LogOut, ChevronDown, Settings } from 'lucide-react'
 import { UserMenu } from './UserMenu'
 import { useAuth } from '@/hooks/useAuth'
@@ -19,14 +19,13 @@ export const QuantumNavbar = memo(() => {
   const { user, profile, signOut } = useAuth()
   // داخل تطبيق فور سيما فقط (الـUA فيه بصمة FourCimaApp) — لعنصر إعدادات التطبيق
   const isApp = typeof navigator !== 'undefined' && /FourCimaApp/.test(navigator.userAgent)
-  // Full current path (+query) so the login link returns to the same page.
-  // Resolved client-side only (useSearchParams would force a CSR bailout and
-  // break static prerendering of pages using the navbar).
-  const [loginHref, setLoginHref] = useState('/login')
-  useEffect(() => {
-    const next = (window.location.pathname + window.location.search) || '/'
-    setLoginHref(`/login?next=${encodeURIComponent(next)}`)
-  }, [])
+  // رابط الدخول ثابت (/login) — مسار الرجوع بيتحفظ وقت الضغط فقط
+  // (بدل رابط مختلف لكل صفحة بيظهر للزواحف).
+  const rememberLoginReturn = () => {
+    try {
+      sessionStorage.setItem('login_next', (window.location.pathname + window.location.search) || '/')
+    } catch {}
+  }
 
   // الأزرار الثلاثة للشريط المنقسم ثلاثي الأبعاد: أفلام (يمين) | الرئيسية (وسط) | مسلسلات (يسار)
   // بألوان هادئة: وردي هادئ للأفلام، عنبري ذهبي للرئيسية، سماوي للمسلسلات
@@ -237,8 +236,8 @@ export const QuantumNavbar = memo(() => {
                       </div>
                   ) : (
                     <Link
-                      href={loginHref}
-                      onClick={() => setSidebarOpen(false)}
+                      href="/login"
+                      onClick={() => { rememberLoginReturn(); setSidebarOpen(false) }}
                       className={`group relative inline-flex rounded-xl bg-gradient-to-b from-amber-300/45 to-amber-500/15 p-[1.5px] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.8)] transition-all duration-300 hover:shadow-[0_0_18px_rgba(252,211,77,0.25)] active:translate-y-[1px] ${
                         pathname?.startsWith('/login') ? 'ring-1 ring-amber-300/60' : ''
                       }`}

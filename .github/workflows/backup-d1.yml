@@ -41,12 +41,13 @@ jobs:
     - name: Show backup summary
       run: cat data/backups/d1/*/manifest.json
 
-    - name: Upload backup artifact (30 days retention)
+    # 3 أيام بس: المستودع الخاص (Private) مساحته المجانية 500 ميجا لكل النسخ مع بعض
+    - name: Upload backup artifact (3 days retention)
       uses: actions/upload-artifact@v4
       with:
         name: d1-backup-${{ github.run_id }}
         path: data/backups/d1/**/*.json.gz
-        retention-days: 30
+        retention-days: 3
         if-no-files-found: error
 
     # اختياري: رفع إلى Cloudflare R2

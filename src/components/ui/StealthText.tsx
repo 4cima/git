@@ -1,17 +1,5 @@
 'use client'
 
-/**
- * StealthText — عرض نص حسّاس للزائر البشري دون طباعته كنص صريح في الـSSR HTML.
- *
- * آلية العمل (حماية من بوتات الفحص الآلي DMCA Scrapers + تحسين الفهرسة):
- *  - يصل النص للمكون مشفّرًا Base64 (encodedText) فلا يظهر أي نص صريح في الكود.
- *  - فك التشفير يجري في useEffect (بعد الـhydration على الكلاينت فقط) ويُكتب في
- *    خاصية data-text — العنصر نفسه يبقى بلا أي child نصي في الـDOM.
- *  - الرسم يتم عبر CSS: .stealth-text::after { content: attr(data-text); }
- *    (معرّفة في globals.css) — محتوى ::after يلتف تلقائيًا ويرث الخط/الحجم/اللون
- *    من العنصر نفسه فيطابق تصميم Tailwind 100%، ولا يقرؤه بوتات السكرابينج
- *    ولا يدخل فهرس النصوص للفهرسة.
- */
 
 import { useEffect, useState } from 'react'
 

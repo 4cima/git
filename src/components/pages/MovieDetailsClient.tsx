@@ -470,9 +470,6 @@ export const MovieDetailsClient = ({ movie, initialSimilar }: MovieDetailsClient
                       <h1 className="text-xl md:text-2xl font-black text-zinc-100">{title}</h1>
                     </div>
                     {titleEn && titleEn !== title && (
-                      /* الاسم الإنجليزي يُعرض عبر StealthText — يراه الزائر البشري كما هو
-                         (نفس الخط والحجم عبر ::after من data-text) ولا يظهر كنص صريح
-                         في الـSSR HTML (حماية من بوتات السكرابينج) */
                       <StealthText
                         as="h2"
                         encodedText={encodeStealthText(titleEn)}
@@ -499,7 +496,6 @@ export const MovieDetailsClient = ({ movie, initialSimilar }: MovieDetailsClient
                           <Play className="ml-0.5 h-5 w-5 fill-current" />
                         </span>
                         <span className="flex min-w-0 flex-col text-right">
-                          {/* نصوص الزر عبر StealthText — عبارات البث لا تظهر في الـSSR HTML */}
                           <StealthText
                             encodedText={encodeStealthText('مشاهدة الفيلم')}
                             className="text-base sm:text-lg leading-tight font-black whitespace-nowrap"

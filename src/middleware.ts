@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth-server';
-import { safeEqual } from '@/lib/timingSafeEqual';
 import { getSiteSettingsFresh, getMaintenanceUntil } from '@/lib/settings';
 import { guard } from '@/lib/rateLimit';
 
@@ -231,28 +230,8 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  const username = process.env.ADMIN_USERNAME;
-  const password = process.env.ADMIN_PASSWORD;
-  if (username && password) {
-    const authHeader = request.headers.get('authorization');
-    if (authHeader && authHeader.startsWith('Basic ')) {
-      const base64 = authHeader.slice('Basic '.length).trim();
-      // atob بيرمي InvalidCharacterError لو الهيدر مش base64 صالح — من غير
-      // try/catch كان أي طلب بهيدر Authorization مشوّه بيطلّع 500 على كل
-      // مسارات /admin و/api/admin بدل ما يكمّل لفحص الجلسة.
-      let decoded = '';
-      try { decoded = atob(base64); } catch { decoded = ''; }
-      const colonIndex = decoded.indexOf(':');
-      if (colonIndex !== -1) {
-        const userOk = await safeEqual(decoded.slice(0, colonIndex), username);
-        const passOk = await safeEqual(decoded.slice(colonIndex + 1), password);
-        if (userOk && passOk) {
-          return response;
-        }
-      }
-    }
-  }
-
+  // دخول الأدمن بحساب جوجل فقط (جلسة admin/supervisor). الدخول بباسورد
+  // (Basic Auth) اتلغى 2026-12-17: كان بيقبل محاولات غلط بلا حد.
   try {
     const user = await getCurrentUser(request);
     if (user && (user.role === 'admin' || user.role === 'supervisor')) {

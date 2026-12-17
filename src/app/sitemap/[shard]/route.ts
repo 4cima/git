@@ -138,7 +138,7 @@ async function buildPriority(): Promise<string[]> {
   for (const s of sources) {
     const rows = await sitemapQuery<SlugRow>(
       `SELECT slug, updated_at FROM ${s.table}
-        WHERE filter_status = 'clean' AND tmdb_id IS NOT NULL
+        WHERE +filter_status = 'clean' AND tmdb_id IS NOT NULL -- (+) يمنع فهرس filter فيمشي الترتيب على فهرس popularity
           AND ${s.yearCol} >= ${PRIORITY_MIN_YEAR}
           AND ${slugQuality}
        ORDER BY popularity DESC

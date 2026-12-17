@@ -8,7 +8,10 @@ export default function LoginPage() {
   useEffect(() => {
     // Forward a ?next= target to the OAuth route. Allowed: 4cima.stream,
     // 4cima.com, or a relative path starting with "/" (open-redirect guard).
-    const next = new URLSearchParams(window.location.search).get('next');
+    let next = new URLSearchParams(window.location.search).get('next');
+    if (!next) {
+      try { next = sessionStorage.getItem('login_next'); sessionStorage.removeItem('login_next'); } catch {}
+    }
     if (next && /^(https:\/\/(www\.)?4cima\.(stream|com)\/|\/)/i.test(next)) {
       setGoogleUrl(`/api/auth/google?next=${encodeURIComponent(next)}`);
     }

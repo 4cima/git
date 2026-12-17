@@ -49,7 +49,7 @@ export async function GET(request: Request) {
   }
 }
 
-// POST — LOCKED: 401 unless admin (Basic Auth or admin/supervisor session).
+// POST — LOCKED: 401 unless admin (admin/supervisor session).
 // Admin CRUD moved to /api/admin/ads/house.
 export async function POST(request: Request) {
   const denied = await requireAdmin(request)

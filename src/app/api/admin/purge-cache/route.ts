@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
  *
  * Manual "purge everything" trigger for the Cloudflare zone cache.
  * Protected exactly like the other admin routes:
- *   - src/middleware.ts guards /api/admin (Basic Auth OR admin/supervisor session)
+ *   - src/middleware.ts guards /api/admin (admin/supervisor session)
  *   - requireAdmin() adds a second in-handler layer + a proper 401 for direct calls
  */
 export async function POST(request: NextRequest) {
