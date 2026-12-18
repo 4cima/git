@@ -4,8 +4,6 @@
   // الـwrapper ده بيضيف كاش الحافة (Cache API) قبل الـhandler — راجع src/edge-cache-worker.ts
   "main": "src/edge-cache-worker.ts",
   "compatibility_date": "2026-08-20",
-  // روابط المعاينة (wrangler versions upload --preview-alias) — مابتأثرش على 4cima.com
-  "preview_urls": true,
   "compatibility_flags": [
     "nodejs_compat",
     "global_fetch_strictly_public"

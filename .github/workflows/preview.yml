@@ -1,7 +1,8 @@
 name: Preview (ui-redesign — no production deploy)
 
-# معاينة فقط: بيرفع نسخة (version) جديدة من غير ما ينشرها — الموقع الحي
-# 4cima.com مايتغيرش. الرابط بيظهر في ملاحظة "Preview URL" على التشغيلة.
+# معاينة فقط: بينشر عامل منفصل اسمه 4cima-preview على رابط workers.dev.
+# الموقع الحي 4cima.com (عامل 4cima) مابيتلمسش. الرابط بيظهر في ملاحظة
+# "Preview URL" على التشغيلة، وأي خطأ بيظهر في ملاحظة "preview deploy".
 on:
   push:
     branches: [ ui-redesign ]
@@ -36,12 +37,35 @@ jobs:
     - name: Build (OpenNext for Cloudflare)
       run: npm run build:cloudflare
 
-    - name: Upload preview version (not deployed)
+    - name: Deploy preview worker (separate from 4cima.com)
       run: |
-        set -o pipefail
-        npx wrangler versions upload --preview-alias redesign 2>&1 | tee upload.log
-        url=$(grep -oE 'https://redesign-[a-zA-Z0-9.-]+\.workers\.dev' upload.log | tail -1)
-        [ -z "$url" ] && url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' upload.log | tail -1)
+        node -e "
+          const fs = require('fs');
+          const c = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+          c.name = '4cima-preview';
+          c.workers_dev = true;
+          delete c.routes;
+          c.services = (c.services || []).map(s => s.service === '4cima' ? { ...s, service: '4cima-preview' } : s);
+          fs.writeFileSync('wrangler.preview.json', JSON.stringify(c, null, 2));
+          delete c.services;
+          fs.writeFileSync('wrangler.preview-first.json', JSON.stringify(c, null, 2));
+        "
+        report() {
+          msg=$(tail -n 25 "$1" | sed 's/\x1b\[[0-9;]*m//g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=preview deploy::${msg}"
+        }
+        if ! npx wrangler deploy -c wrangler.preview.json > deploy.log 2>&1; then
+          cat deploy.log
+          # أول مرة: العامل لسه مش موجود فالربط على نفسه ممكن يفشل — ننشره من غيره الأول
+          if ! npx wrangler deploy -c wrangler.preview-first.json > first.log 2>&1; then
+            cat first.log; report first.log; exit 1
+          fi
+          if ! npx wrangler deploy -c wrangler.preview.json > deploy.log 2>&1; then
+            cat deploy.log; report deploy.log; exit 1
+          fi
+        fi
+        cat deploy.log
+        url=$(grep -oE 'https://4cima-preview\.[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | tail -1)
         echo "::notice title=Preview URL::${url:-not found in wrangler output}"
       env:
         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
