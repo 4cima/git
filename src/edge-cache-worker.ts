@@ -130,8 +130,22 @@ function withHeader(res: Response, value: "HIT" | "MISS"): Response {
   });
 }
 
+/** الدومين الحقيقي — أي دومين تاني (رابط معاينة workers.dev) بياخد noindex */
+const PRODUCTION_HOSTS = new Set(["4cima.com", "www.4cima.com"]);
+
 export default {
   async fetch(request: Request, env: Env, ctx: WorkerCtx): Promise<Response> {
+    const res = await serve(request, env, ctx);
+    if (PRODUCTION_HOSTS.has(new URL(request.url).hostname)) return res;
+    // نسخة معاينة: جوجل مايفهرسهاش (محتوى مكرر من الموقع الحقيقي)
+    const headers = new Headers(res.headers);
+    headers.set("x-robots-tag", "noindex, nofollow");
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  },
+};
+
+async function serve(request: Request, env: Env, ctx: WorkerCtx): Promise<Response> {
+  {
     // ⚠️ درس 18/9: Cache API بتكلاود فلير بتتجاهل Vary تمامًا (مطابقة بالـURL بس) —
     // طلبات راوتر Next (RSC/prefetch) لو اتخزنت تحت نفس الـURL بتبوّظ الصفحة للزوار
     // (سودة + JSON خام). فطلبات الراوتر بتعدي خالص، ونتأكد إن المخزّن HTML فقط.
@@ -207,5 +221,5 @@ export default {
     }
 
     return withHeader(res, "MISS");
-  },
-};
+  }
+}
