@@ -31,10 +31,11 @@ export interface StreamServer {
 // Server List (7 Free Servers)
 // ==========================================
 export const STREAM_SERVERS: StreamServer[] = [
+  // VidLink الأول (قرار اسلام 19/12/2026) — نفس ترتيب مشغّل 4cima.stream
+  { id: 'vidlink', name: 'VidLink', base: 'https://vidlink.pro' },
   { id: 'vidsrc_vip', name: 'VidSrc.vip', base: 'https://vidrock.net/embed' },
   { id: '111movies', name: '111Movies', base: 'https://111movies.com' },
   { id: 'vidsrc_me', name: 'VidSrc.me', base: 'https://vidsrc.me/embed' },
-  { id: 'vidlink', name: 'VidLink', base: 'https://vidlink.pro' },
   { id: 'videasy', name: 'Videasy', base: 'https://player.videasy.net' },
   { id: 'autoembed_co', name: 'AutoEmbed', base: 'https://autoembed.co' },
 ];

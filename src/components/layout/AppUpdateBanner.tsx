@@ -69,7 +69,7 @@ export function AppUpdateBanner() {
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-bold text-paper">تحديث جديد لتطبيق فور سيما</p>
         <p className="mt-0.5 text-[12.5px] leading-5 text-muted">
-          الإصدار {latest.versionName}: أسرع، وفيه حماية من إعلانات السيرفرات.
+          الإصدار {latest.versionName}: إعدادات كاملة، نافذة عائمة، وترجمة عربي تلقائي.
         </p>
       </div>
       <a href="/app/4cima-app.apk" download className="btn-primary shrink-0 px-4 py-2 text-[13px]">

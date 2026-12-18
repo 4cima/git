@@ -3,7 +3,7 @@
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { useState, useMemo, memo, useEffect } from 'react'
-import { Home, Film, Tv, Menu, X, LogIn, User, LogOut, ChevronDown, Settings, LayoutGrid } from 'lucide-react'
+import { Home, Film, Tv, Menu, X, LogIn, User, LogOut, ChevronDown, Settings, Info, LayoutGrid } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { SearchBox } from './SearchBox'
 import { getAvatarUrl } from '@/utils/avatarUtils'
@@ -349,20 +349,28 @@ export const QuantumNavbar = memo(() => {
           {/* إعدادات التطبيق — يظهر داخل تطبيق فور سيما فقط */}
           {isApp && (
             <div className="mx-2 mt-4 border-t border-line pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setSidebarOpen(false)
-                  // برنامج الكمبيوتر بيستقبل رسالة مباشرة، وتطبيق أندرويد بيلتقط الرابط
-                  const bridge = (window as unknown as { chrome?: { webview?: { postMessage: (m: string) => void } } }).chrome?.webview
-                  if (bridge) bridge.postMessage('settings')
-                  else window.location.href = 'fourcima://settings'
-                }}
-                className={`${menuItem} w-full`}
-              >
-                <Settings size={16} className="text-muted" />
-                إعدادات التطبيق
-              </button>
+              {(
+                [
+                  ['settings', 'إعدادات التطبيق', Settings],
+                  ['about', 'حول التطبيق', Info],
+                ] as const
+              ).map(([target, label, Icon]) => (
+                <button
+                  key={target}
+                  type="button"
+                  onClick={() => {
+                    setSidebarOpen(false)
+                    // برنامج الكمبيوتر بيستقبل رسالة مباشرة، وتطبيق أندرويد بيلتقط الرابط
+                    const bridge = (window as unknown as { chrome?: { webview?: { postMessage: (m: string) => void } } }).chrome?.webview
+                    if (bridge) bridge.postMessage(target)
+                    else window.location.href = `fourcima://${target}`
+                  }}
+                  className={`${menuItem} w-full`}
+                >
+                  <Icon size={16} className="text-muted" />
+                  {label}
+                </button>
+              ))}
             </div>
           )}
         </div>

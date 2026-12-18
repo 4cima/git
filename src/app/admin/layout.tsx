@@ -14,6 +14,7 @@ import {
   Megaphone,
   Settings,
   MonitorPlay,
+  Smartphone,
   Menu,
   X,
   LogOut,
@@ -53,6 +54,7 @@ const NAV: NavGroup[] = [
     title: 'النظام',
     items: [
       { name: 'معمل المشغّلات', href: '/admin/player-test', icon: MonitorPlay },
+      { name: 'التطبيقات', href: '/admin/apps', icon: Smartphone },
       { name: 'الإعدادات', href: '/admin/settings', icon: Settings },
     ],
   },
