@@ -2300,26 +2300,24 @@ input[type="range"].slider::-moz-range-track {
 /* -------------------------------------------------------------------------- */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgb(239 68 68) rgb(30 41 59);
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 14px;
+  width: 8px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgb(30 41 59);
-  border-radius: 8px;
+  background: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgb(239 68 68), rgb(220 38 38));
+  background: rgb(255 255 255 / 0.22);
   border-radius: 8px;
-  border: 2px solid rgb(30 41 59);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgb(248 113 113), rgb(239 68 68));
+  background: rgb(255 255 255 / 0.35);
 }
 
 @keyframes neon-pulse {

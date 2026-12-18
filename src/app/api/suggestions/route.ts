@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     )
     if (Number(recent[0]?.c ?? 0) >= MAX_PER_HOUR) {
       return NextResponse.json(
-        { error: 'الرسائل كتيرة دلوقتي — حاول بعد شوية' },
+        { error: 'عدد الرسائل كبير الآن، حاول بعد قليل' },
         { status: 429, headers: { 'Cache-Control': 'private, no-store' } }
       )
     }

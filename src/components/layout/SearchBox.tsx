@@ -694,7 +694,7 @@ export function SearchBox() {
                             onClick={() => setSortBy(option.value as SortOption)}
                             className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                               sortBy === option.value
-                                ? 'bg-green-500/20 text-green-400 border border-green-500/50'
+                                ? 'bg-accent/20 text-accent border border-accent/50'
                                 : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-paper'
                             }`}
                           >
@@ -766,15 +766,9 @@ export function SearchBox() {
                                     )}
                                     
                                     {/* Type Badge - Bottom */}
-                                    <div className={`absolute bottom-0 left-0 right-0 px-2 py-1 ${
-                                      result.media_type === 'movie'
-                                        ? 'bg-gradient-to-t from-accent/90 to-transparent'
-                                        : 'bg-gradient-to-t from-accent/90 to-transparent'
-                                    }`}>
+                                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink/95 to-transparent px-2 pb-1 pt-4">
                                       <div className="flex items-center justify-between text-[10px]">
-                                        <span className={`font-bold ${
-                                          result.media_type === 'movie' ? 'text-accent' : 'text-accent'
-                                        }`}>
+                                        <span className="font-bold text-paper">
                                           {result.media_type === 'movie' ? 'فيلم' : 'مسلسل'}
                                         </span>
                                         {mainGenre && (

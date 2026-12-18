@@ -32,7 +32,7 @@ export default function ContactPage() {
 
   return (
     <div className="max-w-2xl mx-auto py-24 px-6 text-right" dir="rtl">
-      <h1 className="text-4xl font-bold mb-8 text-white tracking-tight">
+      <h1 className="text-4xl font-bold mb-8 text-paper tracking-tight">
         الاقتراحات والشكاوى
       </h1>
       {sent ? (
@@ -49,14 +49,14 @@ export default function ContactPage() {
           <input
             name="subject"
             placeholder="عنوان الموضوع"
-            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-white outline-none focus:border-white transition-all"
+            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-paper outline-none focus:border-white transition-all"
             required
           />
           <textarea
             name="message"
             placeholder="اكتب اقتراحك أو شكواك بالتفصيل هنا..."
             rows={6}
-            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-white outline-none focus:border-white transition-all"
+            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-paper outline-none focus:border-white transition-all"
             required
           />
           <button

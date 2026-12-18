@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Search } from 'lucide-react'
 import { MovieCard, type Movie } from '@/components/features/media/MovieCard'
 import { searchContent, type SearchContentItem } from '@/lib/search-content'
 import { AdFrame } from '@/components/features/system/AdsterraBanner'
@@ -76,12 +75,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     .map(toCardMovie)
 
   return (
-    <div className="min-h-screen bg-black text-white" dir="rtl">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="min-h-screen bg-ink text-paper" dir="rtl">
+      <div className="page-container pb-12 pt-24">
         {/* رأس الصفحة */}
         <header className="mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-            <Search className="w-6 h-6 text-accent" aria-hidden />
+          <h1 className="text-2xl font-extrabold md:text-4xl">
             {query ? (
               <span>
                 نتائج البحث عن: <span className="text-accent">{query}</span>
@@ -110,16 +108,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             <p className="text-muted font-semibold mb-2">لا توجد نتائج</p>
             <p className="text-subtle text-sm mb-6">جرّب كلمات بحث مختلفة أو أقصر</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/movies" className="px-4 py-2 rounded-lg bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 text-sm font-semibold transition-colors">
+              <Link href="/movies" className="btn-secondary px-5 py-2.5 text-sm">
                 تصفح الأفلام
               </Link>
-              <Link href="/series" className="px-4 py-2 rounded-lg bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 text-sm font-semibold transition-colors">
+              <Link href="/series" className="btn-secondary px-5 py-2.5 text-sm">
                 تصفح المسلسلات
               </Link>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {cards.map((movie, index) => (
               <MovieCard key={`${movie.media_type}-${movie.id}`} movie={movie} index={index} initialCardState="neutral" />
             ))}

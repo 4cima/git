@@ -6,7 +6,7 @@ import { Copyright, Scale, FileText, Shield, Database, Youtube, Mail, ArrowRight
 export default function CopyrightPage() {
   return (
     <div className="min-h-screen bg-ink text-paper">
-      <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-12">
+      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-8 pt-24 pb-12">
         <div className="max-w-4xl mx-auto">
 
           {/* Header */}
@@ -14,7 +14,7 @@ export default function CopyrightPage() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-6">
               <Copyright className="w-8 h-8 text-emerald-400" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
+            <h1 className="text-4xl md:text-5xl font-black text-paper mb-4">
               حقوق النشر
             </h1>
             <p className="text-muted text-lg">
@@ -27,16 +27,16 @@ export default function CopyrightPage() {
 
             {/* Section 1 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Database className="w-6 h-6 text-accent" />
                 طبيعة خدمتنا: موسوعة سينمائية معلوماتية
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  <strong className="text-accent">فور سيما (4cima.com)</strong> هي <strong className="text-white">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تعرض فقط البيانات الوصفية للأعمال السينمائية والتلفزيونية: القصة، طاقم العمل، التصنيفات، التقييمات، والملصقات الرسمية.
+                  <strong className="text-accent">فور سيما (4cima.com)</strong> هي <strong className="text-paper">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تعرض فقط البيانات الوصفية للأعمال السينمائية والتلفزيونية: القصة، طاقم العمل، التصنيفات، التقييمات، والملصقات الرسمية.
                 </p>
                 <p>
-                  الموقع <strong className="text-white">لا يستضيف ولا يبث ولا يخزن أي ملفات فيديو كاملة على خوادمه</strong>، ولا يوفر أو يشير إلى أي روابط لمصادر استضافة خارجية. جميع ما نعرضه هو معلومات موسوعية عامة وقوائم استعراضية لصالح البحث والمعرفة.
+                  الموقع <strong className="text-paper">لا يستضيف ولا يبث ولا يخزن أي ملفات فيديو كاملة على خوادمه</strong>، ولا يوفر أو يشير إلى أي روابط لمصادر استضافة خارجية. جميع ما نعرضه هو معلومات موسوعية عامة وقوائم استعراضية لصالح البحث والمعرفة.
                 </p>
               </div>
             </section>
@@ -45,19 +45,19 @@ export default function CopyrightPage() {
 
             {/* Section 2 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Youtube className="w-6 h-6 text-accent" />
                 ما نعرضه وما لا نعرضه
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
-                <p className="font-semibold text-white">ما نعرضه:</p>
+                <p className="font-semibold text-paper">ما نعرضه:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>بيانات وصفية للأعمال (عناوين، قصص، طاقم عمل، تقييمات، تصنيفات)</li>
                   <li>ملصقات رسمية وصور ترويجية للاستخدام الإعلامي والإخباري</li>
                   <li>مقاطع ترويجية رسمية (إعلانات/Trailers) مضمنة عبر مشغل YouTube الرسمي بموجب مبدأ الاستخدام العادل (Fair Use)</li>
                   <li>قوائم استعراضية وقوائم رائج لأغراض الموسوعة والاكتشاف</li>
                 </ul>
-                <p className="font-semibold text-white mt-4">ما لا نقوم به:</p>
+                <p className="font-semibold text-paper mt-4">ما لا نقوم به:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>استضافة أو بث أو تخزين أي ملفات فيديو كاملة على خوادمنا</li>
                   <li>توفير أو الإشارة إلى روابط لمصادر استضافة خارجية</li>
@@ -71,7 +71,7 @@ export default function CopyrightPage() {
 
             {/* Section 3 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Scale className="w-6 h-6 text-green-400" />
                 حقوق المحتوى المعروض
               </h2>
@@ -98,7 +98,7 @@ export default function CopyrightPage() {
 
             {/* Section 4 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <FileText className="w-6 h-6 text-accent" />
                 الاستخدام العادل (Fair Use)
               </h2>
@@ -122,14 +122,14 @@ export default function CopyrightPage() {
 
             {/* Section 5 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 إبلاغ عن انتهاك حقوق النشر
               </h2>
               <div className="space-y-4 text-muted leading-relaxed">
                 <p>
                   إذا كنت مالك حقوق نشر وتعتقد أن إحدى صفحات المعلومات على موقعنا (بيانات وصفية، ملصق، أو مقطع ترويجي مضمن) تستخدم محتواك بشكل غير مصرح به، نأخذ هذا الأمر بجدية تامة.
                 </p>
-                <p className="font-semibold text-white">لتقديم شكوى، يُرجى:</p>
+                <p className="font-semibold text-paper">لتقديم شكوى، يُرجى:</p>
                 <ol className="list-decimal list-inside space-y-2 mr-6">
                   <li>زيارة <Link href="/dmca" className="text-accent hover:text-accent underline">صفحة DMCA</Link> الخاصة بنا</li>
                   <li>اتباع التعليمات الموجودة لتقديم إشعار قانوني مكتمل</li>
@@ -137,7 +137,7 @@ export default function CopyrightPage() {
                 </ol>
 
                 <div className="mt-6 p-4 bg-raised/50 border border-line-strong rounded-lg">
-                  <p className="font-bold text-white mb-2">مدة المعالجة:</p>
+                  <p className="font-bold text-paper mb-2">مدة المعالجة:</p>
                   <p className="text-sm">
                     نلتزم بمراجعة جميع الشكاوى الصحيحة والرد عليها خلال <strong className="text-accent">24-48 ساعة</strong> من استلامها. سيتم إزالة صفحة المعلومات المعنية أو تعديلها فورًا بعد التحقق.
                   </p>
@@ -155,7 +155,7 @@ export default function CopyrightPage() {
 
             {/* Section 6 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 سياسة تكرار الانتهاكات
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -169,7 +169,7 @@ export default function CopyrightPage() {
 
             {/* Section 7 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 حقوق النشر الخاصة بالموقع
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -193,7 +193,7 @@ export default function CopyrightPage() {
 
             {/* Section 8 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Mail className="w-6 h-6 text-accent" />
                 الاتصال بنا
               </h2>
@@ -203,7 +203,7 @@ export default function CopyrightPage() {
                 </p>
                 <div className="space-y-3">
                   <div className="p-4 bg-raised/50 border border-line-strong rounded-lg">
-                    <p className="font-bold text-white mb-2">شكاوى DMCA:</p>
+                    <p className="font-bold text-paper mb-2">شكاوى DMCA:</p>
                     <a
                       href="mailto:dmca@4cima.com"
                       className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
@@ -214,7 +214,7 @@ export default function CopyrightPage() {
                   </div>
 
                   <div className="p-4 bg-raised/50 border border-line-strong rounded-lg">
-                    <p className="font-bold text-white mb-2">استفسارات عامة:</p>
+                    <p className="font-bold text-paper mb-2">استفسارات عامة:</p>
                     <Link
                       href="/contact"
                       className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
@@ -231,7 +231,7 @@ export default function CopyrightPage() {
 
             {/* Section 9 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 إقرار نهائي
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -253,7 +253,7 @@ export default function CopyrightPage() {
           <div className="mt-8 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-white rounded-xl transition font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-paper rounded-xl transition font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               العودة للصفحة الرئيسية

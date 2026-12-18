@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <div
       dir="rtl"
-      className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-black text-white"
+      className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-black text-paper"
     >
       <p className="text-6xl md:text-8xl font-black text-accent/90 mb-4" aria-hidden>
         404

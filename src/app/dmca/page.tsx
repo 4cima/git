@@ -6,7 +6,7 @@ import { AlertTriangle, Mail, Shield, FileText, Database, ArrowRight, Youtube } 
 export default function DMCAPage() {
   return (
     <div className="min-h-screen bg-ink text-paper">
-      <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-12">
+      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-8 pt-24 pb-12">
         <div className="max-w-4xl mx-auto">
 
           {/* Header */}
@@ -14,7 +14,7 @@ export default function DMCAPage() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 border border-accent/20 mb-6">
               <AlertTriangle className="w-8 h-8 text-accent" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
+            <h1 className="text-4xl md:text-5xl font-black text-paper mb-4">
               سياسة DMCA
             </h1>
             <p className="text-muted text-lg">
@@ -27,16 +27,16 @@ export default function DMCAPage() {
 
             {/* Section 1 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Database className="w-6 h-6 text-accent" />
                 طبيعة الموقع: قاعدة بيانات معلوماتية
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  موقع <strong className="text-accent">فور سيما (4cima.com)</strong> هو <strong className="text-white">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تتيح للزوار استعراض البيانات الوصفية للأعمال السينمائية والتلفزيونية، مثل: القصة، طاقم العمل، التصنيفات، التقييمات، الملصقات الرسمية، وسنوات الإنتاج.
+                  موقع <strong className="text-accent">فور سيما (4cima.com)</strong> هو <strong className="text-paper">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تتيح للزوار استعراض البيانات الوصفية للأعمال السينمائية والتلفزيونية، مثل: القصة، طاقم العمل، التصنيفات، التقييمات، الملصقات الرسمية، وسنوات الإنتاج.
                 </p>
                 <p>
-                  الموقع <strong className="text-white">لا يستضيف ولا يبث ولا يخزن أي ملفات فيديو كاملة على خوادمه</strong>، ولا يوفر أو يشير إلى أي روابط لمصادر استضافة خارجية. وظيفته حصرًا عرض المعلومات الموسوعية العامة المتاحة علنًا.
+                  الموقع <strong className="text-paper">لا يستضيف ولا يبث ولا يخزن أي ملفات فيديو كاملة على خوادمه</strong>، ولا يوفر أو يشير إلى أي روابط لمصادر استضافة خارجية. وظيفته حصرًا عرض المعلومات الموسوعية العامة المتاحة علنًا.
                 </p>
               </div>
             </section>
@@ -45,16 +45,16 @@ export default function DMCAPage() {
 
             {/* Section 2 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Youtube className="w-6 h-6 text-accent" />
                 العروض الترويجية الرسمية والاستخدام العادل
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  بعض الصفحات تتضمن المقاطع الترويجية الرسمية (الإعلانات الرسمية/Trailers) التي يتم تضمينها مباشرة عبر مشغل <strong className="text-white">YouTube الرسمي</strong> باستخدام أداة التضمين المقدمة من المنصة نفسها، ويظل المحتوى مستضافًا على خوادم YouTube وليس على خوادمنا.
+                  بعض الصفحات تتضمن المقاطع الترويجية الرسمية (الإعلانات الرسمية/Trailers) التي يتم تضمينها مباشرة عبر مشغل <strong className="text-paper">YouTube الرسمي</strong> باستخدام أداة التضمين المقدمة من المنصة نفسها، ويظل المحتوى مستضافًا على خوادم YouTube وليس على خوادمنا.
                 </p>
                 <p>
-                  يندرج تضمين هذه المقاطع الترويجية والإشارة إليها في سياق إعلامي موسوعي (نقد، توثيق، خبر، تعليم) تحت مبدأ <strong className="text-white">الاستخدام العادل (Fair Use)</strong>، مع الإقرار الكامل بأن جميع حقوق الأعمال الأصلية تعود لأصحابها الشرعيين.
+                  يندرج تضمين هذه المقاطع الترويجية والإشارة إليها في سياق إعلامي موسوعي (نقد، توثيق، خبر، تعليم) تحت مبدأ <strong className="text-paper">الاستخدام العادل (Fair Use)</strong>، مع الإقرار الكامل بأن جميع حقوق الأعمال الأصلية تعود لأصحابها الشرعيين.
                 </p>
               </div>
             </section>
@@ -63,15 +63,15 @@ export default function DMCAPage() {
 
             {/* Section 3 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Shield className="w-6 h-6 text-green-400" />
                 الاحترام الفوري لإشعارات الإزالة
               </h2>
               <div className="space-y-4 text-muted leading-relaxed">
                 <p>
-                  رغم أن الموقع لا يستضيف أو يبث أي محتوى فيديو، فإننا نحترم بشدة حقوق الملكية الفكرية ونلتزم بمعالجة أي إشعار إزالة صحيح ومكتمل بموجب قانون الألفية للملكية الرقمية (DMCA)، وذلك بإزالة أو تعديل <strong className="text-white">صفحة المعلومات المعنية</strong> (البيانات الوصفية، الملصقات، أو المقطع الترويجي المضمن) دون تأخير.
+                  رغم أن الموقع لا يستضيف أو يبث أي محتوى فيديو، فإننا نحترم بشدة حقوق الملكية الفكرية ونلتزم بمعالجة أي إشعار إزالة صحيح ومكتمل بموجب قانون الألفية للملكية الرقمية (DMCA)، وذلك بإزالة أو تعديل <strong className="text-paper">صفحة المعلومات المعنية</strong> (البيانات الوصفية، الملصقات، أو المقطع الترويجي المضمن) دون تأخير.
                 </p>
-                <p className="font-semibold text-white">يجب أن يتضمن إشعار الإزالة المعلومات التالية:</p>
+                <p className="font-semibold text-paper">يجب أن يتضمن إشعار الإزالة المعلومات التالية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>توقيع إلكتروني أو مادي لمالك حقوق النشر أو وكيله المصرح له</li>
                   <li>وصف دقيق للعمل المحمي بحقوق النشر الذي تدّعي انتهاكه</li>
@@ -82,7 +82,7 @@ export default function DMCAPage() {
                 </ul>
 
                 <div className="mt-6 p-4 bg-raised/50 border border-line-strong rounded-lg">
-                  <p className="font-bold text-white mb-2">أرسل إشعارك إلى:</p>
+                  <p className="font-bold text-paper mb-2">أرسل إشعارك إلى:</p>
                   <a
                     href="mailto:dmca@4cima.com"
                     className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
@@ -98,7 +98,7 @@ export default function DMCAPage() {
 
             {/* Section 4 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <FileText className="w-6 h-6 text-accent" />
                 مدة المعالجة
               </h2>
@@ -113,7 +113,7 @@ export default function DMCAPage() {
 
             {/* Section 5 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 الطعن المضاد
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -129,7 +129,7 @@ export default function DMCAPage() {
           <div className="mt-8 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-white rounded-xl transition font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-paper rounded-xl transition font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               العودة للصفحة الرئيسية

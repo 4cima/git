@@ -97,7 +97,7 @@ export default async function GenresPage() {
         <header className="py-8 md:py-12">
           <h1 className="text-3xl font-extrabold text-paper md:text-5xl">التصنيفات</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-muted md:text-lg">
-            اختار النوع، وبعدين أفلام أو مسلسلات من نفس الكارت.
+            اختر النوع، ثم الأفلام أو المسلسلات من نفس البطاقة.
           </p>
           <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
             <span><span className="font-bold tabular-nums text-paper">{genres.length.toLocaleString('ar-EG')}</span> تصنيف</span>
@@ -127,7 +127,7 @@ export default async function GenresPage() {
                     </h2>
                   </div>
                   {genre.name_en && genre.name_en !== genre.name_ar && (
-                    <p className="mt-1 font-english text-[12px] text-subtle" dir="ltr">
+                    <p className="mt-1 text-right font-english text-[12px] text-subtle" dir="ltr">
                       {genre.name_en}
                     </p>
                   )}

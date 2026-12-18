@@ -6,7 +6,7 @@ import { Shield, Eye, Lock, Cookie, Database, ArrowRight } from 'lucide-react'
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-ink text-paper">
-      <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-12">
+      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-8 pt-24 pb-12">
         <div className="max-w-4xl mx-auto">
           
           {/* Header */}
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 border border-accent/20 mb-6">
               <Shield className="w-8 h-8 text-accent" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
+            <h1 className="text-4xl md:text-5xl font-black text-paper mb-4">
               سياسة الخصوصية
             </h1>
             <p className="text-muted text-lg">
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
             
             {/* Section 1 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Eye className="w-6 h-6 text-accent" />
                 نظرة عامة
               </h2>
@@ -48,12 +48,12 @@ export default function PrivacyPage() {
 
             {/* Section 2 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Database className="w-6 h-6 text-green-400" />
                 المعلومات التي نجمعها
               </h2>
               <div className="space-y-4 text-muted leading-relaxed">
-                <p className="font-semibold text-white">1. معلومات التصفح التلقائية:</p>
+                <p className="font-semibold text-paper">1. معلومات التصفح التلقائية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>عنوان IP الخاص بك</li>
                   <li>نوع المتصفح ونظام التشغيل</li>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
                   <li>مصدر الإحالة (الموقع الذي أتيت منه)</li>
                 </ul>
 
-                <p className="font-semibold text-white mt-4">2. معلومات اختيارية:</p>
+                <p className="font-semibold text-paper mt-4">2. معلومات اختيارية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>البريد الإلكتروني (عند إنشاء حساب على الموقع)</li>
                   <li>تفضيلات المشاهدة والبحث</li>
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
 
             {/* Section 3 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Lock className="w-6 h-6 text-accent" />
                 كيف نستخدم معلوماتك
               </h2>
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
 
             {/* Section 4 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Cookie className="w-6 h-6 text-accent" />
                 ملفات تعريف الارتباط (Cookies)
               </h2>
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
                 <p>
                   نستخدم ملفات تعريف الارتباط لتحسين تجربتك على الموقع. الكوكيز هي ملفات نصية صغيرة تُخزن على جهازك.
                 </p>
-                <p className="font-semibold text-white">أنواع الكوكيز التي نستخدمها:</p>
+                <p className="font-semibold text-paper">أنواع الكوكيز التي نستخدمها:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li><strong>كوكيز ضرورية:</strong> مطلوبة لتشغيل الموقع بشكل صحيح</li>
                   <li><strong>كوكيز التحليلات:</strong> لفهم كيفية استخدام الزوار للموقع</li>
@@ -126,7 +126,7 @@ export default function PrivacyPage() {
 
             {/* Section 5 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 خدمات الطرف الثالث
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -143,7 +143,7 @@ export default function PrivacyPage() {
 
             {/* Section 6 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 حقوقك
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -162,7 +162,7 @@ export default function PrivacyPage() {
 
             {/* Section 7 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 أمان البيانات
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -176,7 +176,7 @@ export default function PrivacyPage() {
 
             {/* Section 8 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 التغييرات على هذه السياسة
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -190,7 +190,7 @@ export default function PrivacyPage() {
 
             {/* Contact */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 اتصل بنا
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -215,7 +215,7 @@ export default function PrivacyPage() {
           <div className="mt-8 text-center">
             <Link 
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-white rounded-xl transition font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-paper rounded-xl transition font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               العودة للصفحة الرئيسية

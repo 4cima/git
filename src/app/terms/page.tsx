@@ -6,7 +6,7 @@ import { FileCheck, Info, AlertCircle, CheckCircle, XCircle, ArrowRight } from '
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-ink text-paper">
-      <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-12">
+      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-8 pt-24 pb-12">
         <div className="max-w-4xl mx-auto">
           
           {/* Header */}
@@ -14,7 +14,7 @@ export default function TermsPage() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 border border-accent/20 mb-6">
               <FileCheck className="w-8 h-8 text-accent" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
+            <h1 className="text-4xl md:text-5xl font-black text-paper mb-4">
               الشروط والأحكام
             </h1>
             <p className="text-muted text-lg">
@@ -30,7 +30,7 @@ export default function TermsPage() {
             
             {/* Section 1 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <Info className="w-6 h-6 text-accent" />
                 مقدمة وقبول الشروط
               </h2>
@@ -53,7 +53,7 @@ export default function TermsPage() {
 
             {/* Section 2 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <CheckCircle className="w-6 h-6 text-green-400" />
                 الاستخدام المسموح
               </h2>
@@ -73,12 +73,12 @@ export default function TermsPage() {
 
             {/* Section 3 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <XCircle className="w-6 h-6 text-accent" />
                 الاستخدام المحظور
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
-                <p className="font-semibold text-white">يُحظر عليك القيام بأي من الأفعال التالية:</p>
+                <p className="font-semibold text-paper">يُحظر عليك القيام بأي من الأفعال التالية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>استخدام الموقع لأي غرض غير قانوني أو غير مصرح به</li>
                   <li>محاولة اختراق أو تعطيل أو إلحاق الضرر بالموقع أو خوادمه</li>
@@ -100,20 +100,20 @@ export default function TermsPage() {
 
             {/* Section 4 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-paper mb-4 flex items-center gap-2">
                 <AlertCircle className="w-6 h-6 text-accent" />
                 إخلاء المسؤولية عن المحتوى
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  <strong className="text-accent">فور سيما (4cima)</strong> يعمل كمحرك بحث ودليل للمحتوى المتاح على الإنترنت. نحن <strong className="text-white">لا نستضيف</strong> أي ملفات فيديو على خوادمنا الخاصة.
+                  <strong className="text-accent">فور سيما (4cima)</strong> يعمل كمحرك بحث ودليل للمحتوى المتاح على الإنترنت. نحن <strong className="text-paper">لا نستضيف</strong> أي ملفات فيديو على خوادمنا الخاصة.
                 </p>
                 <p>
                   جميع مقاطع الفيديو والمحتوى المعروض يتم جلبه من مصادر خارجية وخوادم طرف ثالث. نحن لا نملك أو نتحكم في هذا المحتوى، ولا نضمن دقته أو جودته أو قانونيته.
                 </p>
                 <div className="mt-4 p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <p className="text-sm">
-                    <strong className="text-white">ملاحظة قانونية:</strong> جميع حقوق الملكية الفكرية للمحتوى المعروض تعود لأصحابها الأصليين. إذا كنت مالك حقوق وترغب في إزالة محتوى ما، يُرجى مراسلتنا عبر <Link href="/dmca" className="text-accent hover:text-accent underline">صفحة DMCA</Link>.
+                    <strong className="text-paper">ملاحظة قانونية:</strong> جميع حقوق الملكية الفكرية للمحتوى المعروض تعود لأصحابها الأصليين. إذا كنت مالك حقوق وترغب في إزالة محتوى ما، يُرجى مراسلتنا عبر <Link href="/dmca" className="text-accent hover:text-accent underline">صفحة DMCA</Link>.
                   </p>
                 </div>
               </div>
@@ -123,12 +123,12 @@ export default function TermsPage() {
 
             {/* Section 5 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 إخلاء المسؤولية القانونية
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  يتم توفير الموقع والمحتوى <strong className="text-white">"كما هو"</strong> دون أي ضمانات من أي نوع، صريحة أو ضمنية.
+                  يتم توفير الموقع والمحتوى <strong className="text-paper">"كما هو"</strong> دون أي ضمانات من أي نوع، صريحة أو ضمنية.
                 </p>
                 <p>نحن لا نتحمل المسؤولية عن:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
@@ -145,7 +145,7 @@ export default function TermsPage() {
 
             {/* Section 6 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 حقوق الملكية الفكرية
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -162,7 +162,7 @@ export default function TermsPage() {
 
             {/* Section 7 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 الروابط الخارجية
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -179,7 +179,7 @@ export default function TermsPage() {
 
             {/* Section 8 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 الإعلانات والمحتوى الترويجي
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -196,7 +196,7 @@ export default function TermsPage() {
 
             {/* Section 9 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 التعديلات على الخدمة
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -213,7 +213,7 @@ export default function TermsPage() {
 
             {/* Section 10 */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 القانون الحاكم
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -230,7 +230,7 @@ export default function TermsPage() {
 
             {/* Contact */}
             <section>
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-paper mb-4">
                 تواصل معنا
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -255,7 +255,7 @@ export default function TermsPage() {
           <div className="mt-8 text-center">
             <Link 
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-white rounded-xl transition font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-paper rounded-xl transition font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               العودة للصفحة الرئيسية
