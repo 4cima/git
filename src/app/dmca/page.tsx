@@ -5,7 +5,7 @@ import { AlertTriangle, Mail, Shield, FileText, Database, ArrowRight, Youtube } 
 
 export default function DMCAPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-ink text-paper">
       <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto">
 
@@ -17,13 +17,13 @@ export default function DMCAPage() {
             <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
               سياسة DMCA
             </h1>
-            <p className="text-slate-400 text-lg">
+            <p className="text-muted text-lg">
               قانون الألفية للملكية الرقمية — الإشعارات والطعون
             </p>
           </div>
 
           {/* Content */}
-          <div className="space-y-8 bg-slate-900/40 border border-slate-800 rounded-2xl p-8">
+          <div className="space-y-8 bg-surface/40 border border-line rounded-2xl p-8">
 
             {/* Section 1 */}
             <section>
@@ -31,7 +31,7 @@ export default function DMCAPage() {
                 <Database className="w-6 h-6 text-cyan-400" />
                 طبيعة الموقع: قاعدة بيانات معلوماتية
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   موقع <strong className="text-amber-400">فور سيما (4cima.com)</strong> هو <strong className="text-white">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تتيح للزوار استعراض البيانات الوصفية للأعمال السينمائية والتلفزيونية، مثل: القصة، طاقم العمل، التصنيفات، التقييمات، الملصقات الرسمية، وسنوات الإنتاج.
                 </p>
@@ -41,7 +41,7 @@ export default function DMCAPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 2 */}
             <section>
@@ -49,7 +49,7 @@ export default function DMCAPage() {
                 <Youtube className="w-6 h-6 text-purple-400" />
                 العروض الترويجية الرسمية والاستخدام العادل
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   بعض الصفحات تتضمن المقاطع الترويجية الرسمية (الإعلانات الرسمية/Trailers) التي يتم تضمينها مباشرة عبر مشغل <strong className="text-white">YouTube الرسمي</strong> باستخدام أداة التضمين المقدمة من المنصة نفسها، ويظل المحتوى مستضافًا على خوادم YouTube وليس على خوادمنا.
                 </p>
@@ -59,7 +59,7 @@ export default function DMCAPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 3 */}
             <section>
@@ -67,7 +67,7 @@ export default function DMCAPage() {
                 <Shield className="w-6 h-6 text-green-400" />
                 الاحترام الفوري لإشعارات الإزالة
               </h2>
-              <div className="space-y-4 text-slate-300 leading-relaxed">
+              <div className="space-y-4 text-muted leading-relaxed">
                 <p>
                   رغم أن الموقع لا يستضيف أو يبث أي محتوى فيديو، فإننا نحترم بشدة حقوق الملكية الفكرية ونلتزم بمعالجة أي إشعار إزالة صحيح ومكتمل بموجب قانون الألفية للملكية الرقمية (DMCA)، وذلك بإزالة أو تعديل <strong className="text-white">صفحة المعلومات المعنية</strong> (البيانات الوصفية، الملصقات، أو المقطع الترويجي المضمن) دون تأخير.
                 </p>
@@ -81,7 +81,7 @@ export default function DMCAPage() {
                   <li>بيان بأن المعلومات الواردة في الإشعار دقيقة، وتحمل المسؤولية بوجودها تحت جزاء الحلف</li>
                 </ul>
 
-                <div className="mt-6 p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
+                <div className="mt-6 p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <p className="font-bold text-white mb-2">أرسل إشعارك إلى:</p>
                   <a
                     href="mailto:dmca@4cima.com"
@@ -94,7 +94,7 @@ export default function DMCAPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 4 */}
             <section>
@@ -102,21 +102,21 @@ export default function DMCAPage() {
                 <FileText className="w-6 h-6 text-blue-400" />
                 مدة المعالجة
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   نلتزم بمراجعة ومعالجة جميع الإشعارات الصحيحة والمكتملة خلال <strong className="text-amber-400">24-48 ساعة</strong> من استلامها. سيتم إزالة صفحة المعلومات المخالفة أو تعديل محتواها فورًا بعد التحقق.
                 </p>
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 5 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 الطعن المضاد
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   إذا كانت إحدى صفحات المعلومات قد أُزيلت بالخطأ أو نتيجة تحديد هوية خاطئ، فيحق لمقدم المحتوى تقديم إشعار طعن مضاد إلى نفس عنوان البريد الإلكتروني المذكور أعلاه، متضمنًا إثبات الهوية والموافقة على الولاية القضائية المناسبة.
                 </p>
@@ -129,7 +129,7 @@ export default function DMCAPage() {
           <div className="mt-8 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-white rounded-xl transition font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               العودة للصفحة الرئيسية

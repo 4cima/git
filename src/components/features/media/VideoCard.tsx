@@ -135,7 +135,7 @@ export const VideoCard = memo(
           router.push(`/${type}/${video.slug}`)
         }}
       >
-        <div className='aspect-video rounded-xl overflow-hidden bg-zinc-900 border border-white/5 relative'>
+        <div className='aspect-video rounded-xl overflow-hidden bg-surface border border-white/5 relative'>
           {imageSrc ? (
             <img
               src={imageSrc}
@@ -149,9 +149,9 @@ export const VideoCard = memo(
               onDragStart={(e) => e.preventDefault()}
             />
           ) : (
-            <div className='w-full h-full flex flex-col items-center justify-center bg-zinc-800 p-4 text-center'>
-              <Play className='text-zinc-600 mb-2 opacity-50' size={32} />
-              <span className='text-[10px] font-medium text-zinc-500 line-clamp-2'>
+            <div className='w-full h-full flex flex-col items-center justify-center bg-raised p-4 text-center'>
+              <Play className='text-subtle mb-2 opacity-50' size={32} />
+              <span className='text-[10px] font-medium text-subtle line-clamp-2'>
                 {displayTitle}
               </span>
             </div>
@@ -214,7 +214,7 @@ export const VideoCard = memo(
         <div className='mt-3 h-[72px] flex flex-col justify-between space-y-1'>
           {/* Title - Hidden on hover, replaced by description */}
           <div className={`transition-opacity duration-200 ${isHovered ? 'opacity-0 absolute' : 'opacity-100'}`}>
-            <h3 className='font-bold text-sm text-zinc-100 line-clamp-2 min-h-[40px] group-hover:text-cyan-400 transition-colors leading-snug'>
+            <h3 className='font-bold text-sm text-paper line-clamp-2 min-h-[40px] group-hover:text-cyan-400 transition-colors leading-snug'>
               {displayTitle}
             </h3>
           </div>
@@ -225,18 +225,18 @@ export const VideoCard = memo(
               isHovered ? 'opacity-100 translate-y-0' : 'absolute opacity-0 -translate-y-[5px]'
             }`}
           >
-            <p className='text-xs text-zinc-300 line-clamp-2 leading-relaxed'>
+            <p className='text-xs text-muted line-clamp-2 leading-relaxed'>
               {video.category ? `${video.category} • ` : ''}مشاهدة ممتعة
             </p>
           </div>
 
           {/* Bottom info - Always visible */}
-          <div className='flex items-center justify-between text-xs text-zinc-500'>
+          <div className='flex items-center justify-between text-xs text-subtle'>
             <div className='flex items-center gap-2'>
               {video.year && <span>{video.year}</span>}
               {video.views && (
                 <>
-                  <span className='w-1 h-1 rounded-full bg-zinc-700' />
+                  <span className='w-1 h-1 rounded-full bg-white/10' />
                   <span>{formatViews(video.views)}</span>
                 </>
               )}

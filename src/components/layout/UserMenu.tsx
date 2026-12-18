@@ -48,7 +48,7 @@ export function UserMenu() {
   // Show nothing while loading
   if (loading) {
     return (
-      <div className="w-8 h-8 rounded-full bg-zinc-800 animate-pulse" />
+      <div className="w-8 h-8 rounded-full bg-raised animate-pulse" />
     )
   }
 
@@ -68,31 +68,31 @@ export function UserMenu() {
       {/* Compact Avatar Button with First Name and Arrow */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800/50 transition-colors"
+        className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-raised/50 transition-colors"
       >
         <img
           src={avatarUrl}
           alt={firstName}
           width={32}
           height={32}
-          className="w-8 h-8 rounded-full object-cover border-2 border-zinc-700"
+          className="w-8 h-8 rounded-full object-cover border-2 border-line-strong"
         />
         <span className="text-sm font-semibold text-white hidden sm:block">
           {firstName}
         </span>
         <ChevronDown 
           size={16} 
-          className={`text-zinc-400 transition-transform hidden sm:block ${isOpen ? 'rotate-180' : ''}`} 
+          className={`text-muted transition-transform hidden sm:block ${isOpen ? 'rotate-180' : ''}`} 
         />
       </button>
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1rem)] rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl overflow-hidden z-[1300] animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-surface shadow-2xl overflow-hidden z-[1300] animate-in fade-in slide-in-from-top-2 duration-200">
           {/* User Info */}
-          <div className="px-4 py-3 border-b border-zinc-800">
-            <p className="text-sm font-semibold text-zinc-100 truncate">{username}</p>
-            <p className="text-xs text-zinc-500 truncate">{user.email}</p>
+          <div className="px-4 py-3 border-b border-line">
+            <p className="text-sm font-semibold text-paper truncate">{username}</p>
+            <p className="text-xs text-subtle truncate">{user.email}</p>
             {isAdmin && (
               <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-cyan-400/10 text-cyan-400 rounded">
                 مشرف
@@ -105,7 +105,7 @@ export function UserMenu() {
             <Link
               href="/profile"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 transition-colors"
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-muted hover:bg-raised hover:text-paper transition-colors"
             >
               <User size={16} />
               <span>الملف الشخصي</span>

@@ -17,7 +17,7 @@ export default function NotFound() {
         404
       </p>
       <h1 className="text-2xl md:text-3xl font-bold mb-3">الصفحة غير موجودة</h1>
-      <p className="text-slate-400 mb-8 max-w-md leading-relaxed">
+      <p className="text-muted mb-8 max-w-md leading-relaxed">
         عذراً، الصفحة أو العمل الذي تبحث عنه غير موجود أو تم حذفه أو نقل رابطه.
         يمكنك البحث من الأعلى أو استخدام الروابط أدناه.
       </p>

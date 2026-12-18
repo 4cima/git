@@ -5,7 +5,7 @@ import { FileCheck, Info, AlertCircle, CheckCircle, XCircle, ArrowRight } from '
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-ink text-paper">
       <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto">
           
@@ -17,16 +17,16 @@ export default function TermsPage() {
             <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
               الشروط والأحكام
             </h1>
-            <p className="text-slate-400 text-lg">
+            <p className="text-muted text-lg">
               قواعد الاستخدام والشروط القانونية لموقع فور سيما
             </p>
-            <p className="text-slate-500 text-sm mt-2">
+            <p className="text-subtle text-sm mt-2">
               آخر تحديث: {new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </div>
 
           {/* Content */}
-          <div className="space-y-8 bg-slate-900/40 border border-slate-800 rounded-2xl p-8">
+          <div className="space-y-8 bg-surface/40 border border-line rounded-2xl p-8">
             
             {/* Section 1 */}
             <section>
@@ -34,7 +34,7 @@ export default function TermsPage() {
                 <Info className="w-6 h-6 text-blue-400" />
                 مقدمة وقبول الشروط
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   مرحباً بك في <strong className="text-amber-400">فور سيما (4cima)</strong>. باستخدامك لهذا الموقع، فإنك توافق على الالتزام بجميع الشروط والأحكام الموضحة أدناه.
                 </p>
@@ -49,7 +49,7 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 2 */}
             <section>
@@ -57,7 +57,7 @@ export default function TermsPage() {
                 <CheckCircle className="w-6 h-6 text-green-400" />
                 الاستخدام المسموح
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>يُسمح لك باستخدام الموقع للأغراض التالية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>تصفح المحتوى المتاح مجاناً للاستخدام الشخصي غير التجاري</li>
@@ -69,7 +69,7 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 3 */}
             <section>
@@ -77,7 +77,7 @@ export default function TermsPage() {
                 <XCircle className="w-6 h-6 text-red-400" />
                 الاستخدام المحظور
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p className="font-semibold text-white">يُحظر عليك القيام بأي من الأفعال التالية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>استخدام الموقع لأي غرض غير قانوني أو غير مصرح به</li>
@@ -96,7 +96,7 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 4 */}
             <section>
@@ -104,14 +104,14 @@ export default function TermsPage() {
                 <AlertCircle className="w-6 h-6 text-yellow-400" />
                 إخلاء المسؤولية عن المحتوى
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   <strong className="text-amber-400">فور سيما (4cima)</strong> يعمل كمحرك بحث ودليل للمحتوى المتاح على الإنترنت. نحن <strong className="text-white">لا نستضيف</strong> أي ملفات فيديو على خوادمنا الخاصة.
                 </p>
                 <p>
                   جميع مقاطع الفيديو والمحتوى المعروض يتم جلبه من مصادر خارجية وخوادم طرف ثالث. نحن لا نملك أو نتحكم في هذا المحتوى، ولا نضمن دقته أو جودته أو قانونيته.
                 </p>
-                <div className="mt-4 p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
+                <div className="mt-4 p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <p className="text-sm">
                     <strong className="text-white">ملاحظة قانونية:</strong> جميع حقوق الملكية الفكرية للمحتوى المعروض تعود لأصحابها الأصليين. إذا كنت مالك حقوق وترغب في إزالة محتوى ما، يُرجى مراسلتنا عبر <Link href="/dmca" className="text-cyan-400 hover:text-cyan-300 underline">صفحة DMCA</Link>.
                   </p>
@@ -119,14 +119,14 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 5 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 إخلاء المسؤولية القانونية
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   يتم توفير الموقع والمحتوى <strong className="text-white">"كما هو"</strong> دون أي ضمانات من أي نوع، صريحة أو ضمنية.
                 </p>
@@ -141,14 +141,14 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 6 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 حقوق الملكية الفكرية
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   جميع حقوق الملكية الفكرية للموقع نفسه (التصميم، الشعار، الأكواد، النصوص الأصلية) محفوظة لـ <strong className="text-amber-400">فور سيما (4cima)</strong>.
                 </p>
@@ -158,14 +158,14 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 7 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 الروابط الخارجية
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   قد يحتوي الموقع على روابط لمواقع ويب خارجية لا نديرها أو نتحكم بها. نحن لسنا مسؤولين عن محتوى أو سياسات الخصوصية أو ممارسات أي مواقع طرف ثالث.
                 </p>
@@ -175,14 +175,14 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 8 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 الإعلانات والمحتوى الترويجي
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   قد يعرض الموقع إعلانات من أطراف ثالثة. نحن لا نتحمل المسؤولية عن محتوى هذه الإعلانات أو المنتجات أو الخدمات المعلن عنها.
                 </p>
@@ -192,14 +192,14 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 9 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 التعديلات على الخدمة
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   نحتفظ بالحق في تعديل أو إيقاف أو إنهاء الموقع (أو أي جزء منه) في أي وقت دون إشعار مسبق.
                 </p>
@@ -209,14 +209,14 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 10 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 القانون الحاكم
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   تخضع هذه الشروط والأحكام وتُفسَّر وفقاً للقوانين المعمول بها في جمهورية مصر العربية، دون النظر إلى تضارب أحكام القانون.
                 </p>
@@ -226,18 +226,18 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Contact */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 تواصل معنا
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   إذا كانت لديك أي أسئلة أو استفسارات حول هذه الشروط والأحكام، يُرجى التواصل معنا:
                 </p>
-                <div className="p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
+                <div className="p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <Link 
                     href="/contact" 
                     className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition"
@@ -255,7 +255,7 @@ export default function TermsPage() {
           <div className="mt-8 text-center">
             <Link 
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-white rounded-xl transition font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               العودة للصفحة الرئيسية

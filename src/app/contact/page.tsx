@@ -49,14 +49,14 @@ export default function ContactPage() {
           <input
             name="subject"
             placeholder="عنوان الموضوع"
-            className="w-full bg-zinc-900/50 border border-zinc-800 p-5 rounded-2xl text-white outline-none focus:border-white transition-all"
+            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-white outline-none focus:border-white transition-all"
             required
           />
           <textarea
             name="message"
             placeholder="اكتب اقتراحك أو شكواك بالتفصيل هنا..."
             rows={6}
-            className="w-full bg-zinc-900/50 border border-zinc-800 p-5 rounded-2xl text-white outline-none focus:border-white transition-all"
+            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-white outline-none focus:border-white transition-all"
             required
           />
           <button

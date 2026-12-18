@@ -91,7 +91,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             )}
           </h1>
           {query && (
-            <p className="text-slate-400 mt-2 text-sm">
+            <p className="text-muted mt-2 text-sm">
               {totalFound > 0
                 ? `تم العثور على ${totalFound} نتيجة`
                 : 'لا توجد نتائج مطابقة'}
@@ -102,13 +102,13 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         {/* الحالات: فاضي / لا نتائج / نتائج */}
         {!query ? (
           <div className="py-16 text-center">
-            <p className="text-slate-300 font-semibold mb-2">اكتب كلمة للبحث عن أفلام ومسلسلات</p>
-            <p className="text-slate-500 text-sm">استخدم حقل البحث في الأعلى أو اضغط Ctrl + K</p>
+            <p className="text-muted font-semibold mb-2">اكتب كلمة للبحث عن أفلام ومسلسلات</p>
+            <p className="text-subtle text-sm">استخدم حقل البحث في الأعلى أو اضغط Ctrl + K</p>
           </div>
         ) : cards.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-slate-300 font-semibold mb-2">لا توجد نتائج</p>
-            <p className="text-slate-500 text-sm mb-6">جرّب كلمات بحث مختلفة أو أقصر</p>
+            <p className="text-muted font-semibold mb-2">لا توجد نتائج</p>
+            <p className="text-subtle text-sm mb-6">جرّب كلمات بحث مختلفة أو أقصر</p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/movies" className="px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/40 text-red-300 hover:bg-red-500/20 text-sm font-semibold transition-colors">
                 تصفح الأفلام

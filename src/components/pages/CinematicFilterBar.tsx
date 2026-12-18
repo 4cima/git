@@ -10,10 +10,8 @@ import {
 } from './listingTheme'
 
 /* ============================================================
-   CinematicFilterBar — بار الفلاتر السينمائي الموحّد
-   غلاف زجاجي داكن (backdrop-blur + حدود رقيقة + توهج خافت بلون القسم)
-   يحوي: البحث + الترتيب (أزرار ظاهرة مباشرة) + الفلاتر (قوائم منسدلة)
-   RTL + Cairo (الخط عام في الموقع) + داكن — موحّد للست صفحات.
+   CinematicFilterBar — بار الفلاتر الموحّد لصفحات القوائم:
+   البحث + الترتيب (شرائح ظاهرة) + الفلاتر (قوائم منسدلة).
    ============================================================ */
 
 interface CinematicFilterBarProps {
@@ -22,22 +20,11 @@ interface CinematicFilterBarProps {
   className?: string
 }
 
-export function CinematicFilterBar({ accent, children, className = '' }: CinematicFilterBarProps) {
-  const glowColor = accent === 'movie' ? 'bg-[#b91c1c]' : 'bg-[#b45309]'
+export function CinematicFilterBar({ children, className = '' }: CinematicFilterBarProps) {
   return (
-    <div
-      className={`relative z-30 rounded-2xl border border-white/[0.08] bg-slate-900/70 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md ${className}`}
-    >
-      {/* الطبقات الزخرفية داخل غلاف مقصوص خاص بها — بلا overflow-hidden على الحاوية نفسها
-          حتى لا تُقص القوائم المنسدلة المفتوحة (كان السبب في «اختفاء» المنسدلة) */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-        {/* لمعة علوية رقيقة */}
-        <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-white/25 to-transparent" />
-        {/* توهج خافت بلون القسم */}
-        <span className={`absolute -top-20 right-1/4 h-40 w-72 rounded-full ${glowColor} opacity-[0.12] blur-3xl`} />
-      </span>
+    <div className={`relative z-30 rounded-2xl border border-line bg-surface ${className}`}>
       {/* صف المحتوى: البحث أولاً على الجوال، والفلاتر بجانبه على الشاشات الأكبر */}
-      <div className="relative flex flex-col md:flex-row items-stretch md:items-center gap-4 p-4">
+      <div className="relative flex flex-col items-stretch gap-3 p-3 md:flex-row md:items-center md:gap-4 md:p-4">
         {children}
       </div>
     </div>
@@ -75,7 +62,6 @@ export function CinematicDropdown({
   minWidth = 'min-w-[120px]',
 }: CinematicDropdownProps) {
   const a = LISTING_ACCENT[accent]
-  const focusBorder = accent === 'movie' ? 'focus:border-[#b91c1c]' : 'focus:border-[#b45309]'
 
   /* Escape يغلق القائمة — يُسجَّل فقط وهي مفتوحة */
   useEffect(() => {
@@ -92,13 +78,15 @@ export function CinematicDropdown({
       <button
         type="button"
         onClick={onToggle}
-        className={`bg-black/40 border border-white/15 rounded-xl px-2.5 py-2 text-zinc-100 text-sm ${focusBorder} focus:outline-none flex items-center gap-2 ${minWidth} justify-between shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] hover:border-white/30 hover:bg-black/55 transition-all duration-300`}
+        className={`flex h-10 items-center justify-between gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${minWidth} ${
+          open ? 'border-accent/60 bg-raised text-paper' : 'border-line bg-ink text-paper hover:border-line-strong hover:bg-raised'
+        }`}
         aria-label={ariaLabel}
         aria-expanded={open}
         aria-haspopup="listbox"
       >
         <span>{currentLabel}</span>
-        <ChevronDown className={`w-4 h-4 shrink-0 text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <>
@@ -107,7 +95,7 @@ export function CinematicDropdown({
               بلا سباق مع أي مستمع mousedown على document، لأن اللوحة نفسها z-50 فوقه z-40 */}
           <div aria-hidden="true" className="fixed inset-0 z-40" onClick={onToggle} />
           <div
-            className="absolute top-full left-0 mt-2 z-50 min-w-full max-h-[255px] overflow-y-scroll overflow-x-hidden custom-scrollbar overscroll-contain rounded-xl border border-white/10 bg-slate-950/95 backdrop-blur-md shadow-2xl"
+            className="custom-scrollbar absolute left-0 top-full z-50 mt-2 max-h-[255px] min-w-full overflow-x-hidden overflow-y-scroll overscroll-contain rounded-xl border border-line bg-raised p-1 shadow-[0_20px_45px_-12px_rgba(0,0,0,0.95)]"
             role="listbox"
           >
             {options.map(o => (
@@ -115,8 +103,8 @@ export function CinematicDropdown({
                 type="button"
                 key={o.value}
                 onClick={() => onSelect(o.value)}
-                className={`w-full text-right px-3 py-2 text-sm whitespace-nowrap transition-colors ${
-                  isSelected(o.value) ? `${a.softBg} ${a.softText}` : 'text-zinc-100 hover:bg-white/[0.06]'
+                className={`w-full whitespace-nowrap rounded-md px-3 py-2 text-right text-sm transition-colors ${
+                  isSelected(o.value) ? `${a.softBg} ${a.softText} font-bold` : 'text-paper hover:bg-white/[0.06]'
                 }`}
                 role="option"
                 aria-selected={isSelected(o.value)}
@@ -158,13 +146,13 @@ export function CinematicSortGroup({ accent, options, value, order, onChange, cl
           <button
             key={`${o.value}-${o.order}-${idx}`}
             onClick={() => onChange(o.value, o.order)}
-            className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:-translate-y-0.5 ${
+            className={`h-9 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               active ? activeBtnClasses(accent) : LISTING_BTN_INACTIVE
             }`}
             aria-label={`ترتيب حسب ${o.label}`}
             aria-pressed={active}
           >
-            {o.icon} {o.label}
+            {o.label}
           </button>
         )
       })}
@@ -183,7 +171,7 @@ interface CinematicSearchProps {
   accent: ListingAccent
 }
 
-export function CinematicSearch({ id, value, onChange, placeholder, ariaLabel, accent }: CinematicSearchProps) {
+export function CinematicSearch({ id, value, onChange, placeholder, ariaLabel }: CinematicSearchProps) {
   // تخزين داخلي مؤجل: الكتابة تحدّث هذا المكوّن وحده — الصفحة كلها (جريد
   // الكتالوج) ما بتتعادش رسمتها مع كل حرف، وده كان سبب INP بطيء على خانات
   // البحث. الإبلاغ للأب يوصل بعد 250ms سكون بعد آخر حرف، وأي تغيير خارجي
@@ -207,10 +195,6 @@ export function CinematicSearch({ id, value, onChange, placeholder, ariaLabel, a
       onChange(v)
     }, 250)
   }
-  const focusRing =
-    accent === 'movie'
-      ? 'focus:border-[#b91c1c] focus:ring-2 focus:ring-[#b91c1c]/40'
-      : 'focus:border-[#b45309] focus:ring-2 focus:ring-[#b45309]/40'
   return (
     <div className="relative flex-1 order-1 md:order-2">
       <input
@@ -220,10 +204,10 @@ export function CinematicSearch({ id, value, onChange, placeholder, ariaLabel, a
         placeholder={placeholder}
         value={inner}
         onChange={e => handleChange(e.target.value)}
-        className={`w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 pr-10 text-zinc-100 placeholder-zinc-500 focus:outline-none ${focusRing} text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-300`}
+        className="h-11 w-full rounded-lg border border-line bg-ink px-4 pr-10 text-sm text-paper placeholder-subtle transition-colors duration-150 hover:border-line-strong focus:border-accent/70 focus:outline-none focus:ring-2 focus:ring-accent/25"
         aria-label={ariaLabel}
       />
-      <Search className="w-4 h-4 text-zinc-500 absolute right-3.5 top-3.5" />
+      <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
     </div>
   )
 }

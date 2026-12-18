@@ -58,7 +58,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
             <button
               key={key}
               onClick={() => onKeyPress(key)}
-              className="px-3 py-2.5 min-w-[32px] bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 rounded text-sm text-white font-medium transition-all active:scale-95"
+              className="px-3 py-2.5 min-w-[32px] bg-raised hover:bg-white/10 active:bg-white/15 border border-line-strong rounded text-sm text-white font-medium transition-all active:scale-95"
             >
               {key}
             </button>
@@ -87,7 +87,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
         {/* Space */}
         <button
           onClick={() => onKeyPress('space')}
-          className="flex-1 px-8 py-2.5 bg-slate-700 hover:bg-slate-600 active:bg-slate-500 border border-slate-600 rounded text-sm text-white font-medium transition-all active:scale-95"
+          className="flex-1 px-8 py-2.5 bg-white/10 hover:bg-white/15 active:bg-slate-500 border border-line-strong rounded text-sm text-white font-medium transition-all active:scale-95"
         >
           مسافة
         </button>
@@ -103,7 +103,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
         {/* Close */}
         <button
           onClick={onClose}
-          className="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded text-sm text-slate-300 font-semibold transition-all active:scale-95"
+          className="px-4 py-2.5 bg-white/10 hover:bg-white/15 border border-line-strong rounded text-sm text-muted font-semibold transition-all active:scale-95"
         >
           ✕
         </button>
@@ -491,20 +491,16 @@ export function SearchBox() {
           href="/app/4cima-app.apk"
           download
           aria-label="تحميل التطبيق"
-          className="group relative h-9 rounded-lg bg-gradient-to-b from-emerald-400/50 to-emerald-700/20 p-[1.5px] shadow-[0_5px_14px_-4px_rgba(0,0,0,0.75)] transition-all duration-300 overflow-hidden animate-[nav-enter-left_0.3s_ease-out] hover:shadow-[0_8px_22px_-4px_rgba(16,185,129,0.4)] active:translate-y-[1px]"
+          className="flex h-10 items-center gap-2 rounded-full px-2.5 text-paper transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
         >
-          <div className="flex h-full items-center gap-2 rounded-[7px] bg-gradient-to-b from-slate-800 to-slate-950 px-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(0,0,0,0.5)]">
-            <span className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-emerald-400 to-emerald-700 shadow-[0_2px_5px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] transition-transform duration-300 group-hover:scale-110">
-              <svg className="h-[14px] w-[14px] text-slate-950 transition-transform duration-300 group-hover:-translate-y-[0.5px]" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/>
-              </svg>
-            </span>
-            <span className="hidden sm:inline text-[12.5px] font-extrabold tracking-wide text-slate-200 group-hover:text-white transition-colors whitespace-nowrap">تحميل التطبيق</span>
-          </div>
+          <svg className="h-5 w-5 shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/>
+          </svg>
+          <span className="hidden whitespace-nowrap text-[13px] font-bold sm:inline">تحميل التطبيق</span>
         </a>
       )}
 
-      {/* Search Button - Modern Glass Design */}
+      {/* زر البحث — حقل بحث شكلي على الديسكتوب، وأيقونة على الموبايل */}
       {!isOpen && (
         <button
           ref={buttonRef}
@@ -512,27 +508,18 @@ export function SearchBox() {
             setIsOpen(true)
             setIsCollapsed(false)
           }}
-          className={`relative h-9 py-1.5 bg-gradient-to-br from-slate-800/95 to-slate-700/95 hover:from-slate-700/95 hover:to-slate-600/95 backdrop-blur-sm border border-slate-500/50 hover:border-blue-400/50 rounded-md shadow-lg hover:shadow-blue-500/20 transition-all duration-300 group overflow-hidden hover:scale-[1.02] active:scale-[0.98] ${
-            isCollapsed ? 'w-9 px-1.5' : 'w-auto px-2.5'
+          className={`flex h-10 items-center gap-2 rounded-full border border-line-strong bg-white/[0.06] text-muted backdrop-blur-sm transition-colors duration-150 hover:border-white/30 hover:bg-white/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            isCollapsed ? 'w-10 justify-center' : 'w-10 justify-center sm:w-56 sm:justify-start sm:px-3.5'
           }`}
           aria-label="بحث"
         >
-          <div className="flex items-center gap-1.5 relative z-10">
-            <span
-              className={`hidden sm:block text-sm font-semibold text-slate-200 group-hover:text-white whitespace-nowrap overflow-hidden transition-all duration-200 ${
-                isCollapsed ? 'opacity-0 w-0' : 'opacity-100 w-auto'
-              }`}
-            >
-              بحث متقدم
-            </span>
-            <svg className="w-5 h-5 text-cyan-400 group-hover:text-cyan-300 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-              <circle cx="10" cy="10" r="7"/>
-              <path d="M21 21l-6-6"/>
-            </svg>
-          </div>
-
-          {/* Subtle accent line */}
-          <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <svg className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/>
+            <path d="M21 21l-6-6"/>
+          </svg>
+          <span className={`hidden whitespace-nowrap text-[13px] font-semibold ${isCollapsed ? '' : 'sm:inline'}`}>
+            ابحث عن فيلم أو مسلسل
+          </span>
         </button>
       )}
 
@@ -547,10 +534,10 @@ export function SearchBox() {
         }}
       >
               {/* Main Search Container */}
-              <div className="bg-slate-900 border border-slate-700 rounded-lg shadow-2xl overflow-hidden">
+              <div className="bg-surface border border-line-strong rounded-lg shadow-2xl overflow-hidden">
                 
                 {/* Header with Search Input */}
-                <div className="relative bg-slate-800/80 border-b border-slate-700">
+                <div className="relative bg-raised/80 border-b border-line-strong">
                   <div className="flex items-center gap-2 px-2 py-1">
                     <input
                       ref={inputRef}
@@ -566,7 +553,7 @@ export function SearchBox() {
                         }
                       }}
                       placeholder="ابحث..."
-                      className="flex-1 bg-slate-900/50 text-white placeholder-slate-500 outline-none text-xs font-medium px-2 py-0.5 rounded border border-slate-700 focus:border-slate-600"
+                      className="flex-1 bg-surface/50 text-white placeholder-subtle outline-none text-xs font-medium px-2 py-0.5 rounded border border-line-strong focus:border-line-strong"
                       autoComplete="off"
                     />
                     
@@ -581,7 +568,7 @@ export function SearchBox() {
                         className={`flex-shrink-0 transition-all hover:scale-110 active:scale-90 ${
                           isListening
                             ? 'text-red-500 animate-pulse'
-                            : 'text-slate-400 hover:text-cyan-400'
+                            : 'text-muted hover:text-cyan-400'
                         }`}
                         aria-label="بحث صوتي"
                       >
@@ -600,7 +587,7 @@ export function SearchBox() {
                         className={`flex-shrink-0 transition-all hover:scale-110 active:scale-90 ${
                           showKeyboard
                             ? 'text-cyan-400'
-                            : 'text-slate-400 hover:text-cyan-400'
+                            : 'text-muted hover:text-cyan-400'
                         }`}
                         aria-label="لوحة مفاتيح"
                       >
@@ -621,7 +608,7 @@ export function SearchBox() {
                     {query && !loading && (
                       <button
                         onClick={handleClear}
-                        className="text-slate-400 hover:text-red-400 transition-all hover:scale-110 hover:rotate-90 active:scale-90 flex-shrink-0"
+                        className="text-muted hover:text-red-400 transition-all hover:scale-110 hover:rotate-90 active:scale-90 flex-shrink-0"
                         aria-label="مسح"
                       >
                         <X size={20} />
@@ -634,7 +621,7 @@ export function SearchBox() {
                     aria-hidden={!showKeyboard}
                     className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-200 ${
                       showKeyboard ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                    } bg-slate-950/95 border-t border-slate-700/30`}
+                    } bg-ink/95 border-t border-line-strong/30`}
                   >
                     <div className="min-h-0 overflow-hidden px-3 py-3">
                       {showKeyboard && (
@@ -649,7 +636,7 @@ export function SearchBox() {
                   {/* Stats Bar with External Type Filter */}
                   {results.length > 0 && (
                     <div
-                      className="px-3 py-2 bg-slate-950/50 border-t border-slate-700/30 space-y-1.5 animate-[nav-fade-down_0.25s_ease-out]"
+                      className="px-3 py-2 bg-ink/50 border-t border-line-strong/30 space-y-1.5 animate-[nav-fade-down_0.25s_ease-out]"
                     >
                       {/* Type Filter - Row 1 */}
                       <div className="flex items-center gap-1.5">
@@ -659,7 +646,7 @@ export function SearchBox() {
                           className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                             filterBy === 'all'
                               ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/50'
-                              : 'bg-slate-800/50 text-slate-400 border border-slate-700 hover:bg-slate-800 hover:text-slate-300'
+                              : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-muted'
                           }`}
                         >
                           الكل {stats.total}
@@ -672,7 +659,7 @@ export function SearchBox() {
                             className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                               filterBy === 'movie'
                                 ? 'bg-red-500/20 text-red-400 border border-red-500/50'
-                                : 'bg-slate-800/50 text-slate-400 border border-slate-700 hover:bg-slate-800 hover:text-slate-300'
+                                : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-muted'
                             }`}
                           >
                             أفلام {stats.movies}
@@ -686,7 +673,7 @@ export function SearchBox() {
                             className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                               filterBy === 'tv'
                                 ? 'bg-blue-500/20 text-blue-400 border border-blue-500/50'
-                                : 'bg-slate-800/50 text-slate-400 border border-slate-700 hover:bg-slate-800 hover:text-slate-300'
+                                : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-muted'
                             }`}
                           >
                             مسلسلات {stats.series}
@@ -708,7 +695,7 @@ export function SearchBox() {
                             className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                               sortBy === option.value
                                 ? 'bg-green-500/20 text-green-400 border border-green-500/50'
-                                : 'bg-slate-800/50 text-slate-400 border border-slate-700 hover:bg-slate-800 hover:text-white'
+                                : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-white'
                             }`}
                           >
                             {option.label}
@@ -744,10 +731,10 @@ export function SearchBox() {
                                 <Link
                                   href={`/${result.media_type === 'movie' ? 'movies' : 'series'}/${result.slug}`}
                                   onClick={handleResultClick}
-                                  className="block relative rounded-lg overflow-hidden border border-slate-700/50 hover:border-cyan-500/50 bg-slate-900/50 hover:bg-slate-800/70 transition-all duration-200 group"
+                                  className="block relative rounded-lg overflow-hidden border border-line-strong/50 hover:border-cyan-500/50 bg-surface/50 hover:bg-raised/70 transition-all duration-200 group"
                                 >
                                   {/* Poster with Badges */}
-                                  <div className="relative aspect-[2/3] bg-slate-800">
+                                  <div className="relative aspect-[2/3] bg-raised">
                                     {result.poster_path ? (
                                       <img
                                         src={`/img/w154${result.poster_path}`}
@@ -758,7 +745,7 @@ export function SearchBox() {
                                         loading="lazy"
                                       />
                                     ) : (
-                                      <div className="w-full h-full flex items-center justify-center text-slate-600">
+                                      <div className="w-full h-full flex items-center justify-center text-subtle">
                                         {result.media_type === 'movie' ? <Film size={24} /> : <Tv size={24} />}
                                       </div>
                                     )}
@@ -773,7 +760,7 @@ export function SearchBox() {
                                     
                                     {/* Year Badge - Top Right */}
                                     {year && (
-                                      <div className="absolute top-1 right-1 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm rounded text-[10px] font-bold text-slate-300">
+                                      <div className="absolute top-1 right-1 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm rounded text-[10px] font-bold text-muted">
                                         {year}
                                       </div>
                                     )}
@@ -791,7 +778,7 @@ export function SearchBox() {
                                           {result.media_type === 'movie' ? 'فيلم' : 'مسلسل'}
                                         </span>
                                         {mainGenre && (
-                                          <span className="text-slate-300 truncate max-w-[60px]">{mainGenre}</span>
+                                          <span className="text-muted truncate max-w-[60px]">{mainGenre}</span>
                                         )}
                                       </div>
                                     </div>
@@ -802,7 +789,7 @@ export function SearchBox() {
                                     <h4 className="text-[11px] font-bold text-white line-clamp-1 leading-tight">
                                       {titleAr}
                                     </h4>
-                                    <p className="text-[9px] text-slate-400 line-clamp-1 leading-tight">
+                                    <p className="text-[9px] text-muted line-clamp-1 leading-tight">
                                       {titleEn}
                                     </p>
                                   </div>
@@ -830,8 +817,8 @@ export function SearchBox() {
                           <div
                             className="py-8 text-center px-3 animate-[nav-card-in_0.25s_ease-out]"
                           >
-                            <p className="text-slate-300 text-sm font-semibold mb-1">لا توجد نتائج</p>
-                            <p className="text-slate-400 text-xs">جرب كلمات بحث مختلفة</p>
+                            <p className="text-muted text-sm font-semibold mb-1">لا توجد نتائج</p>
+                            <p className="text-muted text-xs">جرب كلمات بحث مختلفة</p>
                           </div>
                         )
                       )}
@@ -843,7 +830,7 @@ export function SearchBox() {
                     <div
                       className="py-6 px-3 text-center animate-[card-fade-in_0.3s_ease-out]"
                     >
-                      <p className="text-slate-400 text-xs">ابدأ البحث للعثور على أفلام ومسلسلات</p>
+                      <p className="text-muted text-xs">ابدأ البحث للعثور على أفلام ومسلسلات</p>
                     </div>
                   )}
 

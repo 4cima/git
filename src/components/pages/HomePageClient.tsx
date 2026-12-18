@@ -10,7 +10,6 @@ import {
   ArrowLeft,
   Heart,
 } from 'lucide-react'
-import { getGenreColor, getMediaTypeColor } from '@/utils/genreColors'
 import { sanitizeTitle, sanitizeOverview } from '@/utils/textSanitizer'
 import { Footer } from '@/components/layout/Footer'
 import { AdFrame } from '@/components/features/system/AdsterraBanner'
@@ -267,20 +266,7 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
     document.addEventListener('touchend', handleTouchEnd)
   }, [heroIndex, heroItems.length, handleHeroChange])
   
-  // إظهار/إخفاء الهيرو من الشاشة → إيقاف أنيميشن الشهب عند خروجها (توفير GPU/بطارية)
   const heroSectionRef = useRef<HTMLElement>(null)
-  const [heroVisible, setHeroVisible] = useState(true)
-
-  useEffect(() => {
-    const section = heroSectionRef.current
-    if (!section || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      ([entry]) => setHeroVisible(entry.isIntersecting),
-      { threshold: 0 }
-    )
-    observer.observe(section)
-    return () => observer.disconnect()
-  }, [heroItems.length])
 
   const heroItem = heroItems.length > 0 ? heroItems[heroIndex] : null
 
@@ -398,39 +384,23 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
   }
   
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans" dir="rtl">
+    <div className="min-h-screen bg-ink text-paper" dir="rtl">
 
       {/* Single page H1 for SEO (visually hidden — the hero title stays as-is) */}
       <h1 className="sr-only">أحدث الأفلام والمسلسلات المترجمة</h1>
 
       {/* 2. Hero Banner with Frame and Auto-Rotate - Full Width */}
       {heroItem && (
-        <section ref={heroSectionRef} className="w-full bg-slate-950">
-          <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
+        <section ref={heroSectionRef} className="w-full">
+          <div className="mx-auto max-w-[1920px] px-0 sm:px-6 md:px-8 lg:px-12">
             <div
-              className="relative w-full h-[70vh] md:h-[80vh] flex items-end overflow-hidden rounded-2xl border-2 border-amber-400/50 bg-slate-950 shadow-2xl shadow-amber-500/30"
-              style={{ boxShadow: '0 0 30px rgba(251, 191, 36, 0.4), inset 0 0 20px rgba(251, 191, 36, 0.1)' }}
+              className="relative flex h-[72vh] min-h-[480px] w-full items-end overflow-hidden bg-ink sm:rounded-2xl md:h-[78vh]"
               onMouseDown={beginHeroMouseSwipe}
               onTouchStart={beginHeroTouchSwipe}
             >
-              {/* Meteor Shower Effect - مطر الشهب الملتهب — يتوقف عند خروج الهيرو من الشاشة */}
-              <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl z-50">
-                <div className="meteor-shower" data-paused={!heroVisible}>
-                  <div className="meteor meteor-1"></div>
-                  <div className="meteor meteor-2"></div>
-                  <div className="meteor meteor-3"></div>
-                  <div className="meteor meteor-4"></div>
-                  <div className="meteor meteor-5"></div>
-                  <div className="meteor meteor-6"></div>
-                  <div className="meteor meteor-7"></div>
-                  <div className="meteor meteor-8"></div>
-                </div>
-              </div>
-              {/* Backdrop Background — عنصر الـLCP الوحيد في الصفحة:
-                  موبايل w300 (ديسكتوب w780/w1280 عبر srcset — الموبايل ما ينزّلوش)
-                  — w1280 أُضيفت (بند 8) لأن sizes=1280px كانت بتخلّي الشاشات الكبيرة
-                  تكبّر w780 مع تبلور (blur). الـpreload as=image (واحد فقط) يتولّد
-                  تلقائياً من React 19 للـimg ذات fetchPriority="high". */}
+              {/* Backdrop — عنصر الـLCP الوحيد في الصفحة:
+                  موبايل w300 (ديسكتوب w780/w1280 عبر srcset — الموبايل ما ينزّلوش).
+                  الـpreload as=image يتولّد تلقائياً من React 19 للـimg ذات fetchPriority="high". */}
               {(heroItem.backdrop_path || heroItem.poster_path) ? (
                 <img
                     key={`backdrop-${heroItem.id}`}
@@ -445,135 +415,120 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
                     decoding="sync"
                     loading="eager"
                     draggable="false"
-                    className="absolute inset-0 w-full h-full object-cover object-[center_30%] cursor-grab active:cursor-grabbing transition-all duration-1000"
+                    className="absolute inset-0 h-full w-full cursor-grab object-cover object-[center_30%] active:cursor-grabbing"
                   />
               ) : null}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent cursor-grab" />
-              <div className="absolute inset-0 bg-gradient-to-l from-slate-950/80 via-transparent to-transparent cursor-grab" />
+              {/* تدرّجان: من تحت (للنص) ومن ناحية البداية (يمين) */}
+              <div className="absolute inset-0 cursor-grab bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
+              <div className="absolute inset-0 cursor-grab bg-gradient-to-l from-ink/85 via-ink/20 to-transparent" />
 
               {/* Hero Content */}
-              <div className="relative w-full h-full pt-24 pb-6 md:pt-28 md:pb-8 z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 px-4 md:px-8">
-                <div className="lg:col-span-8 flex flex-col justify-between h-full text-right">
-                  
-                  {/* Top Section: Badges, Titles, Description */}
-                  <div className="space-y-3">
-                    {/* Badge row - Fixed at Top */}
-                    <div className="flex flex-wrap gap-2 items-center text-xs" data-hero-no-swipe>
-                      {(() => {
-                        const mediaColorScheme = getMediaTypeColor(heroItem.media_type)
-                        return (
-                          <span className={`${mediaColorScheme.bg} ${mediaColorScheme.text} border ${mediaColorScheme.border} font-bold px-2.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1.5`}>
-                            <span>{mediaColorScheme.icon}</span>
-                            <span>{heroItem.media_type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
-                          </span>
-                        )
-                      })()}
-                      <span className="bg-slate-900/80 border border-slate-800 px-2 py-0.5 rounded text-slate-300">
-                        {heroItem.year}
+              <div className="relative z-10 grid h-full w-full grid-cols-1 gap-8 px-5 pb-8 pt-24 md:px-10 md:pb-12 lg:grid-cols-12">
+                <div className="flex flex-col justify-end text-right lg:col-span-8">
+                  <div className="max-w-xl">
+                    {/* سطر معلومات واحد بدل الشارات الملونة */}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold text-paper/85" data-hero-no-swipe>
+                      <span className="rounded-md bg-white/10 px-2 py-0.5 text-paper backdrop-blur-sm">
+                        {heroItem.media_type === 'movie' ? 'فيلم' : 'مسلسل'}
                       </span>
-                      <span className="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded font-bold flex items-center">
-                        <Star className="w-3 h-3 ml-1 fill-amber-400" />{' '}
-                        {heroItem.vote_average.toFixed(1)}
-                      </span>
-                      {heroItem.primary_genre && (
-                        <span className={`${getGenreColor(heroItem.primary_genre).bg} ${getGenreColor(heroItem.primary_genre).text} border ${getGenreColor(heroItem.primary_genre).border} px-2 py-0.5 rounded font-bold`}>
-                          {heroItem.primary_genre}
+                      {heroItem.year ? <span className="tabular-nums">{heroItem.year}</span> : null}
+                      {heroItem.vote_average > 0 && (
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          <Star className="h-3.5 w-3.5 fill-accent text-accent" />
+                          {heroItem.vote_average.toFixed(1)}
                         </span>
                       )}
+                      {heroItem.primary_genre && <span className="text-accent">{heroItem.primary_genre}</span>}
                     </div>
 
-                    {/* Arabic Title */}
-                    <h2 className="text-3xl md:text-5xl font-black text-slate-100 tracking-tight leading-none animate-slideInRight" data-hero-no-swipe key={`title-ar-${heroItem.id}`}>
+                    <h2
+                      className="mt-3 text-4xl font-extrabold leading-[1.1] text-paper [text-wrap:balance] md:text-6xl animate-slideInRight"
+                      data-hero-no-swipe
+                      key={`title-ar-${heroItem.id}`}
+                    >
                       {sanitizeTitle(heroItem.title_ar)}
                     </h2>
-                    
-                    {/* English Title - 35% larger with professional effects and color based on media type */}
-                    <div className="relative inline-block" data-hero-no-swipe key={`title-en-wrapper-${heroItem.id}`}>
-                      <p 
-                        className={`text-lg md:text-xl font-bold italic animate-slideInRight relative z-10 ${
-                          heroItem.media_type === 'movie' 
-                            ? 'text-red-400' 
-                            : 'text-blue-400'
-                        }`} 
-                        style={{ 
-                          animationDelay: '0.1s',
-                          textShadow: heroItem.media_type === 'movie'
-                            ? '0 0 20px rgba(248, 113, 113, 0.6), 0 0 40px rgba(248, 113, 113, 0.3), 0 2px 4px rgba(0, 0, 0, 0.8)'
-                            : '0 0 20px rgba(96, 165, 250, 0.6), 0 0 40px rgba(96, 165, 250, 0.3), 0 2px 4px rgba(0, 0, 0, 0.8)',
-                          letterSpacing: '0.02em'
-                        }}
+
+                    {heroItem.title_en && (
+                      <p
+                        dir="ltr"
+                        className="mt-2 text-right font-english text-base text-muted md:text-lg"
+                        data-hero-no-swipe
                         key={`title-en-${heroItem.id}`}
                       >
                         {sanitizeTitle(heroItem.title_en)}
                       </p>
-                      {/* Glow effect background */}
-                      <div 
-                        className={`absolute inset-0 blur-xl opacity-30 ${
-                          heroItem.media_type === 'movie' 
-                            ? 'bg-red-500' 
-                            : 'bg-blue-500'
-                        }`}
-                        style={{ zIndex: 0 }}
-                      />
-                    </div>
+                    )}
 
-                    {/* Description with Limited Width */}
-                    <p className="text-slate-300 text-sm md:text-base leading-relaxed max-w-sm line-clamp-7" data-hero-no-swipe style={{ animationDelay: '0.2s' }}>
+                    <p className="mt-4 line-clamp-3 max-w-lg text-[15px] leading-7 text-paper/80 md:line-clamp-4 md:text-base" data-hero-no-swipe>
                       {sanitizeOverview(heroItem.overview_ar)}
                     </p>
-                  </div>
 
-                  {/* Bottom Section: Buttons */}
-                  <div className="space-y-4">
-                    {/* Action Buttons Row */}
-                    <div className="flex items-center gap-3" data-hero-no-swipe>
+                    <div className="mt-6 flex items-center gap-3" data-hero-no-swipe>
                       <Link
-                        href={`${
-                          heroItem.media_type === 'movie'
-                            ? `/movies/${heroItem.slug}`
-                            : `/series/${heroItem.slug}`
-                        }`}
-                        className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-slate-950 font-black rounded-xl transition shadow-lg shadow-red-950/30"
+                        href={heroItem.media_type === 'movie' ? `/movies/${heroItem.slug}` : `/series/${heroItem.slug}`}
+                        className="btn-primary h-12 px-6 text-[15px]"
                       >
-                        <Play className="w-5 h-5 ml-2 fill-slate-950" /> شاهد العمل الآن
+                        <Play className="h-5 w-5 fill-current" />
+                        شاهد الآن
                       </Link>
-                      
-                      {/* Hero Heart Button - Only show if logged in */}
+
                       {user && (
                         <button
+                          type="button"
                           onClick={(e) => toggleCardState(heroItem, e)}
                           disabled={isCardLoading(heroItem)}
-                          className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg border-2 ${
-                            getCardState(heroItem) === 'favorite' 
-                              ? 'bg-red-500 border-red-400 hover:bg-red-600 shadow-red-500/50' 
+                          aria-label={
+                            getCardState(heroItem) === 'neutral' ? 'إضافة للمفضلة' :
+                            getCardState(heroItem) === 'favorite' ? 'نقل لتمت المشاهدة' :
+                            'إزالة من تمت المشاهدة'
+                          }
+                          className={`flex h-12 w-12 items-center justify-center rounded-[10px] border transition-colors duration-150 ${
+                            getCardState(heroItem) === 'favorite'
+                              ? 'border-transparent bg-danger text-white'
                               : getCardState(heroItem) === 'completed'
-                              ? 'bg-green-500 border-green-400 hover:bg-green-600 shadow-green-500/50'
-                              : 'bg-black/80 border-white/40 hover:bg-black/90 hover:border-white/60'
-                          } ${isCardLoading(heroItem) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                              ? 'border-transparent bg-ok text-ink'
+                              : 'border-white/20 bg-ink/50 text-paper backdrop-blur-sm hover:bg-ink/80'
+                          } ${isCardLoading(heroItem) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
                           title={
                             getCardState(heroItem) === 'neutral' ? 'إضافة للمفضلة' :
                             getCardState(heroItem) === 'favorite' ? 'نقل لتمت المشاهدة' :
                             'إزالة من تمت المشاهدة'
                           }
                         >
-                          <Heart 
-                            size={24} 
-                            className={`${
-                              getCardState(heroItem) === 'favorite' ? 'fill-white text-white' :
-                              getCardState(heroItem) === 'completed' ? 'fill-white text-white' :
-                              'text-white'
-                            }`}
-                          />
+                          <Heart size={20} className={getCardState(heroItem) === 'neutral' ? '' : 'fill-current'} />
                         </button>
                       )}
                     </div>
+
+                    {/* مؤشر الأعمال المعروضة — بيقول فين انت وبيسمح بالانتقال */}
+                    {heroItems.length > 1 && (
+                      <div className="mt-8 flex items-center gap-1.5" data-hero-no-swipe>
+                        {heroItems.map((item, idx) => (
+                          <button
+                            key={`dot-${item.id}`}
+                            type="button"
+                            aria-label={`عرض ${sanitizeTitle(item.title_ar)}`}
+                            aria-current={idx === heroIndex ? 'true' : undefined}
+                            onClick={() => idx !== heroIndex && handleHeroChange(idx, idx > heroIndex ? 'left' : 'right')}
+                            className="flex h-6 items-center"
+                          >
+                            <span
+                              className={`block h-1 rounded-full transition-all duration-300 ${
+                                idx === heroIndex ? 'w-7 bg-accent' : 'w-3 bg-white/30 hover:bg-white/55'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Animated Poster Thumbnail with Swipe Gesture */}
-                <div className="hidden lg:flex lg:col-span-4 items-center justify-center">
+                <div className="hidden items-end justify-center pb-4 lg:col-span-4 lg:flex">
                   <div
-                    className="relative w-64 aspect-[2/3] cursor-grab active:cursor-grabbing select-none hover:animate-wiggle"
+                    className="relative aspect-[2/3] w-60 cursor-grab select-none active:cursor-grabbing"
                     data-hero-no-swipe
                     onMouseDown={(e) => {
                       const startX = e.clientX
@@ -631,7 +586,7 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
                       return (
                         <div
                           key={`hero-${idx}-${item.id}`}
-                          className={`absolute inset-0 w-full h-full rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl transition-all duration-700 ${
+                          className={`absolute inset-0 h-full w-full overflow-hidden rounded-xl shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/10 transition-all duration-700 ${
                             isActive
                               ? swipeDirection === 'left'
                                 ? 'opacity-100 rotate-2 z-10 animate-cardEnterFromRight'
@@ -658,18 +613,6 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
                             draggable="false"
                           />
                           
-                          {/* Shimmer Effect on Active Card */}
-                          {isActive && (
-                            <div className="absolute inset-0 pointer-events-none">
-                              <div 
-                                className="absolute -inset-full"
-                                style={{
-                                  background: 'linear-gradient(110deg, transparent 0%, transparent 40%, rgba(255,255,255,0.5) 50%, transparent 60%, transparent 100%)',
-                                  animation: 'shimmer 4s ease-in-out infinite'
-                                }}
-                              />
-                            </div>
-                          )}
                         </div>
                       )
                     })}
@@ -683,14 +626,14 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
 
       {/* تحت الهيرو مباشرة: بنر 300×250 الرابح (eCPM $0.381 — أعلى موضع مشاهدة في الموقع)
           + خانة الفيجنت القديمة (معطلة — ترجيعها سطر) */}
-      <div className="w-full bg-slate-950 flex justify-center px-4 sm:px-6 md:px-8 lg:px-12 py-4">
+      <div className="flex w-full justify-center px-4 py-4 sm:px-6 md:px-8 lg:px-12">
         <VignetteSlot guard="vignette-home-hero" />
         <AdFrame ad={AD_CTA} variant="x" />
       </div>
 
       {/* 3. Trending Content Sections — lazy client chunk (off critical path) */}
-      <section className="w-full bg-slate-950">
-        <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 py-8">
+      <section className="w-full">
+        <div className="mx-auto max-w-[1920px] px-4 py-8 sm:px-6 md:px-8 lg:px-12">
 
           <HomeTrendingSections
             data={data}
@@ -702,59 +645,38 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
             toggleCardState={toggleCardState}
           />
 
-          {/* بوابة المكتبة — كارتان سينمائيتان ثلاثيتا الأبعاد: زر الأفلام (أحمر) | إعلان رقم 2 (300×250، lg فقط) | زر المسلسلات (ذهبي).
-              gap بين الخلايا يسمح بظهور الـglow الخارجي لكل زر بلا قص، وكل زر يحمل طبقاته الخاصة (gradient + highlight + inner shadow + ring + glow) */}
-          <div className="mt-8 grid w-full grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {/* الخلية 1 — زر كل الأفلام — كارت سينمائي 3D (أحمر داكن: #7f1d1d → #dc2626) */}
+          {/* بوابة المكتبة — بلاطتان هادئتان: كل الأفلام | إعلان 300×250 (lg) | كل المسلسلات */}
+          <div className="mt-12 grid w-full grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             <Link
               href="/movies"
-              className="group relative z-10 flex min-h-[150px] transform-gpu flex-col items-center justify-center gap-3 rounded-2xl border border-red-300/35 bg-[linear-gradient(160deg,#dc2626_0%,#991b1b_45%,#7f1d1d_100%)] p-4 text-center shadow-[0_16px_36px_-10px_rgba(220,38,38,0.5),0_6px_16px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-12px_24px_rgba(0,0,0,0.5)] transition-[transform,box-shadow] duration-300 ease-out will-change-transform hover:-translate-y-0.5 hover:shadow-[0_28px_60px_-12px_rgba(220,38,38,0.7),0_10px_24px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-14px_28px_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_8px_18px_-6px_rgba(220,38,38,0.45),0_4px_12px_rgba(0,0,0,0.6),inset_0_8px_20px_rgba(0,0,0,0.6),inset_0_-6px_14px_rgba(0,0,0,0.55)] sm:min-h-[190px] lg:min-h-[220px]"
+              className="group flex min-h-[132px] items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-6 transition-colors duration-150 hover:border-accent/50 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-[180px] lg:min-h-[220px]"
             >
-              {/* طبقة 2 — highlight علوي (شفاف → أبيض خفيف) */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-white/25 via-white/[0.06] to-transparent" />
-              {/* طبقة 2.5 — glossy/glass shine: لمعة زجاجية علوية بحدود ناعمة (إحساس iOS فاخر) */}
-              <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[6%] h-[15%] w-[60%] -translate-x-1/2 rounded-full bg-gradient-to-b from-white/40 via-white/20 to-transparent blur-sm" />
-              {/* طبقة 5 — توهج أحمر خافت داخلي أعلى الكارت */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-2 h-12 rounded-full bg-red-400/20 blur-2xl" />
-
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/25 bg-black/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_18px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-                <Film className="h-9 w-9 text-red-100 drop-shadow-[0_0_12px_rgba(254,202,202,0.85)]" />
+              <span>
+                <Film className="mb-4 h-7 w-7 text-accent" />
+                <span className="block text-xl font-extrabold text-paper sm:text-2xl">كل الأفلام</span>
+                <span className="mt-1 block text-sm text-muted">تصفّح المكتبة بالتصنيف والسنة والتقييم</span>
               </span>
-              <span className="relative">
-                <span className="block font-['Cairo',sans-serif] text-xl font-black text-red-50 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)] sm:text-2xl">شاهد كل الأفلام</span>
-                <span className="mt-1 block text-xs font-bold text-red-100/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-sm">اكتشف المكتبة الكاملة</span>
-              </span>
-              <span className="relative mt-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-300 group-hover:bg-red-500 group-hover:shadow-[0_0_18px_rgba(248,113,113,0.75)]">
-                <ArrowLeft className="h-4 w-4 text-red-50 transition-transform duration-300 group-hover:-translate-x-0.5" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-paper transition-colors duration-150 group-hover:border-transparent group-hover:bg-accent group-hover:text-accent-ink">
+                <ArrowLeft className="h-4 w-4" />
               </span>
             </Link>
 
-            {/* الخلية 2 — إعلان 300×250 (بنر Adsterra الرابح — لمسة صفرية) */}
+            {/* إعلان 300×250 (بنر Adsterra الرابح — لمسة صفرية) */}
             <div className="relative flex items-center justify-center overflow-visible py-2">
               <AdFrame ad={AD_CTA} variant="x" />
             </div>
 
-            {/* الخلية 3 — زر كل المسلسلات — كارت سينمائي 3D (ذهبي: #78350f → #f59e0b) */}
             <Link
               href="/series"
-              className="group relative z-10 flex min-h-[150px] transform-gpu flex-col items-center justify-center gap-3 rounded-2xl border border-amber-300/40 bg-[linear-gradient(160deg,#f59e0b_0%,#b45309_45%,#78350f_100%)] p-4 text-center shadow-[0_16px_36px_-10px_rgba(245,158,11,0.45),0_6px_16px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-12px_24px_rgba(0,0,0,0.5)] transition-[transform,box-shadow] duration-300 ease-out will-change-transform hover:-translate-y-0.5 hover:shadow-[0_28px_60px_-12px_rgba(245,158,11,0.65),0_10px_24px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-14px_28px_rgba(0,0,0,0.55)] active:translate-y-px active:shadow-[0_8px_18px_-6px_rgba(245,158,11,0.4),0_4px_12px_rgba(0,0,0,0.6),inset_0_8px_20px_rgba(0,0,0,0.6),inset_0_-6px_14px_rgba(0,0,0,0.55)] sm:min-h-[190px] lg:min-h-[220px]"
+              className="group flex min-h-[132px] items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-6 transition-colors duration-150 hover:border-accent/50 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-[180px] lg:min-h-[220px]"
             >
-              {/* طبقة 2 — highlight علوي (شفاف → أبيض خفيف) */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-white/25 via-white/[0.06] to-transparent" />
-              {/* طبقة 2.5 — glossy/glass shine: لمعة زجاجية علوية بحدود ناعمة (إحساس iOS فاخر) */}
-              <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[6%] h-[15%] w-[60%] -translate-x-1/2 rounded-full bg-gradient-to-b from-white/40 via-white/20 to-transparent blur-sm" />
-              {/* طبقة 5 — توهج ذهبي خافت داخلي أعلى الكارت */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-2 h-12 rounded-full bg-amber-300/25 blur-2xl" />
-
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/25 bg-black/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_18px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
-                <Tv className="h-9 w-9 text-amber-100 drop-shadow-[0_0_12px_rgba(253,230,138,0.85)]" />
+              <span>
+                <Tv className="mb-4 h-7 w-7 text-accent" />
+                <span className="block text-xl font-extrabold text-paper sm:text-2xl">كل المسلسلات</span>
+                <span className="mt-1 block text-sm text-muted">المواسم والحلقات والقصة الكاملة</span>
               </span>
-              <span className="relative">
-                <span className="block font-['Cairo',sans-serif] text-xl font-black text-amber-50 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)] sm:text-2xl">شاهد كل المسلسلات</span>
-                <span className="mt-1 block text-xs font-bold text-amber-100/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] sm:text-sm">اكتشف المكتبة الكاملة</span>
-              </span>
-              <span className="relative mt-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-300 group-hover:bg-amber-400 group-hover:shadow-[0_0_18px_rgba(252,211,77,0.75)]">
-                <ArrowLeft className="h-4 w-4 text-amber-50 transition-transform duration-300 group-hover:-translate-x-0.5" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-paper transition-colors duration-150 group-hover:border-transparent group-hover:bg-accent group-hover:text-accent-ink">
+                <ArrowLeft className="h-4 w-4" />
               </span>
             </Link>
           </div>

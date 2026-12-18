@@ -1,10 +1,9 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { Star, Calendar, Clock, Film, Heart, Play } from 'lucide-react'
+import { Star, Calendar, Clock, Heart, Play } from 'lucide-react'
 import clsx from 'clsx'
 import Link from 'next/link'
-import { getGenreColor } from '@/utils/genreColors'
 import { sanitizeTitle, sanitizeOverview } from '@/utils/textSanitizer'
 import { StealthText, encodeStealthText } from '@/components/ui/StealthText'
 import { genreSlugById } from '@/lib/genre-slugs'
@@ -400,288 +399,231 @@ export const MovieDetailsClient = ({ movie, initialSimilar }: MovieDetailsClient
   }
 
   return (
-    <div className="min-h-screen bg-zinc-800 text-white relative overflow-hidden">
-      {/* Backdrop with Adaptive Overlay - يغطي الشاشة كاملة من أول بكسل */}
-      <div className="absolute inset-0 h-screen">
+    <div className="relative min-h-screen overflow-hidden bg-ink text-paper">
+      {/* الخلفية: صورة العمل تحت الجزء العلوي وبتختفي في لون الصفحة */}
+      <div className="absolute inset-x-0 top-0 h-[85vh]">
         {backdrop && (
           <div className="absolute inset-0">
-            <img src={backdrop} alt="" className="w-full h-full object-cover object-top opacity-60" loading="eager" fetchPriority="high" crossOrigin="anonymous" />
-            {/* Adaptive gradient based on image brightness */}
+            <img src={backdrop} alt="" className="h-full w-full object-cover object-top opacity-50" loading="eager" fetchPriority="high" crossOrigin="anonymous" />
             <div className={`absolute inset-0 ${overlayConfig.gradient}`} />
-            {/* Bottom fade for smooth transition - last 25% fades to background */}
-            <div className="absolute inset-x-0 bottom-0 h-[25%] bg-gradient-to-b from-transparent to-zinc-800" />
+            <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/70 to-ink" />
           </div>
         )}
       </div>
 
-      <div className="relative z-10 page-container pt-24 pb-0">
+      <div className="page-container relative z-10 pb-0 pt-24">
         {/* بانر عريض بعرض الشاشة أعلى الصفحة (Monetag Vignette) */}
-        <div className="w-full flex justify-center pb-4">
+        <div className="flex w-full justify-center pb-4">
           <VignetteSlot guard="vignette-top" />
         </div>
-        {/* Layout: [بوستر 300px] [بيانات 1fr] [كاست 160px] [إعلان سايدبار 160px (lg فقط)]
-            md (768–1023): 3 أعمدة بدون عمود الإعلان — منع الحجز الفاضي وتكدّس/قص الكاست.
-            minmax(0,1fr) بدل 1fr: يمنع عمود البيانات من التمدد فوق مساحته (grid min-width:auto) */}
-        <div className="grid grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)_160px] lg:grid-cols-[300px_minmax(0,1fr)_160px_160px] gap-4 items-start">
 
-          {/* عمود 1: البوستر + كلمات مفتاحية */}
-          <div className="relative">
-            <div className="relative rounded-xl overflow-hidden shadow-2xl aspect-[2/3] group">
-              {poster && (
-                <img src={poster} alt={title} className="w-full h-full object-cover" loading="eager" fetchPriority="high" />
-              )}
-            </div>
-
-            {/* 300×250 تحت البوستر — سلوت ذكي: هيلتوب In-Page شغال، وبنر أدستيرا القديم احتياطي */}
-            <div className="mt-3 flex justify-center">
-              <MultiTagSlot legacy={<AdFrame ad={AD_AFTER_PLAYER} variant="x" />} />
-            </div>
-
-            {/* Keywords under poster */}
-            {keywords.length > 0 && (
-              <div className="bg-black/20 backdrop-blur-md border border-white/10 rounded-2xl p-4 shadow-2xl mt-4">
-                <h3 className="text-sm font-bold text-purple-400 mb-3">كلمات مفتاحية</h3>
-                <div className="flex flex-wrap gap-2">
-                  {keywords.slice(0, 10).map((keyword: any, index: number) => (
-                    <span key={index} className="px-2 py-1 rounded bg-white/5 border border-white/10 text-xs text-zinc-400">
-                      {keyword.name || keyword}
-                    </span>
-                  ))}
+        {/* [المحتوى] [إعلان سايدبار 160px على lg فقط] */}
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_160px]">
+          <div className="min-w-0">
+            {/* [البوستر] [البيانات] */}
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:gap-10">
+              <div className="mx-auto w-full max-w-[260px] md:mx-0">
+                <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-raised shadow-[0_30px_60px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/10">
+                  {poster && (
+                    <img src={poster} alt={title} className="h-full w-full object-cover" loading="eager" fetchPriority="high" />
+                  )}
+                </div>
+                {/* 300×250 تحت البوستر — سلوت ذكي: هيلتوب In-Page شغال، وبنر أدستيرا القديم احتياطي */}
+                <div className="mt-4 flex justify-center">
+                  <MultiTagSlot legacy={<AdFrame ad={AD_AFTER_PLAYER} variant="x" />} />
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* عمود 2: صندوق البيانات — بنفس ارتفاع البوستر */}
-          <div className="space-y-4">
-            {/* صندوق البيانات - بنفس ارتفاع البوستر */}
-            <div
-              className="bg-black/20 backdrop-blur-md border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent md:h-[450px]"
-            >
-                <div className="flex items-start justify-between gap-4 mb-2">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 flex-wrap">
-                      <span className="flex items-center gap-1.5 bg-red-500/10 border border-red-500/20 px-3 py-1 rounded-full text-red-400 text-sm font-bold whitespace-nowrap">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm3 2h6v4H7V5zm8 8v2h1v-2h-1zm-2-2H7v4h6v-4zm2 0h1V9h-1v2zm1-4V5h-1v2h1zM5 5v2H4V5h1zm0 4H4v2h1V9zm-1 4h1v2H4v-2z" clipRule="evenodd" />
-                        </svg>
-                        فيلم
-                      </span>
-                      <h1 className="text-xl md:text-2xl font-black text-zinc-100">{title}</h1>
-                    </div>
-                    {titleEn && titleEn !== title && (
-                      <StealthText
-                        as="h2"
-                        encodedText={encodeStealthText(titleEn)}
-                        className="text-xl text-zinc-400 mt-2 font-medium tracking-wide text-left"
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Watch + favorite row — directly under the titles, above genres */}
-                <div className="mb-5">
-                  <div className="mx-auto flex w-full max-w-2xl flex-wrap items-stretch justify-center gap-3 min-h-[56px]">
-                    <div className="relative flex-1 min-w-[200px] max-w-[350px] group">
-                      <div
-                        aria-hidden="true"
-                        className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-orange-500 opacity-60 blur-lg transition-opacity duration-300 group-hover:opacity-100"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleWatch}
-                        className="relative flex min-w-0 w-full h-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-orange-500 px-4 py-3 sm:gap-3 sm:px-6 text-white shadow-xl transition-transform duration-200 active:scale-95"
-                      >
-                        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/25 ring-2 ring-white/30">
-                          <Play className="ml-0.5 h-5 w-5 fill-current" />
-                        </span>
-                        <span className="flex min-w-0 flex-col text-right">
-                          <StealthText
-                            encodedText={encodeStealthText('مشاهدة الفيلم')}
-                            className="text-base sm:text-lg leading-tight font-black whitespace-nowrap"
-                          />
-                          <StealthText
-                            encodedText={encodeStealthText('تشغيل مباشر — جودة المصدر')}
-                            className="text-xs font-medium leading-tight text-white/85"
-                          />
-                        </span>
-                      </button>
-                    </div>
-                    {user ? (
-                      <button
-                        onClick={toggleCardState}
-                        disabled={stateLoading}
-                        className={clsx(
-                          "group relative flex w-[56px] flex-shrink-0 items-center justify-center self-stretch rounded-xl border border-white/15 bg-zinc-900 text-white shadow-xl transition-transform duration-200 active:scale-95",
-                          stateLoading && "opacity-60 cursor-not-allowed"
-                        )}
-                        title={
-                          cardState === 'neutral' ? 'إضافة للمفضلة' :
-                          cardState === 'favorite' ? 'نقل لتمت المشاهدة' :
-                          'إزالة من تمت المشاهدة'
-                        }
-                        aria-label={
-                          cardState === 'neutral' ? 'إضافة للمفضلة' :
-                          cardState === 'favorite' ? 'نقل لتمت المشاهدة' :
-                          'إزالة من تمت المشاهدة'
-                        }
-                      >
-                        <span
-                          className={clsx(
-                            "flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900/80 ring-1 ring-white/20 transition-colors",
-                            cardState === 'favorite'
-                              ? "text-red-500"
-                              : cardState === 'completed'
-                              ? "text-green-500"
-                              : "text-zinc-400"
-                          )}
-                        >
-                          <Heart className={clsx("h-6 w-6", (cardState === 'favorite' || cardState === 'completed') && "fill-current")} />
-                        </span>
-                      </button>
-                    ) : (
-                      <div aria-hidden="true" className="w-[56px] flex-shrink-0 self-stretch rounded-xl border border-white/10 bg-zinc-900/40" />
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-sm font-medium mb-6">
-                  {/* Genres on the right — شارات التصنيفات روابط حقيقية لصفحات التصنيفات (SEO: روابط داخلية) */}
-                  {genres.length > 0 && genres.map((g: any, idx: number) => {
-                    const genreColorScheme = getGenreColor(g.name_ar || g.name_en || g.name)
-                    const chipCls = `text-[10px] font-bold uppercase tracking-wider ${genreColorScheme.bg} ${genreColorScheme.text} border ${genreColorScheme.border} px-2 py-1 rounded-lg ${genreColorScheme.glow} shadow-lg transition-all hover:scale-105`
-                    const gSlug = genreSlugById(g.tmdb_id ?? g.id)
-                    return gSlug ? (
-                      <Link
-                        key={g.tmdb_id || g.id || `genre-${idx}`}
-                        href={`/movies/genres/${gSlug}`}
-                        className={chipCls}
-                      >
-                        {g.name_ar || g.name_en || g.name}
-                      </Link>
-                    ) : (
-                      <span
-                        key={g.tmdb_id || g.id || `genre-${idx}`}
-                        className={chipCls}
-                      >
-                        {g.name_ar || g.name_en || g.name}
-                      </span>
-                    )
-                  })}
-
-                  {/* Spacer to push next items to the left */}
-                  <div className="flex-grow"></div>
-
-                  {/* Year, Runtime, Rating on the left */}
+              <div className="min-w-0">
+                {/* سطر المعلومات */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold text-muted">
+                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-paper">فيلم</span>
                   {year && (
-                    <span className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full text-zinc-200 text-xs">
-                      <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Calendar className="h-3.5 w-3.5" />
                       {year}
                     </span>
                   )}
-                  {movie?.runtime && (
-                    <span className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full text-zinc-200 text-xs">
-                      <Clock className="w-3.5 h-3.5 text-purple-400" />
+                  {movie?.runtime ? (
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Clock className="h-3.5 w-3.5" />
                       {Math.floor(movie.runtime / 60)}س {movie.runtime % 60}د
                     </span>
-                  )}
+                  ) : null}
                   {rating > 0 && (
-                    <span className="flex items-center gap-1 bg-yellow-500/10 border border-yellow-500/20 px-2 py-1 rounded-full text-yellow-500 text-xs">
-                      <Star className="w-3.5 h-3.5 fill-current" />
+                    <span className="inline-flex items-center gap-1 tabular-nums text-paper">
+                      <Star className="h-3.5 w-3.5 fill-accent text-accent" />
                       {rating}
                     </span>
                   )}
                 </div>
 
-                <div className="prose prose-invert max-w-none">
-                  <p className="text-base leading-relaxed text-zinc-300">
-                    <span className="font-bold text-cyan-400 relative -top-2">القصة </span>
-                    {overview}
-                  </p>
-                </div>
-              </div>
+                <h1 className="mt-3 text-3xl font-extrabold leading-[1.15] text-paper [text-wrap:balance] md:text-5xl">{title}</h1>
+                {titleEn && titleEn !== title && (
+                  <StealthText
+                    as="h2"
+                    encodedText={encodeStealthText(titleEn)}
+                    className="mt-2 block text-left font-english text-lg font-medium text-muted md:text-xl"
+                  />
+                )}
 
-            {/* تريلر فقط — شريط عريض مسطّح بأبعاد البانر */}
-            <div>
-              <div className="bg-black/20 backdrop-blur-md border border-white/10 rounded-2xl p-4 shadow-2xl">
-                <div className="aspect-[21/9] w-full rounded-xl overflow-hidden bg-black/50 border border-white/10 relative group cursor-pointer" onClick={handleOpenTrailer}>
-                  {trailerKey && backdrop ? (
-                    <>
-                      <img src={backdrop} alt={title} className="w-full h-full object-cover" loading="lazy" crossOrigin="anonymous" />
-                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                        <div className="relative">
-                          <div className="absolute inset-0 bg-red-600/30 blur-3xl"></div>
-                          <button aria-label="تشغيل التريلر" title="شاهد التريلر" className="relative w-16 h-16 rounded-full bg-red-600 group-hover:bg-red-500 group-hover:scale-110 transition-all flex items-center justify-center shadow-2xl">
-                            <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                          </button>
-                        </div>
-                      </div>
-                      <div className="absolute bottom-3 left-3 bg-black/80 px-2 py-1 rounded-lg text-white text-xs font-bold">🎬 شاهد التريلر</div>
-                    </>
-                  ) : backdrop ? (
-                    <img src={backdrop} alt={title} className="w-full h-full object-cover" loading="lazy" crossOrigin="anonymous" />
-                  ) : null}
+                {/* التصنيفات — روابط حقيقية لصفحات التصنيفات (SEO: روابط داخلية) */}
+                {genres.length > 0 && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    {genres.map((g: any, idx: number) => {
+                      const chipCls = 'rounded-full border border-line bg-white/[0.04] px-3 py-1 text-[13px] font-semibold text-paper transition-colors duration-150 hover:border-accent/50 hover:text-accent'
+                      const gSlug = genreSlugById(g.tmdb_id ?? g.id)
+                      return gSlug ? (
+                        <Link key={g.tmdb_id || g.id || `genre-${idx}`} href={`/movies/genres/${gSlug}`} className={chipCls}>
+                          {g.name_ar || g.name_en || g.name}
+                        </Link>
+                      ) : (
+                        <span key={g.tmdb_id || g.id || `genre-${idx}`} className={chipCls}>
+                          {g.name_ar || g.name_en || g.name}
+                        </span>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {/* المشاهدة + المفضلة */}
+                <div className="mt-6 flex min-h-[56px] flex-wrap items-stretch gap-3">
+                  <button
+                    type="button"
+                    onClick={handleWatch}
+                    className="btn-primary min-w-[220px] flex-1 justify-start gap-3 px-4 py-3 sm:max-w-[340px] sm:flex-none"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-ink/15">
+                      <Play className="h-5 w-5 translate-x-px fill-current" />
+                    </span>
+                    <span className="flex min-w-0 flex-col text-right">
+                      <StealthText
+                        encodedText={encodeStealthText('مشاهدة الفيلم')}
+                        className="whitespace-nowrap text-base font-extrabold leading-tight sm:text-lg"
+                      />
+                      <StealthText
+                        encodedText={encodeStealthText('تشغيل مباشر — جودة المصدر')}
+                        className="text-xs font-semibold leading-tight text-accent-ink/75"
+                      />
+                    </span>
+                  </button>
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={toggleCardState}
+                      disabled={stateLoading}
+                      className={clsx(
+                        'flex w-14 shrink-0 items-center justify-center rounded-[10px] border transition-colors duration-150',
+                        cardState === 'favorite'
+                          ? 'border-transparent bg-danger text-white'
+                          : cardState === 'completed'
+                          ? 'border-transparent bg-ok text-ink'
+                          : 'border-line-strong bg-surface text-paper hover:bg-raised',
+                        stateLoading && 'cursor-not-allowed opacity-60'
+                      )}
+                      title={
+                        cardState === 'neutral' ? 'إضافة للمفضلة' :
+                        cardState === 'favorite' ? 'نقل لتمت المشاهدة' :
+                        'إزالة من تمت المشاهدة'
+                      }
+                      aria-label={
+                        cardState === 'neutral' ? 'إضافة للمفضلة' :
+                        cardState === 'favorite' ? 'نقل لتمت المشاهدة' :
+                        'إزالة من تمت المشاهدة'
+                      }
+                    >
+                      <Heart className={clsx('h-6 w-6', (cardState === 'favorite' || cardState === 'completed') && 'fill-current')} />
+                    </button>
+                  ) : (
+                    <div aria-hidden="true" className="w-14 shrink-0" />
+                  )}
                 </div>
+
+                {/* القصة */}
+                {overview && (
+                  <section className="mt-8">
+                    <h2 className="text-[15px] font-bold text-paper">القصة</h2>
+                    <p className="mt-2 max-w-[68ch] text-[16px] leading-8 text-paper/80">{overview}</p>
+                  </section>
+                )}
+
+                {keywords.length > 0 && (
+                  <section className="mt-6">
+                    <h2 className="text-[13px] font-bold text-subtle">كلمات مفتاحية</h2>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {keywords.slice(0, 10).map((keyword: any, index: number) => (
+                        <span key={index} className="rounded-md bg-white/[0.05] px-2 py-1 text-xs text-muted">
+                          {keyword.name || keyword}
+                        </span>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
             </div>
 
+            {/* طاقم العمل — صف أفقي بيتسحب (ظاهر على الموبايل كمان) */}
+            {cast.length > 0 && (
+              <section className="mt-12">
+                <h2 className="text-xl font-extrabold text-paper">طاقم العمل</h2>
+                <ul className="horizontal-scroll mt-4 flex gap-4 pb-2">
+                  {cast.map((person: any, idx: number) => (
+                    <li key={person.tmdb_id || person.id || `cast-${idx}`} className="w-24 shrink-0 text-center" dir="ltr">
+                      <div className="mx-auto h-20 w-20 overflow-hidden rounded-full bg-raised ring-1 ring-white/10">
+                        {person.profile_path ? (
+                          <img src={`/img/w185${person.profile_path}`} alt={person.name_ar || person.name_en} className="h-full w-full object-cover" loading="lazy" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-lg text-subtle">؟</div>
+                        )}
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-[12px] font-semibold leading-tight text-paper">{person.name_en || person.name_ar}</p>
+                      {(person.character_name || person.character) && (
+                        <p className="mt-0.5 line-clamp-1 text-[11px] leading-tight text-subtle">{person.character_name || person.character}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* التريلر */}
+            {backdrop && (
+              <section className="mt-12">
+                <h2 className="text-xl font-extrabold text-paper">التريلر</h2>
+                <div
+                  className={`group relative mt-4 aspect-video w-full max-w-3xl overflow-hidden rounded-xl bg-raised ring-1 ring-line md:aspect-[21/9] ${trailerKey ? 'cursor-pointer' : ''}`}
+                  onClick={trailerKey ? handleOpenTrailer : undefined}
+                >
+                  <img src={backdrop} alt={title} className="h-full w-full object-cover" loading="lazy" crossOrigin="anonymous" />
+                  {trailerKey && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-ink/40 transition-colors duration-150 group-hover:bg-ink/25">
+                      <button
+                        type="button"
+                        aria-label="تشغيل التريلر"
+                        title="شاهد التريلر"
+                        className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-ink shadow-2xl transition-transform duration-150 group-hover:scale-105"
+                      >
+                        <Play className="h-7 w-7 translate-x-px fill-current" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
           </div>
 
-          {/* عمود 3: طاقم العمل — بنفس ارتفاع البوستر، صورة يسار + اسم من اليسار لليمين */}
-          {cast.length > 0 && (
-            <div
-              className="bg-black/20 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl overflow-hidden hidden md:flex flex-col md:h-[450px]"
-            >
-              <div className="px-3 pt-3 pb-2 border-b border-white/10">
-                <h3 className="text-xs font-bold text-purple-400 text-center">طاقم العمل</h3>
-              </div>
-              <div className="flex-1 flex flex-col overflow-hidden p-2 gap-0">
-                {cast.map((person: any, idx: number) => (
-                  <div
-                    key={person.tmdb_id || person.id || `cast-${idx}`}
-                    className="flex items-center gap-2 min-w-0 px-1 rounded-lg hover:bg-white/5 transition-colors"
-                    style={{ flex: `1 1 ${100 / cast.length}%`, minHeight: 0 }}
-                    dir="ltr"
-                  >
-                    {/* صورة على اليسار */}
-                    <div className="rounded-full overflow-hidden bg-zinc-800 flex-shrink-0 ring-1 ring-white/10" style={{width: '36px', height: '36px'}}>
-                      {person.profile_path ? (
-                        <img src={`/img/w45${person.profile_path}`} alt={person.name_ar || person.name_en} className="w-full h-full object-cover" loading="lazy" />
-                      ) : (
-                        <div className="w-full h-full bg-zinc-700 flex items-center justify-center text-zinc-400 text-xs">؟</div>
-                      )}
-                    </div>
-                    {/* الاسم + اسم الدور (P3 — character_name موجود في البيانات) */}
-                    <div className="flex-1 min-w-0 text-left">
-                      <p className="text-[11px] text-zinc-200 leading-tight truncate font-medium">{person.name_en || person.name_ar}</p>
-                      {(person.character_name || person.character) && (
-                        <p className="text-[9px] text-zinc-500 leading-tight truncate">{person.character_name || person.character}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* عمود 4: Monetag In-Page Push (عمودي) — محل بنر 160×600 أدستيرا الميت */}
-          <div
-            className="hidden lg:flex flex-col items-center justify-start"
-          >
+          {/* Monetag In-Page Push (عمودي) — lg فقط */}
+          <div className="hidden flex-col items-center justify-start lg:flex">
             <InPagePushSlot />
           </div>
-
         </div>
       </div>
 
-      {/* Similar Movies Section — بيانات من الـSSR (روابط حقيقية في HTML أولي، بلا Skeleton) */}
+      {/* قد يعجبك أيضاً — بيانات من الـSSR (روابط حقيقية في HTML أولي) */}
       {similarMovies.length > 0 && (
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-          <h2 className="text-2xl font-black text-white mb-6 flex items-center gap-2">
-            <Film className="w-6 h-6 text-red-500" />
-            قد يعجبك أيضاً
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div className="page-container relative z-10 pb-12 pt-14">
+          <h2 className="mb-5 text-xl font-extrabold text-paper sm:text-2xl">قد يعجبك أيضاً</h2>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {similarMovies.map((item: any, i: number) => (
                   <MovieCard
                     key={item.id}
@@ -696,8 +638,7 @@ export const MovieDetailsClient = ({ movie, initialSimilar }: MovieDetailsClient
                 ))}
           </div>
 
-          {/* Native Banner (Adsterra) — شريط تيزرات متموه مع المحتوى بعد «قد يعجبك أيضاً»
-              (خارج الجريد عمدًا: كارت إعلان داخل شبكة متغيرة الأعمدة يكسر اكتمال الصفوف) */}
+          {/* Native Banner (Adsterra) — بعد «قد يعجبك أيضاً» (خارج الجريد عمدًا) */}
           <NativeCardSlot fit="block" />
         </div>
       )}
@@ -712,7 +653,7 @@ export const MovieDetailsClient = ({ movie, initialSimilar }: MovieDetailsClient
               <div className="absolute top-0 left-0 right-0 h-20 sm:h-24 md:h-28 bg-gradient-to-b from-black via-black to-transparent z-[10]" />
               <div className="absolute bottom-0 left-0 right-0 h-12 sm:h-14 md:h-16 bg-black z-[3]" />
             </div>
-            <button onClick={handleCloseTrailer} className="absolute bottom-2 sm:bottom-3 md:bottom-4 right-2 sm:right-3 md:right-4 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-all flex items-center gap-1.5 z-50 shadow-lg text-xs sm:text-sm font-bold">
+            <button onClick={handleCloseTrailer} className="absolute bottom-2 sm:bottom-3 md:bottom-4 right-2 sm:right-3 md:right-4 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors flex items-center gap-1.5 z-50 shadow-lg text-xs sm:text-sm font-bold">
               <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               <span>إغلاق</span>
             </button>

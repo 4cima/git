@@ -20,12 +20,12 @@ export default function AuthLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-zinc-950 flex" dir="rtl">
+    <div className="min-h-screen bg-ink flex" dir="rtl">
       {/* Background gradient */}
-      <div className="fixed inset-0 bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-br from-ink via-surface to-ink pointer-events-none" />
       
       {/* Branding Section - Desktop Left Panel */}
-      <div className="hidden lg:flex lg:w-[40%] relative z-10 flex-col justify-center px-12 border-r border-zinc-800">
+      <div className="hidden lg:flex lg:w-[40%] relative z-10 flex-col justify-center px-12 border-r border-line">
         <div className="max-w-md">
           {/* Logo */}
           <Link href="/" className="inline-flex items-center gap-2 mb-8 group">
@@ -37,10 +37,10 @@ export default function AuthLayout({
           
           {/* Tagline */}
           <div className="space-y-2 mb-12">
-            <h1 className="text-3xl font-bold text-zinc-100">
+            <h1 className="text-3xl font-bold text-paper">
               استمتع بأفضل تجربة سينمائية
             </h1>
-            <p className="text-lg text-zinc-400">
+            <p className="text-lg text-muted">
               The ultimate cinema experience
             </p>
           </div>
@@ -52,8 +52,8 @@ export default function AuthLayout({
                 <BookMarked size={24} />
               </div>
               <div>
-                <h3 className="font-semibold text-zinc-100 mb-1">قائمة متابعة شخصية</h3>
-                <p className="text-sm text-zinc-500">Personal watchlist</p>
+                <h3 className="font-semibold text-paper mb-1">قائمة متابعة شخصية</h3>
+                <p className="text-sm text-subtle">Personal watchlist</p>
               </div>
             </div>
             
@@ -62,18 +62,18 @@ export default function AuthLayout({
                 <Play size={24} />
               </div>
               <div>
-                <h3 className="font-semibold text-zinc-100 mb-1">متابعة مشاهدتك</h3>
-                <p className="text-sm text-zinc-500">Continue watching</p>
+                <h3 className="font-semibold text-paper mb-1">متابعة مشاهدتك</h3>
+                <p className="text-sm text-subtle">Continue watching</p>
               </div>
             </div>
             
             <div className="flex items-start gap-4 group">
-              <div className="p-2 rounded-lg bg-zinc-800 text-zinc-400 group-hover:bg-zinc-700 transition-colors">
+              <div className="p-2 rounded-lg bg-raised text-muted group-hover:bg-white/10 transition-colors">
                 <Star size={24} />
               </div>
               <div>
-                <h3 className="font-semibold text-zinc-100 mb-1">تقييمات ومراجعات</h3>
-                <p className="text-sm text-zinc-500">Ratings & reviews</p>
+                <h3 className="font-semibold text-paper mb-1">تقييمات ومراجعات</h3>
+                <p className="text-sm text-subtle">Ratings & reviews</p>
               </div>
             </div>
           </div>

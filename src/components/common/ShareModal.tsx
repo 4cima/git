@@ -60,11 +60,11 @@ export const ShareModal = ({ isOpen, onClose, url, title, lang = 'ar' }: ShareMo
               <div className="flex items-center justify-between mb-8">
                 <div>
                   <h3 className="text-xl font-black text-white tracking-tighter uppercase">{t('مشاركة', 'Share')}</h3>
-                  <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest">{t('انشر المتعة مع أصدقائك', 'Spread the fun with friends')}</p>
+                  <p className="text-[10px] text-subtle font-black uppercase tracking-widest">{t('انشر المتعة مع أصدقائك', 'Spread the fun with friends')}</p>
                 </div>
                 <button 
                   onClick={onClose}
-                  className="p-3 rounded-2xl bg-white/5 text-zinc-500 hover:text-white transition-colors"
+                  className="p-3 rounded-2xl bg-white/5 text-subtle hover:text-white transition-colors"
                 >
                   <X size={20} />
                 </button>
@@ -85,7 +85,7 @@ export const ShareModal = ({ isOpen, onClose, url, title, lang = 'ar' }: ShareMo
                     )}>
                       <option.icon size={24} />
                     </div>
-                    <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest group-hover:text-white transition-colors">
+                    <span className="text-[10px] font-black text-subtle uppercase tracking-widest group-hover:text-white transition-colors">
                       {option.name}
                     </span>
                   </a>
@@ -93,7 +93,7 @@ export const ShareModal = ({ isOpen, onClose, url, title, lang = 'ar' }: ShareMo
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest px-1">
+                <label className="text-[10px] font-black text-subtle uppercase tracking-widest px-1">
                   {t('رابط مباشر', 'Direct Link')}
                 </label>
                 <div className="relative group">

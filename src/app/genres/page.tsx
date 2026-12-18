@@ -81,7 +81,7 @@ export default async function GenresPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100" dir="rtl">
+    <div className="min-h-screen bg-ink text-paper" dir="rtl">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
@@ -96,7 +96,7 @@ export default async function GenresPage() {
 
         {/* الترويسة السينمائية */}
         <header className="py-8 md:py-12 text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/60 px-4 py-1.5 text-xs font-bold text-slate-400">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-1.5 text-xs font-bold text-muted">
             <Clapperboard className="h-3.5 w-3.5 text-amber-400" />
             استكشف مكتبتنا
           </div>
@@ -105,7 +105,7 @@ export default async function GenresPage() {
               التصنيفات
             </span>
           </h1>
-          <p className="mt-4 text-base md:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-4 text-base md:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
             تصفح مكتبة ضخمة حسب النوع:{' '}
             <span className="font-bold text-red-400">أفلام</span> و{' '}
             <span className="font-bold text-blue-400">مسلسلات</span> مباشرة من الكارت
@@ -134,7 +134,7 @@ export default async function GenresPage() {
             return (
               <div
                 key={genre.id}
-                className={`group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/40 shadow-lg shadow-slate-950/50 transition-all duration-300 hover:-translate-y-1.5 hover:border-slate-600 hover:shadow-2xl ${c.glow.replace(/^shadow-/, 'hover:shadow-')}`}
+                className={`group relative overflow-hidden rounded-2xl border border-line bg-surface/40 shadow-lg shadow-slate-950/50 transition-all duration-300 hover:-translate-y-1.5 hover:border-line-strong hover:shadow-2xl ${c.glow.replace(/^shadow-/, 'hover:shadow-')}`}
               >
                 {/* شريط لون التصنيف + لمعة تمسح الكارت */}
                 <div className={`absolute inset-x-0 top-0 h-[3px] ${c.bg} opacity-80`} />
@@ -153,12 +153,12 @@ export default async function GenresPage() {
                 >
                   <div className="flex items-center gap-3">
                     <span className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 ${c.bg} ${c.border} ${c.glow} shadow-md transition-transform duration-300 group-hover:scale-125`} />
-                    <h2 className="text-xl font-black text-slate-100 transition-colors duration-300 group-hover:text-white">
+                    <h2 className="text-xl font-black text-paper transition-colors duration-300 group-hover:text-white">
                       {genre.name_ar}
                     </h2>
                   </div>
                   {genre.name_en && genre.name_en !== genre.name_ar && (
-                    <p className="mt-1.5 pr-7 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="mt-1.5 pr-7 text-[11px] font-semibold uppercase tracking-wider text-subtle">
                       {genre.name_en}
                     </p>
                   )}
@@ -166,7 +166,7 @@ export default async function GenresPage() {
 
                 {/* الجزء السفلي — الزر المنقسم: أفلام | مسلسلات
                     (نصفه الفارغ لا يُعرض: تصنيفٌ بلا مسلسلات يُظهر زر أفلام بعرض كامل والعكس) */}
-                <div className="relative grid grid-cols-2 border-t border-slate-800/80">
+                <div className="relative grid grid-cols-2 border-t border-line/80">
                   {genre.movie_count > 0 && (
                     <Link
                       href={`/movies/genres/${slug}`}
@@ -176,7 +176,7 @@ export default async function GenresPage() {
                       aria-label={`أفلام ${genre.name_ar}`}
                     >
                       <Film className="h-4 w-4 text-red-400 transition-transform duration-300 group-hover/m:scale-110" />
-                      <span className="text-sm font-bold text-slate-300 transition-colors duration-300 group-hover/m:text-red-300">أفلام</span>
+                      <span className="text-sm font-bold text-muted transition-colors duration-300 group-hover/m:text-red-300">أفلام</span>
                       <span className="text-sm font-black tabular-nums text-red-400">{genre.movie_count.toLocaleString('ar-EG')}</span>
                     </Link>
                   )}
@@ -184,12 +184,12 @@ export default async function GenresPage() {
                     <Link
                       href={`/series/genres/${slug}`}
                       className={`group/s flex items-center justify-center gap-2 transition-colors duration-300 hover:bg-blue-600/10 ${
-                        genre.movie_count > 0 ? 'border-r border-slate-800/80' : 'col-span-2'
+                        genre.movie_count > 0 ? 'border-r border-line/80' : 'col-span-2'
                       }`}
                       aria-label={`مسلسلات ${genre.name_ar}`}
                     >
                       <Tv className="h-4 w-4 text-blue-400 transition-transform duration-300 group-hover/s:scale-110" />
-                      <span className="text-sm font-bold text-slate-300 transition-colors duration-300 group-hover/s:text-blue-300">مسلسلات</span>
+                      <span className="text-sm font-bold text-muted transition-colors duration-300 group-hover/s:text-blue-300">مسلسلات</span>
                       <span className="text-sm font-black tabular-nums text-blue-400">{genre.series_count.toLocaleString('ar-EG')}</span>
                     </Link>
                   )}

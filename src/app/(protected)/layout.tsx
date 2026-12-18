@@ -28,8 +28,8 @@ export default function ProtectedLayout({
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-zinc-800 border-t-red-600 rounded-full animate-spin" />
-          <p className="text-zinc-400 text-sm">جاري التحميل...</p>
+          <div className="w-12 h-12 border-4 border-line border-t-red-600 rounded-full animate-spin" />
+          <p className="text-muted text-sm">جاري التحميل...</p>
         </div>
       </div>
     )

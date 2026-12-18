@@ -53,11 +53,11 @@ function TabButton({
         'relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm transition-colors duration-150',
         fullWidth ? 'w-full justify-start' : 'justify-center',
         active
-          ? 'bg-amber-500 font-extrabold text-zinc-950 shadow-lg shadow-amber-500/25'
-          : 'font-semibold text-zinc-400 hover:bg-white/5 hover:text-zinc-100',
+          ? 'bg-amber-500 font-extrabold text-ink shadow-lg shadow-amber-500/25'
+          : 'font-semibold text-muted hover:bg-white/5 hover:text-paper',
       ].join(' ')}
     >
-      <Icon className={`h-4 w-4 ${active ? 'text-zinc-950' : 'text-amber-500/80'}`} />
+      <Icon className={`h-4 w-4 ${active ? 'text-ink' : 'text-amber-500/80'}`} />
       <span className="whitespace-nowrap">{tab.label}</span>
       {active && (
         <motion.span
@@ -75,7 +75,7 @@ export function ProfileTabsDesktop({ active, onSelect }: ProfileTabsProps) {
     <aside className="hidden md:block">
       <nav
         aria-label="أقسام البروفايل"
-        className="sticky top-24 flex flex-col gap-1 rounded-2xl border border-white/5 bg-zinc-900/60 p-2"
+        className="sticky top-24 flex flex-col gap-1 rounded-2xl border border-white/5 bg-surface/60 p-2"
       >
         {TAB_DEFS.map((tab) => (
           <TabButton key={tab.key} tab={tab} active={active === tab.key} onSelect={onSelect} fullWidth />
@@ -87,7 +87,7 @@ export function ProfileTabsDesktop({ active, onSelect }: ProfileTabsProps) {
 
 export function ProfileTabsMobile({ active, onSelect }: ProfileTabsProps) {
   return (
-    <div className="sticky top-0 z-30 -mx-4 border-b border-white/5 bg-zinc-950/90 px-4 py-2 backdrop-blur md:hidden">
+    <div className="sticky top-0 z-30 -mx-4 border-b border-white/5 bg-ink/90 px-4 py-2 backdrop-blur md:hidden">
       <nav aria-label="أقسام البروفايل" className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TAB_DEFS.map((tab) => (
           <TabButton key={tab.key} tab={tab} active={active === tab.key} onSelect={onSelect} />

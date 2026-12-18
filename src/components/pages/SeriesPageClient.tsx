@@ -484,15 +484,15 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
   )
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100" dir="rtl">
+    <div className="min-h-screen bg-ink text-paper" dir="rtl">
 
       {/* أعلى الصفحة: Monetag Vignette Banner بعرض الشاشة */}
-      <div className="w-full bg-slate-950 flex justify-center px-3 sm:px-5 md:px-8 lg:px-12 pt-24">
+      <div className="w-full bg-ink flex justify-center px-3 sm:px-5 md:px-8 lg:px-12 pt-24">
         <VignetteSlot guard="vignette-top" />
       </div>
 
       {/* Main Content */}
-      <section className="w-full bg-slate-950">
+      <section className="w-full bg-ink">
         <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4">
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-x-6">
 
@@ -596,17 +596,17 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
                 <button
                   key={f.key}
                   onClick={f.clear}
-                  className="group flex items-center gap-1.5 bg-[#78350f]/25 hover:bg-[#78350f]/40 border border-[#b45309]/35 hover:border-[#b45309]/65 rounded-full pl-2 pr-3 py-1 text-xs font-bold text-[#fcd34d] transition-colors"
+                  className="group flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft py-1 pl-2 pr-3 text-xs font-bold text-accent transition-colors hover:border-accent/60"
                   aria-label={`إزالة فلتر ${f.label}`}
                 >
                   <span className="max-w-[160px] truncate">{f.label}</span>
-                  <X className="w-3.5 h-3.5 text-[#fcd34d]/70 group-hover:text-[#fcd34d] transition-all duration-200 group-hover:rotate-90" />
+                  <X className="h-3.5 w-3.5 text-accent/70 transition-colors duration-150 group-hover:text-accent" />
                 </button>
               ))}
               {activeFilters.length > 1 && (
                 <button
                   onClick={clearAllFilters}
-                  className="text-xs font-bold text-slate-500 hover:text-slate-300 underline underline-offset-4 decoration-slate-700 hover:decoration-slate-500 transition-colors mr-1"
+                  className="text-xs font-bold text-subtle hover:text-muted underline underline-offset-4 decoration-subtle hover:decoration-subtle transition-colors mr-1"
                 >
                   مسح الكل
                 </button>
@@ -630,18 +630,18 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
           {/* Grid */}
           <div>
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 flex items-center gap-3">
-              <div className="text-red-400">
+            <div className="bg-danger/10 border border-danger/25 rounded-xl p-4 mb-6 flex items-center gap-3">
+              <div className="text-danger">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div className="flex-1">
-                <p className="text-red-300 text-sm font-bold">{error}</p>
+                <p className="text-paper text-sm font-bold">{error}</p>
               </div>
               <button 
                 onClick={() => setRetryNonce(n => n + 1)}
-                className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-red-300 text-sm font-bold transition-colors"
+                className="px-4 py-2 bg-danger/15 hover:bg-danger/25 border border-danger/30 rounded-lg text-paper text-sm font-bold transition-colors"
               >
                 إعادة المحاولة
               </button>
@@ -650,11 +650,11 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
           {loading && series.length === 0 ? (
             <div className="grid-responsive gap-6">
               {[...Array(SKELETON_COUNT)].map((_,i)=>(
-                <div key={i} className="rounded-2xl overflow-hidden bg-slate-900/20 border border-slate-800/60">
-                  <div className="aspect-[2/3] w-full bg-slate-800 animate-pulse"/>
+                <div key={i} className="rounded-2xl overflow-hidden bg-surface/20 border border-line/60">
+                  <div className="aspect-[2/3] w-full bg-raised animate-pulse"/>
                   <div className="p-2.5 h-[52px] flex flex-col justify-center gap-2">
-                    <div className="h-3 bg-slate-800 rounded animate-pulse w-3/4"/>
-                    <div className="h-2 bg-slate-800 rounded animate-pulse w-1/2"/>
+                    <div className="h-3 bg-raised rounded animate-pulse w-3/4"/>
+                    <div className="h-2 bg-raised rounded animate-pulse w-1/2"/>
                   </div>
                 </div>
               ))}
@@ -664,8 +664,8 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
               {/* شبكة ثابتة: مساحة محجزة دائمًا + شريط تحديث رفيع (لا تغيّر ارتفاعها) */}
               <div className="relative min-h-[320px]">
                 {refreshing && (
-                  <div className="absolute top-0 left-0 right-0 z-20 h-0.5 overflow-hidden rounded-full bg-slate-800/80" aria-hidden="true">
-                    <div className="h-full w-1/2 rounded-full bg-gradient-to-l from-[#b45309] via-[#f59e0b] to-[#b45309] animate-pulse" />
+                  <div className="absolute top-0 left-0 right-0 z-20 h-0.5 overflow-hidden rounded-full bg-raised/80" aria-hidden="true">
+                    <div className="h-full w-1/2 rounded-full bg-accent animate-pulse" />
                   </div>
                 )}
               {Array.from({ length: Math.ceil(topItems.length / 16) }, (_, ci) => (
@@ -703,9 +703,9 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
             </>
           ) : (
             <div className="flex flex-col items-center justify-center h-96 text-center">
-              <Tv className="w-20 h-20 text-slate-800 mb-4"/>
-              <p className="text-2xl font-bold text-slate-300 mb-2">لا توجد نتائج</p>
-              <p className="text-slate-500">جرب تغيير الفلاتر أو البحث</p>
+              <Tv className="w-20 h-20 text-raised mb-4"/>
+              <p className="text-2xl font-bold text-muted mb-2">لا توجد نتائج</p>
+              <p className="text-subtle">جرب تغيير الفلاتر أو البحث</p>
             </div>
           )}
             </div>
@@ -756,7 +756,7 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
                       <button
                         onClick={() => setPage(prev => prev + 1)}
                         disabled={loadingMore}
-                        className="px-8 py-3 bg-black/40 hover:bg-black/60 border border-[#b45309]/40 hover:border-[#b45309]/70 rounded-xl text-sm font-bold text-[#fcd34d] hover:text-[#fde68a] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="btn-secondary px-8 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {loadingMore ? 'جاري التحميل...' : 'تحميل المزيد'}
                       </button>
@@ -769,8 +769,8 @@ export function SeriesPageClient({ initialSeries = [], initialHasMore = false, f
                   {/* Loading indicator */}
                   {loadingMore && (
                     <div className="flex items-center justify-center py-8">
-                      <div className="flex items-center gap-3 text-slate-400">
-                        <div className="w-6 h-6 border-2 border-[#b45309] border-t-transparent rounded-full animate-spin"></div>
+                      <div className="flex items-center gap-3 text-muted">
+                        <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
                         <span className="text-sm font-bold">جاري التحميل...</span>
                       </div>
                     </div>

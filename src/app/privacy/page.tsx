@@ -5,7 +5,7 @@ import { Shield, Eye, Lock, Cookie, Database, ArrowRight } from 'lucide-react'
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-ink text-paper">
       <div className="max-w-[1920px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto">
           
@@ -17,16 +17,16 @@ export default function PrivacyPage() {
             <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
               سياسة الخصوصية
             </h1>
-            <p className="text-slate-400 text-lg">
+            <p className="text-muted text-lg">
               حماية بياناتك وخصوصيتك أولويتنا القصوى
             </p>
-            <p className="text-slate-500 text-sm mt-2">
+            <p className="text-subtle text-sm mt-2">
               آخر تحديث: {new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </div>
 
           {/* Content */}
-          <div className="space-y-8 bg-slate-900/40 border border-slate-800 rounded-2xl p-8">
+          <div className="space-y-8 bg-surface/40 border border-line rounded-2xl p-8">
             
             {/* Section 1 */}
             <section>
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
                 <Eye className="w-6 h-6 text-cyan-400" />
                 نظرة عامة
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   في <strong className="text-amber-400">فور سيما (4cima)</strong>، نحن ملتزمون بحماية خصوصيتك وأمان معلوماتك الشخصية. توضح سياسة الخصوصية هذه كيفية جمع واستخدام وحماية بياناتك عند استخدام موقعنا.
                 </p>
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 2 */}
             <section>
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
                 <Database className="w-6 h-6 text-green-400" />
                 المعلومات التي نجمعها
               </h2>
-              <div className="space-y-4 text-slate-300 leading-relaxed">
+              <div className="space-y-4 text-muted leading-relaxed">
                 <p className="font-semibold text-white">1. معلومات التصفح التلقائية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>عنوان IP الخاص بك</li>
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 3 */}
             <section>
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
                 <Lock className="w-6 h-6 text-yellow-400" />
                 كيف نستخدم معلوماتك
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>نستخدم المعلومات المجمعة للأغراض التالية:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>تحسين تجربة المستخدم وتخصيص المحتوى</li>
@@ -92,13 +92,13 @@ export default function PrivacyPage() {
                   <li>إرسال تحديثات (فقط إذا اشتركت)</li>
                   <li>الاستجابة لطلبات الدعم الفني</li>
                 </ul>
-                <p className="mt-4 text-sm bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                <p className="mt-4 text-sm bg-raised/50 p-3 rounded-lg border border-line-strong">
                   <strong>نحن لا نبيع أو نشارك معلوماتك الشخصية مع أطراف ثالثة لأغراض تجارية.</strong>
                 </p>
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 4 */}
             <section>
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
                 <Cookie className="w-6 h-6 text-orange-400" />
                 ملفات تعريف الارتباط (Cookies)
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   نستخدم ملفات تعريف الارتباط لتحسين تجربتك على الموقع. الكوكيز هي ملفات نصية صغيرة تُخزن على جهازك.
                 </p>
@@ -122,14 +122,14 @@ export default function PrivacyPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 5 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 خدمات الطرف الثالث
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   قد يحتوي موقعنا على روابط لخدمات طرف ثالث (مثل خوادم الفيديو). هذه الخدمات لها سياسات خصوصية خاصة بها ونحن غير مسؤولين عن ممارساتهم.
                 </p>
@@ -139,14 +139,14 @@ export default function PrivacyPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 6 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 حقوقك
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>لديك الحق في:</p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>الوصول إلى معلوماتك الشخصية</li>
@@ -158,46 +158,46 @@ export default function PrivacyPage() {
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 7 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 أمان البيانات
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   نستخدم إجراءات أمان متقدمة لحماية معلوماتك من الوصول غير المصرح به أو الإفصاح أو التعديل. ومع ذلك، لا يمكن ضمان أمان الإنترنت بنسبة 100%.
                 </p>
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Section 8 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 التغييرات على هذه السياسة
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   قد نقوم بتحديث سياسة الخصوصية من وقت لآخر. سيتم نشر أي تغييرات على هذه الصفحة مع تحديث تاريخ "آخر تحديث" في الأعلى.
                 </p>
               </div>
             </section>
 
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-line" />
 
             {/* Contact */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4">
                 اتصل بنا
               </h2>
-              <div className="space-y-3 text-slate-300 leading-relaxed">
+              <div className="space-y-3 text-muted leading-relaxed">
                 <p>
                   إذا كانت لديك أي أسئلة حول سياسة الخصوصية هذه، يرجى التواصل معنا:
                 </p>
-                <div className="p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
+                <div className="p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <Link 
                     href="/contact" 
                     className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition"
@@ -215,7 +215,7 @@ export default function PrivacyPage() {
           <div className="mt-8 text-center">
             <Link 
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-raised hover:bg-white/10 text-white rounded-xl transition font-bold"
             >
               <ArrowRight className="w-4 h-4" />
               العودة للصفحة الرئيسية

@@ -49,8 +49,8 @@ function StatCard({
   hint?: string
 }) {
   return (
-    <div className="flex h-full flex-col justify-between gap-2 rounded-xl border border-white/5 bg-zinc-900/60 p-3 transition-colors hover:border-amber-500/30 sm:p-3.5">
-      <div className="flex items-center gap-1.5 text-zinc-400">
+    <div className="flex h-full flex-col justify-between gap-2 rounded-xl border border-white/5 bg-surface/60 p-3 transition-colors hover:border-amber-500/30 sm:p-3.5">
+      <div className="flex items-center gap-1.5 text-muted">
         <Icon className="h-3.5 w-3.5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
         <span className="truncate text-[11px] font-semibold leading-tight sm:text-xs" title={label}>
           {label}
@@ -149,16 +149,16 @@ function ActivityRow({ item, isLast }: { item: ActivityItem; isLast: boolean }) 
           />
         )}
         <span
-          className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-zinc-950 ring-1 ${meta.ring}`}
+          className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-ink ring-1 ${meta.ring}`}
         >
           <Icon className={`h-4 w-4 ${meta.icon_class}`} />
         </span>
       </div>
 
       {/* البطاقة — تملأ بقية العرض */}
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-white/5 bg-zinc-900/50 p-3 transition-colors hover:border-amber-500/25 sm:gap-3.5 sm:p-3.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-white/5 bg-surface/50 p-3 transition-colors hover:border-amber-500/25 sm:gap-3.5 sm:p-3.5">
         {/* صورة العمل المصغّرة — poster_path من الـAPI */}
-        <div className="h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-zinc-800 ring-1 ring-white/5 sm:h-[68px] sm:w-12">
+        <div className="h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-raised ring-1 ring-white/5 sm:h-[68px] sm:w-12">
           <TmdbImage
             path={item.poster_path}
             size="w92"
@@ -171,7 +171,7 @@ function ActivityRow({ item, isLast }: { item: ActivityItem; isLast: boolean }) 
         {/* النص — الوسط */}
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
-            <span className="shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] font-bold text-zinc-400">
+            <span className="shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] font-bold text-muted">
               {meta.label}
             </span>
             {href ? (
@@ -182,29 +182,29 @@ function ActivityRow({ item, isLast }: { item: ActivityItem; isLast: boolean }) 
                 {title}
               </Link>
             ) : (
-              <span className="min-w-0 truncate text-sm font-bold text-zinc-300 sm:text-base">{title}</span>
+              <span className="min-w-0 truncate text-sm font-bold text-muted sm:text-base">{title}</span>
             )}
           </div>
 
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs">
-            <span className="rounded bg-zinc-800/80 px-1.5 py-0.5 font-semibold text-zinc-400">
+            <span className="rounded bg-raised/80 px-1.5 py-0.5 font-semibold text-muted">
               {item.content_type === 'movie' ? 'فيلم' : 'مسلسل'}
             </span>
             {details.map((d) => (
-              <span key={d} className="font-semibold text-zinc-400">
+              <span key={d} className="font-semibold text-muted">
                 {d}
               </span>
             ))}
-            {reviewText && <span className="truncate italic text-zinc-500">«{reviewText}»</span>}
+            {reviewText && <span className="truncate italic text-subtle">«{reviewText}»</span>}
           </div>
         </div>
 
         {/* الوقت والتاريخ — على اليسار */}
         <div className="shrink-0 text-left">
-          <p className="whitespace-nowrap text-[11px] font-bold text-zinc-300 sm:text-xs">
+          <p className="whitespace-nowrap text-[11px] font-bold text-muted sm:text-xs">
             {timeAgoAr(item.date)}
           </p>
-          <p className="whitespace-nowrap text-[10px] text-zinc-500 sm:text-[11px]">
+          <p className="whitespace-nowrap text-[10px] text-subtle sm:text-[11px]">
             {shortDateAr(item.date)}
           </p>
         </div>
@@ -239,7 +239,7 @@ export function OverviewTab() {
         {stats.loading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-[86px] animate-pulse rounded-xl bg-zinc-800/60" />
+              <div key={i} className="h-[86px] animate-pulse rounded-xl bg-raised/60" />
             ))}
           </div>
         ) : stats.error ? (
@@ -269,7 +269,7 @@ export function OverviewTab() {
         ) : resume.error ? (
           <ErrorState message={resume.error} onRetry={resume.reload} />
         ) : resumeItems.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-white/10 bg-zinc-900/40 px-6 py-8 text-center text-sm text-zinc-500">
+          <p className="rounded-2xl border border-dashed border-white/10 bg-surface/40 px-6 py-8 text-center text-sm text-subtle">
             لا يوجد ما تُكمله حالياً — ابدأ مشاهدة فيلم أو مسلسل وسيظهر هنا.
           </p>
         ) : (
@@ -287,7 +287,7 @@ export function OverviewTab() {
                         </span>
                       )}
                       {item.progress != null && Number(item.progress) > 0 && (
-                        <span className="text-[11px] text-zinc-500">
+                        <span className="text-[11px] text-subtle">
                           {Math.max(1, Math.round(Number(item.progress) / 60))} د
                         </span>
                       )}
@@ -307,15 +307,15 @@ export function OverviewTab() {
           <div className="grid grid-cols-1 gap-x-4 lg:grid-cols-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="flex items-center gap-2 pb-3 sm:gap-3">
-                <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-zinc-800/60" />
-                <div className="h-[88px] flex-1 animate-pulse rounded-2xl bg-zinc-800/60" />
+                <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-raised/60" />
+                <div className="h-[88px] flex-1 animate-pulse rounded-2xl bg-raised/60" />
               </div>
             ))}
           </div>
         ) : activity.error ? (
           <ErrorState message={activity.error} onRetry={activity.reload} />
         ) : activities.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-white/10 bg-zinc-900/40 px-6 py-8 text-center text-sm text-zinc-500">
+          <p className="rounded-2xl border border-dashed border-white/10 bg-surface/40 px-6 py-8 text-center text-sm text-subtle">
             لا يوجد نشاط بعد.
           </p>
         ) : (

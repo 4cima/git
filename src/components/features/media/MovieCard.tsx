@@ -7,7 +7,7 @@ import { Play, Star, Heart } from 'lucide-react'
 import Link from 'next/link'
 import { TmdbImage } from '../../common/TmdbImage'
 import { translateGenre } from '../../../utils/genreTranslator'
-import { getGenreColor, getMediaTypeColor } from '../../../utils/genreColors'
+import { getMediaTypeColor } from '../../../utils/genreColors'
 import { useAuth } from '@/hooks/useAuth'
 import { useInViewOnce } from '@/hooks/useInViewOnce'
 
@@ -99,29 +99,6 @@ export const MovieCard = memo(({
     }
   }
 
-  // Year color logic based on range
-  const getYearStyle = (year: number | string) => {
-    const y = Number(year)
-    const currentYear = new Date().getFullYear()
-    
-    if (y === currentYear) {
-      // Current year - Purple neon glow
-      return 'bg-purple-500 text-white border border-purple-400 shadow-lg shadow-purple-500/50 animate-pulse'
-    } else if (y >= 2020 && y <= 2025) {
-      // 2020-2025 - Blue
-      return 'bg-blue-600 text-white border border-blue-500 shadow-md'
-    } else if (y >= 2010 && y <= 2019) {
-      // 2010-2019 - Cyan
-      return 'bg-cyan-600 text-white border border-cyan-500 shadow-md'
-    } else if (y >= 2000 && y <= 2009) {
-      // 2000-2009 - White/Silver
-      return 'bg-slate-100 text-slate-900 border border-slate-200 shadow-md font-bold'
-    } else {
-      // Before 2000 - Dim gray (classic)
-      return 'bg-slate-700 text-slate-300 border border-slate-600'
-    }
-  }
-
   const isTv = forceTv || movie.media_type === 'tv' || movie.media_type === 'series' || (movie as any).isSeries === true || (movie as any).type === 'tv' || (movie as any).type === 'series'
 
   const getMediaType = () => {
@@ -168,7 +145,6 @@ export const MovieCard = memo(({
   const genre = genreRaw ? (typeof genreRaw === 'string' && /[\u0600-\u06FF]/.test(genreRaw) ? genreRaw : translateGenre(genreRaw)) : null
   
   // Get color schemes
-  const genreColorScheme = getGenreColor(genre)
   const mediaTypeColorScheme = getMediaTypeColor(mediaType)
 
   const hasPosterPath = Boolean(movie.poster_path && movie.poster_path.trim())
@@ -339,11 +315,11 @@ export const MovieCard = memo(({
   return (
     <div
       ref={revealRef}
-      style={eager ? undefined : { transitionDelay: `${index * 0.04}s` }}
+      style={eager ? undefined : { transitionDelay: `${Math.min(index, 8) * 0.03}s` }}
       className={`relative z-0 group/card ${
         eager || revealInView
           ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-4 will-change-[opacity,translate]'
+          : 'opacity-0 translate-y-3 will-change-[opacity,translate]'
       } ${eager ? '' : 'transition-[opacity,translate] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]'}`}
     >
       <Link
@@ -352,11 +328,11 @@ export const MovieCard = memo(({
         onMouseLeave={() => setIsHovered(false)}
         draggable={false}
         onDragStart={(e: DragEvent<HTMLAnchorElement>) => e.preventDefault()}
-        className="block relative h-full w-full lumen-focus-ring card-polished focus-visible:outline focus-visible:outline-2 focus-visible:outline-lumen-gold focus-visible:outline-offset-2 touch-pan-y"
+        className="block h-full w-full rounded-xl card-polished touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       >
-        <div className="lumen-card h-full flex flex-col transition-transform duration-300 ease-lumen hover:scale-[1.03] focus-within:scale-[1.02]">
-          {/* Poster with Overlay Badges */}
-          <div className="relative aspect-[2/3] w-full overflow-hidden bg-lumen-muted">
+        <div className="flex h-full flex-col">
+          {/* البوستر — هو نجم الكارت: من غير شارات ملونة فوقه */}
+          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-raised ring-1 ring-line transition-[box-shadow] duration-200 group-hover/card:ring-accent/60">
             {thumbSrc ? (
               <img
                 draggable={false}
@@ -367,7 +343,7 @@ export const MovieCard = memo(({
                 loading={eager ? 'eager' : 'lazy'}
                 decoding={eager ? 'sync' : 'async'}
                 fetchPriority={eager ? 'high' : 'auto'}
-                className={`h-full w-full object-cover transition-all duration-500 ease-lumen ${isHovered ? 'brightness-75' : 'scale-100'}`}
+                className="h-full w-full object-cover"
                 onError={() => setThumbSrc('')}
               />
             ) : (
@@ -377,17 +353,16 @@ export const MovieCard = memo(({
                 size="w92"
                 priority={eager}
                 className="h-full w-full"
-                imgClassName={`transition-all duration-500 ease-lumen ${isHovered ? 'brightness-75' : 'scale-100'}`}
                 fallback={
-                  <div className="h-full w-full flex flex-col items-center justify-center bg-zinc-800 text-zinc-600 p-4 text-center">
-                    <Play size={32} strokeWidth={1.5} className="mb-2 opacity-50" />
-                    <span className="text-[10px] font-medium opacity-50 line-clamp-2">{mainTitle}</span>
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-raised p-4 text-center text-subtle">
+                    <Play size={28} strokeWidth={1.5} className="mb-2 opacity-60" />
+                    <span className="line-clamp-2 text-[11px] font-medium">{mainTitle}</span>
                   </div>
                 }
               />
             )}
 
-            {/* Lazy Video Layer — ظهور بـCSS بدل framer (fade 0.3s زي الافتراضي القديم) */}
+            {/* Lazy Video Layer — ظهور بـCSS (fade 0.3s) */}
             {isHovered && trailerKey && (
               <div className="absolute inset-0 z-10 bg-black animate-[card-fade-in_0.3s_ease-out]">
                 <Suspense fallback={null}>
@@ -410,106 +385,73 @@ export const MovieCard = memo(({
               </div>
             )}
 
-            {/* LUMEN grain overlay */}
-            <div className="lumen-grain rounded-2xl" aria-hidden />
-
-            {/* Top Right - Media Type Badge */}
-            <div className="absolute top-2 right-2 z-20">
-              <span className={`${mediaTypeColorScheme.bg} ${mediaTypeColorScheme.text} ${mediaTypeColorScheme.border} border px-2 py-1 rounded-lg text-[12px] font-bold backdrop-blur-md shadow-lg`}>
-                {mediaTypeColorScheme.label}
+            {/* التقييم — ركن واحد هادي */}
+            {rating != null && (
+              <span className="absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-md bg-ink/75 px-1.5 py-0.5 text-[12px] font-bold tabular-nums text-paper backdrop-blur-sm">
+                <Star size={11} fill="currentColor" className="shrink-0 text-accent" />
+                {rating}
               </span>
-            </div>
+            )}
 
-            {/* Top Left - Heart Button (State Indicator) - Only show if logged in */}
+            {/* زر القلب (للمسجّلين) */}
             {user && (
-              <div className="absolute top-2 left-2 z-30">
+              <div className="absolute left-2 top-2 z-30">
                 <button
+                  type="button"
                   onClick={toggleCardState}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border-2 ${
-                    cardState === 'favorite' 
-                      ? 'bg-red-500 border-red-400 hover:bg-red-600 shadow-red-500/50' 
+                  aria-label={
+                    cardState === 'neutral' ? 'إضافة للمفضلة' :
+                    cardState === 'favorite' ? 'نقل لتمت المشاهدة' :
+                    'إزالة من تمت المشاهدة'
+                  }
+                  className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-200 ${
+                    cardState === 'favorite'
+                      ? 'border-transparent bg-danger text-white'
                       : cardState === 'completed'
-                      ? 'bg-green-500 border-green-400 hover:bg-green-600 shadow-green-500/50'
-                      : 'bg-black/80 border-white/40 hover:bg-black/90 hover:border-white/60'
-                  } cursor-pointer`}
+                      ? 'border-transparent bg-ok text-ink'
+                      : 'border-white/25 bg-ink/70 text-paper hover:bg-ink/90'
+                  }`}
                   title={
                     cardState === 'neutral' ? 'إضافة للمفضلة' :
                     cardState === 'favorite' ? 'نقل لتمت المشاهدة' :
                     'إزالة من تمت المشاهدة'
                   }
                 >
-                  <Heart 
-                    size={18} 
-                    className={`${
-                      cardState === 'favorite' ? 'fill-white text-white' :
-                      cardState === 'completed' ? 'fill-white text-white' :
-                      'text-white'
-                    }`}
-                  />
+                  <Heart size={16} className={cardState === 'neutral' ? '' : 'fill-current'} />
                 </button>
               </div>
             )}
 
-            {/* Bottom Right - Genre Badge */}
-            {genre && (
-              <div className="absolute bottom-2 right-2 z-20">
-                <span className={`${genreColorScheme.bg} ${genreColorScheme.text} ${genreColorScheme.border} border px-2 py-1 rounded-lg text-[12px] font-bold backdrop-blur-md shadow-lg`}>
-                  {genre}
-                </span>
-              </div>
-            )}
-
-            {/* Bottom Left - Rating & Year */}
-            <div className="absolute bottom-2 left-2 z-20 flex flex-col gap-1">
-              {rating != null && (
-                <span className="flex items-center gap-1 bg-slate-900 text-yellow-400 border border-yellow-500/40 px-2 py-1 rounded-lg backdrop-blur-md shadow-lg">
-                  <Star size={11} fill="currentColor" className="shrink-0" />
-                  <span className="text-[12px] font-bold">{rating}</span>
-                </span>
+            {/* عند الـhover (ديسكتوب): التصنيف + القصة + زر التشغيل */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 bg-gradient-to-t from-ink via-ink/85 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-ink">
+                <Play size={18} fill="currentColor" className="translate-x-px" />
+              </span>
+              {genre && <span className="text-[12px] font-bold text-accent">{genre}</span>}
+              {(movie.overview_ar || movie.overview) && (
+                <p className="line-clamp-3 text-[12px] leading-relaxed text-paper/90">
+                  {movie.overview_ar || movie.overview}
+                </p>
               )}
-              {year && (
-                <span className={`px-2 py-1 rounded-lg text-[12px] font-bold backdrop-blur-md shadow-lg ${getYearStyle(year)}`}>
-                  {year}
-                </span>
-              )}
-            </div>
-
-            {/* Play Button Overlay on Hover — CSS خالص (fade + scale 0.2s زي قبل) */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none opacity-0 scale-[0.8] group-hover/card:opacity-100 group-hover/card:scale-100 transition-[opacity,scale] duration-200">
-              <div className="w-14 h-14 rounded-full bg-lumen-gold/95 flex items-center justify-center shadow-2xl shadow-lumen-gold/60">
-                <Play size={24} fill="currentColor" className="text-black translate-x-0.5" />
-              </div>
             </div>
           </div>
 
-          {/* Title Section - Reduced Height */}
-          <div className="relative p-2.5 h-[52px] flex flex-col justify-center bg-gradient-to-b from-transparent to-lumen-void/60 overflow-hidden">
-            {/* Titles - Hidden on hover */}
-            <div className={`transition-opacity duration-200 ${isHovered ? 'opacity-0' : 'opacity-100'}`}>
-              <h3 className="line-clamp-1 text-[13px] font-bold leading-tight text-lumen-cream group-hover/card:text-lumen-gold">
-                {mainTitle}
-              </h3>
+          {/* العنوان + سطر معلومات واحد */}
+          <div className="px-0.5 pt-2.5">
+            <h3 className="line-clamp-1 text-[14px] font-bold leading-snug text-paper transition-colors duration-200 group-hover/card:text-accent">
+              {mainTitle}
+            </h3>
+            <div className="mt-1 flex min-w-0 items-center gap-2 text-[12px] leading-tight text-muted">
+              {isTv && <span className="shrink-0 font-semibold text-paper/80">{mediaTypeColorScheme.label}</span>}
+              {isTv && year && <span aria-hidden className="h-3 w-px shrink-0 bg-line-strong" />}
+              {year && <span className="shrink-0 tabular-nums">{year}</span>}
+              {subTitle && year && <span aria-hidden className="h-3 w-px shrink-0 bg-line-strong" />}
               {subTitle && (
-                <p className="line-clamp-1 text-[11px] leading-tight text-lumen-silver font-english mt-1">
+                <span dir="ltr" className="min-w-0 truncate font-english text-subtle">
                   {subTitle}
-                </p>
+                </span>
               )}
             </div>
-
-            {/* Overview on Hover - Replaces titles — CSS خالص (fade + y 0.2s زي قبل)
-                يُعرض فقط مع وصف حقيقي — لا نص بديل عام («لا يوجد وصف متاح» كان
-                يتكرر على كل كروت «قد يعجبك أيضاً» لأن صفوف similar بلا overview) */}
-            {(movie.overview_ar || movie.overview) && (
-              <div
-                className={`absolute inset-0 p-2.5 flex items-center transition-[opacity,translate] duration-200 ${
-                  isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-[5px]'
-                }`}
-              >
-                <p className="text-[12px] leading-relaxed text-zinc-300 line-clamp-3">
-                  {movie.overview_ar || movie.overview}
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </Link>

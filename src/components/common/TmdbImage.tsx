@@ -65,7 +65,7 @@ export const TmdbImage = memo(({
 
   if (!path) {
     return (
-      <div className={`relative overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-900 ${className}`} style={{ ...(style || {}), aspectRatio }} {...props}>
+      <div className={`relative overflow-hidden bg-gradient-to-br from-raised to-surface ${className}`} style={{ ...(style || {}), aspectRatio }} {...props}>
         <img
           src={FALLBACK_POSTER}
           alt={alt}
@@ -82,7 +82,7 @@ export const TmdbImage = memo(({
     : undefined
 
   return (
-    <div className={`relative overflow-hidden bg-zinc-900 ${className}`} style={{ ...(style || {}), aspectRatio }} {...props}>
+    <div className={`relative overflow-hidden bg-surface ${className}`} style={{ ...(style || {}), aspectRatio }} {...props}>
       {/* لا دائرة تحميل دوّارة فوق البوستر — placeholder ثابت (zinc) حتى وصول الصورة.
           سبب: 20 كارت في صفحة /movies كلها بدائرة لودينغ تغطي الكارت حتى يحمَّل
           البروكسي /tmdb → تبدو الصفحة عالقة على اللودينغ بعد أول رسمة. */}
@@ -106,7 +106,7 @@ export const TmdbImage = memo(({
       />
 
       {status === 'error' && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-gradient-to-br from-raised to-surface">
           <img src={FALLBACK_POSTER} alt={alt} className="h-full w-full object-cover opacity-50" />
           {fallback && <div className="absolute inset-0 flex items-center justify-center">{fallback}</div>}
         </div>

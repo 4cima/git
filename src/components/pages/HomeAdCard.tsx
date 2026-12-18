@@ -38,8 +38,8 @@ export function AdInRowCard({ pos }: { pos: string }) {
       data-ad-card-pos={pos}
       style={failed ? { visibility: 'hidden' } : undefined}
     >
-      <div className="bg-slate-900/20 border border-slate-800/60 rounded-2xl overflow-hidden flex flex-col relative">
-        <div className="w-full relative overflow-hidden bg-slate-950 flex items-center justify-center">
+      <div className="bg-surface/20 border border-line/60 rounded-2xl overflow-hidden flex flex-col relative">
+        <div className="w-full relative overflow-hidden bg-ink flex items-center justify-center">
           {nativeActive ? (
             <NativeCardSlot fit="row" />
           ) : (

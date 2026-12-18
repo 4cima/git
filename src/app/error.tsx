@@ -21,14 +21,14 @@ export default function Error({
   return (
     <div
       dir="rtl"
-      className="min-h-[70vh] flex flex-col items-center justify-center gap-4 px-6 text-center bg-slate-950 text-slate-100"
+      className="min-h-[70vh] flex flex-col items-center justify-center gap-4 px-6 text-center bg-ink text-paper"
     >
       <h2 className="text-2xl font-black text-white">حدث خطأ غير متوقع</h2>
-      <p className="max-w-md text-sm text-zinc-400">
+      <p className="max-w-md text-sm text-muted">
         تعذّر إكمال الطلب. جرّب إعادة المحاولة، وإن تكرر الخطأ فحدّث الصفحة بعد قليل.
       </p>
       {error?.digest && (
-        <p className="text-[11px] text-zinc-600" dir="ltr">
+        <p className="text-[11px] text-subtle" dir="ltr">
           Ref: {error.digest}
         </p>
       )}

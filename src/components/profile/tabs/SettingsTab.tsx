@@ -41,10 +41,10 @@ function Toggle({
   disabled?: boolean
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-zinc-900/60 px-3 py-2.5">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-surface/60 px-3 py-2.5">
       <span className="min-w-0">
-        <span className="block text-sm font-semibold text-zinc-200">{label}</span>
-        {hint && <span className="mt-0.5 block text-xs text-zinc-500">{hint}</span>}
+        <span className="block text-sm font-semibold text-paper">{label}</span>
+        {hint && <span className="mt-0.5 block text-xs text-subtle">{hint}</span>}
       </span>
       <span className="relative inline-flex h-6 w-11 shrink-0 items-center">
         <input
@@ -54,7 +54,7 @@ function Toggle({
           disabled={disabled}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <span className="h-6 w-11 rounded-full bg-zinc-700 transition-colors peer-checked:bg-amber-500 peer-disabled:opacity-50" />
+        <span className="h-6 w-11 rounded-full bg-white/10 transition-colors peer-checked:bg-amber-500 peer-disabled:opacity-50" />
         <span className="absolute right-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:-translate-x-5" />
       </span>
     </label>
@@ -100,30 +100,30 @@ function InfoGateBody() {
   return (
     <div className="space-y-3">
       <label className="block">
-        <span className="mb-1.5 block text-xs font-bold text-zinc-400">اسم المستخدم</span>
+        <span className="mb-1.5 block text-xs font-bold text-muted">اسم المستخدم</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={30}
           dir="ltr"
-          className="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none transition focus:border-amber-500/60"
+          className="w-full rounded-xl border border-white/10 bg-surface px-3 py-2.5 text-sm text-white outline-none transition focus:border-amber-500/60"
           placeholder="اسم المستخدم"
         />
       </label>
       <label className="block">
-        <span className="mb-1.5 block text-xs font-bold text-zinc-400">البريد الإلكتروني (غير قابل للتعديل)</span>
+        <span className="mb-1.5 block text-xs font-bold text-muted">البريد الإلكتروني (غير قابل للتعديل)</span>
         <input
           value={user?.email ?? ''}
           disabled
           dir="ltr"
-          className="w-full cursor-not-allowed rounded-xl border border-white/5 bg-zinc-900/50 px-3 py-2.5 text-sm text-zinc-500"
+          className="w-full cursor-not-allowed rounded-xl border border-white/5 bg-surface/50 px-3 py-2.5 text-sm text-subtle"
         />
       </label>
       <button
         type="button"
         onClick={save}
         disabled={busy || !name.trim() || name.trim() === currentName}
-        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-amber-400 disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         حفظ
@@ -162,7 +162,7 @@ function PrivacyGateBody() {
     }
   }
 
-  if (loading) return <div className="h-24 animate-pulse rounded-xl bg-zinc-800/60" />
+  if (loading) return <div className="h-24 animate-pulse rounded-xl bg-raised/60" />
   if (error) return <p className="text-sm text-red-400">{error}</p>
   if (!state) return null
 
@@ -186,7 +186,7 @@ function PrivacyGateBody() {
         type="button"
         onClick={save}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-amber-400 disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         حفظ
@@ -225,7 +225,7 @@ function NotificationsGateBody() {
     }
   }
 
-  if (loading) return <div className="h-24 animate-pulse rounded-xl bg-zinc-800/60" />
+  if (loading) return <div className="h-24 animate-pulse rounded-xl bg-raised/60" />
   if (error) return <p className="text-sm text-red-400">{error}</p>
   if (!state) return null
 
@@ -248,7 +248,7 @@ function NotificationsGateBody() {
         type="button"
         onClick={save}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-amber-400 disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         حفظ
@@ -289,13 +289,13 @@ function DangerGateBody() {
         سيتم حذف حسابك نهائياً مع كل بياناتك: المفضلة، سجل المشاهدة، التقييمات، والإعدادات. لا يمكن التراجع.
       </p>
       <label className="block">
-        <span className="mb-1.5 block text-xs font-bold text-zinc-400">
+        <span className="mb-1.5 block text-xs font-bold text-muted">
           اكتب كلمة <span className="text-red-400">«حذف»</span> للتأكيد
         </span>
         <input
           value={confirmText}
           onChange={(e) => setConfirmText(e.target.value)}
-          className="w-full rounded-xl border border-red-500/30 bg-zinc-900 px-3 py-2.5 text-sm text-white outline-none focus:border-red-500"
+          className="w-full rounded-xl border border-red-500/30 bg-surface px-3 py-2.5 text-sm text-white outline-none focus:border-red-500"
           placeholder="حذف"
         />
       </label>
@@ -341,7 +341,7 @@ export function SettingsTab() {
           return (
             <div
               key={gate.key}
-              className={`overflow-hidden rounded-2xl border bg-zinc-900/50 ${
+              className={`overflow-hidden rounded-2xl border bg-surface/50 ${
                 gate.danger ? 'border-red-500/25' : 'border-white/5'
               }`}
             >
@@ -362,10 +362,10 @@ export function SettingsTab() {
                   <span className={`block text-sm font-extrabold ${gate.danger ? 'text-red-400' : 'text-white'}`}>
                     {gate.title}
                   </span>
-                  <span className="block text-xs text-zinc-500">{gate.desc}</span>
+                  <span className="block text-xs text-subtle">{gate.desc}</span>
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                  className={`h-4 w-4 shrink-0 text-subtle transition-transform ${isOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 

@@ -27,7 +27,7 @@ export function MediaCard({ item, overlay, subtitle }: MediaCardProps) {
   const rating = safeRating(item.vote_average)
 
   const poster = (
-    <div className="relative overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-white/5">
+    <div className="relative overflow-hidden rounded-xl bg-surface ring-1 ring-white/5">
       <TmdbImage
         path={item.poster_path || item.backdrop_path}
         size="w342"
@@ -52,10 +52,10 @@ export function MediaCard({ item, overlay, subtitle }: MediaCardProps) {
       <h3 className="mt-2 truncate text-sm font-semibold text-white" title={title}>
         {title}
       </h3>
-      <div className="mt-0.5 flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+      <div className="mt-0.5 flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-muted">
         {year !== null && <span dir="ltr">{year}</span>}
         {href === null && (
-          <span className="rounded bg-zinc-700/70 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
+          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-muted">
             غير متوفر مؤقتاً
           </span>
         )}

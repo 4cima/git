@@ -186,7 +186,7 @@ export const SectionHeader = ({ title, icon, link, badge, actions, color = 'cyan
       </div>
 
       {/* 2. The Artery (Circuit Line) */}
-      <div className="hidden md:flex md:flex-1 relative h-[2px] bg-zinc-800/50 overflow-visible self-center items-center mx-[-10px] z-0">
+      <div className="hidden md:flex md:flex-1 relative h-[2px] bg-raised/50 overflow-visible self-center items-center mx-[-10px] z-0">
         {/* Circuit Pattern Background */}
         <div className="absolute inset-0 opacity-30" style={{ backgroundImage: `linear-gradient(90deg, transparent 50%, ${theme.circuitColor} 50%)`, backgroundSize: '20px 100%' }} />
         
@@ -215,12 +215,12 @@ export const SectionHeader = ({ title, icon, link, badge, actions, color = 'cyan
 
         {link && (
           <Link href={link}>
-            <div className={`group/btn flex items-center gap-2 px-4 py-2 rounded-full border border-zinc-800 bg-zinc-900/50 transition-all duration-300 ${theme.actionBtn}`}>
-              <span className={`text-xs font-bold text-zinc-400 transition-colors uppercase tracking-wider ${theme.actionText}`}>
+            <div className={`group/btn flex items-center gap-2 px-4 py-2 rounded-full border border-line bg-surface/50 transition-all duration-300 ${theme.actionBtn}`}>
+              <span className={`text-xs font-bold text-muted transition-colors uppercase tracking-wider ${theme.actionText}`}>
                 {lang === 'ar' ? 'عرض الكل' : 'View All'}
               </span>
-              <div className={`w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center transition-colors ${theme.actionIconBg}`}>
-                <ArrowIcon className={`w-3 h-3 text-zinc-400 transition-colors ${theme.actionIcon}`} />
+              <div className={`w-6 h-6 rounded-full bg-raised flex items-center justify-center transition-colors ${theme.actionIconBg}`}>
+                <ArrowIcon className={`w-3 h-3 text-muted transition-colors ${theme.actionIcon}`} />
               </div>
             </div>
           </Link>

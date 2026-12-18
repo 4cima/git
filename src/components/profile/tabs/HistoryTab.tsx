@@ -31,7 +31,7 @@ function ContinueGrid({ items, onRemove }: { items: MediaItem[]; onRemove: (item
               type="button"
               onClick={() => onRemove(item)}
               aria-label="إزالة من أكمل المشاهدة"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-zinc-300 backdrop-blur transition hover:bg-red-500/80 hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-muted backdrop-blur transition hover:bg-red-500/80 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>

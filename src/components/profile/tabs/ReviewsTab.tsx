@@ -21,7 +21,7 @@ function Stars({ rating }: { rating: number }) {
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
-          className={`h-3.5 w-3.5 ${i < full ? 'fill-amber-400 text-amber-400' : 'text-zinc-600'}`}
+          className={`h-3.5 w-3.5 ${i < full ? 'fill-amber-400 text-amber-400' : 'text-subtle'}`}
         />
       ))}
     </span>
@@ -34,7 +34,7 @@ function ReviewRow({ item, onRemove, busy }: { item: ReviewItem; onRemove: (id: 
   const rating = safeRating(item.rating) ?? 0
 
   return (
-    <li className="flex gap-3 rounded-2xl border border-white/5 bg-zinc-900/60 p-3">
+    <li className="flex gap-3 rounded-2xl border border-white/5 bg-surface/60 p-3">
       {href ? (
         <Link href={href} aria-label={title}>
           <PosterThumb path={item.poster_path} alt={title} />
@@ -50,7 +50,7 @@ function ReviewRow({ item, onRemove, busy }: { item: ReviewItem; onRemove: (id: 
               {title}
             </Link>
           ) : (
-            <span className="truncate font-bold text-zinc-300">{title}</span>
+            <span className="truncate font-bold text-muted">{title}</span>
           )}
           <Stars rating={rating} />
           <span className="text-xs font-bold text-amber-400" dir="ltr">
@@ -58,11 +58,11 @@ function ReviewRow({ item, onRemove, busy }: { item: ReviewItem; onRemove: (id: 
           </span>
         </div>
         {item.review_text && (
-          <p className="mt-1.5 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-zinc-400">
+          <p className="mt-1.5 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-muted">
             {item.review_text}
           </p>
         )}
-        <p className="mt-1.5 text-xs text-zinc-500">{formatDateAr(item.created_at)}</p>
+        <p className="mt-1.5 text-xs text-subtle">{formatDateAr(item.created_at)}</p>
       </div>
 
       <button
@@ -70,7 +70,7 @@ function ReviewRow({ item, onRemove, busy }: { item: ReviewItem; onRemove: (id: 
         onClick={() => onRemove(item.tmdb_id)}
         disabled={busy}
         aria-label={`حذف تقييم ${title}`}
-        className="flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-lg border border-white/10 text-zinc-400 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
+        className="flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-lg border border-white/10 text-muted transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
       >
         <Trash2 className="h-4 w-4" />
       </button>

@@ -37,7 +37,7 @@ export function GenreOverviewPageClient({
   const c = getGenreColor(genre.name_ar || genre.name_en)
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pt-20 pb-12">
+    <div className="min-h-screen bg-ink text-paper pt-20 pb-12">
       <div className="page-container">
         {/* أعلى الصفحة: Monetag Vignette Banner بعرض الشاشة */}
         <div className="mb-6 flex justify-center">
@@ -45,10 +45,10 @@ export function GenreOverviewPageClient({
         </div>
 
         {/* مسار التنقل (SEO + UX) */}
-        <nav aria-label="مسار التنقل" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-          <Link href="/" className="transition-colors hover:text-zinc-300">الرئيسية</Link>
+        <nav aria-label="مسار التنقل" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-subtle">
+          <Link href="/" className="transition-colors hover:text-muted">الرئيسية</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/genres" className="transition-colors hover:text-zinc-300">التصنيفات</Link>
+          <Link href="/genres" className="transition-colors hover:text-muted">التصنيفات</Link>
           <span aria-hidden="true">/</span>
           <span className={`font-bold ${c.text}`}>{genre.name_ar}</span>
         </nav>
@@ -61,10 +61,10 @@ export function GenreOverviewPageClient({
               {genre.name_ar}
             </h1>
             {genre.name_en && genre.name_en !== genre.name_ar && (
-              <span className="text-lg font-bold text-zinc-500">{genre.name_en}</span>
+              <span className="text-lg font-bold text-subtle">{genre.name_en}</span>
             )}
           </div>
-          <p className="flex items-center gap-2 text-lg text-zinc-400">
+          <p className="flex items-center gap-2 text-lg text-muted">
             <Flame className="h-4 w-4 text-amber-400" />
             أفضل أفلام ومسلسلات {genre.name_ar} المترجمة — مختارة بعناية
           </p>
@@ -75,7 +75,7 @@ export function GenreOverviewPageClient({
             {topMovies.length > 0 && (
             <Link
               href={moviesLink}
-              className="group relative overflow-hidden rounded-2xl border border-red-500/25 bg-gradient-to-l from-red-950/60 via-slate-900 to-slate-900 p-5 transition-all duration-300 hover:border-red-500/60 hover:shadow-lg hover:shadow-red-900/30"
+              className="group relative overflow-hidden rounded-2xl border border-red-500/25 bg-gradient-to-l from-red-950/60 via-surface to-surface p-5 transition-all duration-300 hover:border-red-500/60 hover:shadow-lg hover:shadow-red-900/30"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -83,8 +83,8 @@ export function GenreOverviewPageClient({
                     <Film className="h-6 w-6 text-red-400" />
                   </span>
                   <div>
-                    <div className="text-lg font-black text-slate-100 transition-colors group-hover:text-red-300">أفلام {genre.name_ar}</div>
-                    <div className="text-sm text-zinc-500">{topMovies.length > 0 ? `مختارات الأعلى شهرة • ${topMovies.length}+ عمل` : 'تصفح كل الأفلام'}</div>
+                    <div className="text-lg font-black text-paper transition-colors group-hover:text-red-300">أفلام {genre.name_ar}</div>
+                    <div className="text-sm text-subtle">{topMovies.length > 0 ? `مختارات الأعلى شهرة • ${topMovies.length}+ عمل` : 'تصفح كل الأفلام'}</div>
                   </div>
                 </div>
                 <ChevronLeft className="h-5 w-5 text-red-400 opacity-0 transition-all duration-300 group-hover:-translate-x-1 group-hover:opacity-100" />
@@ -94,7 +94,7 @@ export function GenreOverviewPageClient({
             {topSeries.length > 0 && (
             <Link
               href={seriesLink}
-              className="group relative overflow-hidden rounded-2xl border border-blue-500/25 bg-gradient-to-r from-blue-950/60 via-slate-900 to-slate-900 p-5 transition-all duration-300 hover:border-blue-500/60 hover:shadow-lg hover:shadow-blue-900/30"
+              className="group relative overflow-hidden rounded-2xl border border-blue-500/25 bg-gradient-to-r from-blue-950/60 via-surface to-surface p-5 transition-all duration-300 hover:border-blue-500/60 hover:shadow-lg hover:shadow-blue-900/30"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -102,8 +102,8 @@ export function GenreOverviewPageClient({
                     <Tv className="h-6 w-6 text-blue-400" />
                   </span>
                   <div>
-                    <div className="text-lg font-black text-slate-100 transition-colors group-hover:text-blue-300">مسلسلات {genre.name_ar}</div>
-                    <div className="text-sm text-zinc-500">{topSeries.length > 0 ? `مختارات الأعلى شهرة • ${topSeries.length}+ عمل` : 'تصفح كل المسلسلات'}</div>
+                    <div className="text-lg font-black text-paper transition-colors group-hover:text-blue-300">مسلسلات {genre.name_ar}</div>
+                    <div className="text-sm text-subtle">{topSeries.length > 0 ? `مختارات الأعلى شهرة • ${topSeries.length}+ عمل` : 'تصفح كل المسلسلات'}</div>
                   </div>
                 </div>
                 <ChevronLeft className="h-5 w-5 text-blue-400 opacity-0 transition-all duration-300 group-hover:-translate-x-1 group-hover:opacity-100" />
@@ -116,7 +116,7 @@ export function GenreOverviewPageClient({
         {/* قسم الأفلام */}
         <section className="mb-14">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="flex items-center gap-3 text-2xl font-bold text-zinc-100 md:text-3xl">
+            <h2 className="flex items-center gap-3 text-2xl font-bold text-paper md:text-3xl">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-500/30 bg-red-600/10">
                 <Film className="h-5 w-5 text-red-400" />
               </span>
@@ -140,9 +140,9 @@ export function GenreOverviewPageClient({
               ))}
             </div>
           ) : (
-            <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-zinc-800/60 bg-slate-900/30 text-center">
-              <Film className="mb-3 h-12 w-12 text-zinc-700" />
-              <p className="text-zinc-400">لا توجد أفلام في هذا التصنيف</p>
+            <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-line/60 bg-surface/30 text-center">
+              <Film className="mb-3 h-12 w-12 text-subtle" />
+              <p className="text-muted">لا توجد أفلام في هذا التصنيف</p>
             </div>
           )}
         </section>
@@ -150,7 +150,7 @@ export function GenreOverviewPageClient({
         {/* قسم المسلسلات */}
         <section>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="flex items-center gap-3 text-2xl font-bold text-zinc-100 md:text-3xl">
+            <h2 className="flex items-center gap-3 text-2xl font-bold text-paper md:text-3xl">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-600/10">
                 <Tv className="h-5 w-5 text-blue-400" />
               </span>
@@ -174,9 +174,9 @@ export function GenreOverviewPageClient({
               ))}
             </div>
           ) : (
-            <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-zinc-800/60 bg-slate-900/30 text-center">
-              <Tv className="mb-3 h-12 w-12 text-zinc-700" />
-              <p className="text-zinc-400">لا توجد مسلسلات في هذا التصنيف</p>
+            <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-line/60 bg-surface/30 text-center">
+              <Tv className="mb-3 h-12 w-12 text-subtle" />
+              <p className="text-muted">لا توجد مسلسلات في هذا التصنيف</p>
             </div>
           )}
         </section>

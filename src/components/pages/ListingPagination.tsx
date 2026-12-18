@@ -31,11 +31,11 @@ export function ListingPagination({ current, totalPages, basePath }: StaticPagin
   if (totalPages > 1) push(totalPages)
 
   const linkCls =
-    'flex h-9 min-w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-2 text-sm font-bold text-zinc-300 transition-colors hover:bg-white/10 hover:text-white'
+    'flex h-10 min-w-10 items-center justify-center rounded-full border border-line bg-surface px-2 text-sm font-bold tabular-nums text-muted transition-colors hover:border-line-strong hover:text-paper'
   const activeCls =
-    'flex h-9 min-w-9 items-center justify-center rounded-lg border border-red-500/40 bg-red-600/20 px-2 text-sm font-black text-red-400'
+    'flex h-10 min-w-10 items-center justify-center rounded-full bg-accent px-2 text-sm font-extrabold tabular-nums text-accent-ink'
   const labelCls =
-    'flex h-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-3 text-sm font-bold text-zinc-300 transition-colors hover:bg-white/10 hover:text-white'
+    'flex h-10 items-center justify-center rounded-full border border-line bg-surface px-4 text-sm font-bold text-muted transition-colors hover:border-line-strong hover:text-paper'
 
   return (
     <nav
@@ -50,7 +50,7 @@ export function ListingPagination({ current, totalPages, basePath }: StaticPagin
       )}
       {pages.map((p, i) =>
         p === '…' ? (
-          <span key={`dots-${i}`} className="px-1 text-sm text-zinc-500">
+          <span key={`dots-${i}`} className="px-1 text-sm text-subtle">
             …
           </span>
         ) : p === current ? (

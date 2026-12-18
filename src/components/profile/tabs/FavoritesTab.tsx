@@ -64,7 +64,7 @@ export function FavoritesTab() {
                   onClick={() => handleRemove(item.tmdb_id)}
                   disabled={removing === item.tmdb_id}
                   aria-label={`إزالة ${item.title_ar || item.title || 'العنصر'} من المفضلة`}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-zinc-300 backdrop-blur transition hover:bg-red-500/80 hover:text-white disabled:opacity-40"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-muted backdrop-blur transition hover:bg-red-500/80 hover:text-white disabled:opacity-40"
                 >
                   <X className="h-4 w-4" />
                 </button>
