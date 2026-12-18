@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cairo } from 'next/font/google'
+import { Cairo, Kaushan_Script } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
 import { QuantumNavbar } from '@/components/layout/QuantumNavbar'
@@ -45,6 +45,14 @@ const organizationJsonLd = {
 const cairo = Cairo({ 
   subsets: ['arabic', 'latin'],
   display: 'swap',
+})
+
+// خط حروف اللوجو (c/m/a) — بيتحمّل مع الموقع عشان يبان نفس الشكل على كل الأجهزة
+const logoFont = Kaushan_Script({
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-logo',
 })
 
 export const metadata: Metadata = {
@@ -144,7 +152,7 @@ export default function RootLayout({
             (src/lib/ads/waterfall.ts). لا يُحمَّل أي سكربت إعلان عند الإقلاع
             أو أول سكرول. */}
       </head>
-      <body className={`${cairo.className} bg-black text-white min-h-screen`}>
+      <body className={`${cairo.className} ${logoFont.variable} bg-black text-white min-h-screen`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteJsonLd) }}

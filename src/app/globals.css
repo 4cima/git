@@ -1516,22 +1516,22 @@ select option {
   display: inline-block;
   flex-shrink: 0;
   /* إبعاد الرقم 4 عن حرف الـc المتلاصق به: إزاحة بصرية شمال 2px
-     (position:relative لا يزيح العناصر المجاورة ولا يتعارض مع wiggle —
-     الأنيميشن بتحرّك transform فقط، مش الـposition) */
+     (position:relative لا يزيح العناصر المجاورة ولا يتعارض مع wiggle) */
   position: relative;
   left: -2px;
-  color: #dc2626;
+  /* ديسمبر 2026: ألوان أنصع (كانت باهتة على شاشات كتير) + بلا حد أسود
+     (الـtext-stroke كان بياكل من لون الحرف). البروز ثلاثي الأبعاد بدرجات نفس اللون. */
+  color: #ff3d3d;
   font-size: 3rem;
   transform-origin: center bottom;
   transform: translateZ(18px);
-  -webkit-text-stroke: 1px #111;
   text-shadow:
-    0 1px 0 #991b1b,
-    1px 2px 0 #7f1d1d,
-    2px 3px 0 #450a0a,
-    3px 5px 0 #1c1917,
-    4px 8px 10px rgba(0, 0, 0, 0.45),
-    0 0 14px rgba(220, 38, 38, 0.55);
+    0 -1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 0 #d42424,
+    1px 2px 0 #a81919,
+    2px 3px 0 #7a1010,
+    3px 5px 0 #3d0808,
+    4px 8px 10px rgba(0, 0, 0, 0.5);
   animation: wiggle 2s ease-in-out infinite;
 }
 
@@ -1544,30 +1544,39 @@ select option {
 .site-logo-cima {
   display: inline-block;
   flex-shrink: 0;
-  font-family: "Brush Script MT", "Segoe Script", cursive;
-  font-style: italic;
-  letter-spacing: 0.05em;
+  /* خط اللوجو بيتحمّل مع الموقع (next/font: Kaushan Script) — قبل كده كان
+     Brush Script MT اللي موجود على ويندوز بس، فعلى أندرويد/آيفون كان
+     بيتبدّل بخط تاني وقصّ الحروف (clip-path) كان بيخفي أجزاء منها */
+  font-family: var(--font-logo), "Brush Script MT", "Segoe Script", cursive;
+  font-style: normal;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   transform-style: preserve-3d;
   transform: translateZ(10px);
 }
 
+/* حروف c / m / a — نفس المقاس والمكان: الخط الجديد أصغر شوية في نفس الحجم
+   فبيتكبّر 1.5em، والـline-height بيرجّع ارتفاع السطر لنفس قيمته */
+.site-logo-c,
+.site-logo-m,
+.site-logo-a {
+  display: inline-block;
+  font-size: 1.5em;
+  line-height: 0.8;
+  font-weight: 400;
+  font-synthesis: none;
+  transform: translateY(3px);
+}
+
 .site-logo-c {
   position: relative;
-  display: inline-block;
-  color: #38bdf8;
-  /* تقصير ديل حرف الـ c المائل (~5%): قصّ شريط رفيع من الطرف الأيمن
-     حيث ينتهي ذيل الحرف — دون لمس جسم الحرف ولا الكاميرا 🎥 فوقه */
-  clip-path: inset(0 6% 0 0);
-  /* إنزال حرف الـ c 2px وتكبيره 5% (هو + m + a فقط) */
-  transform: translateY(2px) scale(1.05);
-  -webkit-text-stroke: 1px #111;
+  color: #36c5ff;
   text-shadow:
-    0 1px 0 #0369a1,
-    1px 2px 0 #075985,
-    2px 3px 0 #0c4a6e,
-    3px 5px 8px rgba(0, 0, 0, 0.4),
-    0 0 12px rgba(56, 189, 248, 0.4);
+    0 -1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #1597d6,
+    1px 2px 0 #0d74a8,
+    2px 3px 0 #08537a,
+    3px 5px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* ===== كاميرا مصغّرة 3D تدور حول النقطة وتسلّط شعاعاً مخروطياً صغيراً عليها =====
@@ -1797,7 +1806,7 @@ select option {
   display: inline-block;
   width: 0.34em;
   height: 1em;
-  color: #10b981;
+  color: #2ee59d;
   font-size: 1em;
   font-style: normal;
   vertical-align: baseline;
@@ -1917,44 +1926,30 @@ select option {
   /* إزاحة موضعية: صافي (-2px, 1px) + ميلان يمين 0.5° — لا أنيميشن على هذا العنصر فلا تعارض */
   transform: translate(-2px, 1px) rotate(0.5deg);
   border-radius: 0.065em;
-  background: currentColor;
+  background: linear-gradient(180deg, #6ff5c0 0%, currentColor 35%);
   box-shadow:
-    0 0 0 1px #111,
-    1px 2px 0 #065f46,
-    2px 3px 6px rgba(0, 0, 0, 0.4),
-    0 0 10px rgba(16, 185, 129, 0.45);
+    1px 2px 0 #12a06a,
+    2px 3px 6px rgba(0, 0, 0, 0.45);
 }
 
 .site-logo-m {
-  display: inline-block;
-  color: #d946ef;
-  /* تقصير ديل حرف الـ m المائل ~5% (نفس قصّ حرف الـ c) */
-  clip-path: inset(0 6% 0 0);
-  /* إنزال حرف الـ m 2px وتكبيره 5% (هو + c + a فقط) */
-  transform: translateY(2px) scale(1.05);
-  -webkit-text-stroke: 1px #111;
+  color: #ff5ad9;
   text-shadow:
-    0 1px 0 #a21caf,
-    1px 2px 0 #86198f,
-    2px 3px 0 #701a75,
-    3px 5px 8px rgba(0, 0, 0, 0.4),
-    0 0 12px rgba(217, 70, 239, 0.4);
+    0 -1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #d531b2,
+    1px 2px 0 #a8228b,
+    2px 3px 0 #781763,
+    3px 5px 8px rgba(0, 0, 0, 0.5);
 }
 
 .site-logo-a {
-  display: inline-block;
-  color: #fbbf24;
-  /* تقصير ديل حرف الـ a المائل ~5% (نفس قصّ حرف الـ c) */
-  clip-path: inset(0 6% 0 0);
-  /* إنزال حرف الـ a 2px وتكبيره 5% (هو + c + m فقط) */
-  transform: translateY(2px) scale(1.05);
-  -webkit-text-stroke: 1px #111;
+  color: #ffc93c;
   text-shadow:
-    0 1px 0 #d97706,
-    1px 2px 0 #b45309,
-    2px 3px 0 #92400e,
-    3px 5px 8px rgba(0, 0, 0, 0.4),
-    0 0 12px rgba(251, 191, 36, 0.4);
+    0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 #e39d13,
+    1px 2px 0 #b8790c,
+    2px 3px 0 #835507,
+    3px 5px 8px rgba(0, 0, 0, 0.5);
 }
 
 @keyframes site-logo-drop {
