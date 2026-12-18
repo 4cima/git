@@ -125,8 +125,12 @@ html {
   color: #fff;
 }
 
+/* تقليل الحركة (إعداد الجهاز) — اللوجو مستثنى: حركة سقوطه جزء من هوية
+   الموقع، وكانت بتتلغي على الأجهزة اللي مقفول فيها «تأثيرات الحركة» */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(.site-logo):not(.site-logo *),
+  *:not(.site-logo):not(.site-logo *)::before,
+  *:not(.site-logo):not(.site-logo *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
