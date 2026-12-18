@@ -31,37 +31,38 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-24 px-6 text-right" dir="rtl">
-      <h1 className="text-4xl font-bold mb-8 text-paper tracking-tight">
-        الاقتراحات والشكاوى
-      </h1>
+    <div className="mx-auto max-w-2xl px-4 pb-16 pt-24 text-right sm:px-6" dir="rtl">
+      <h1 className="text-3xl font-extrabold text-paper md:text-4xl">الاقتراحات والشكاوى</h1>
+      <p className="mb-8 mt-2 text-muted">اكتب لنا أي اقتراح أو مشكلة، ونقرأ كل رسالة.</p>
       {sent ? (
-        <div className="bg-green-600/20 p-8 rounded-3xl border border-green-500 text-green-400 font-bold text-center">
+        <div role="status" className="rounded-2xl border border-ok/40 bg-ok/10 p-8 text-center font-bold text-paper">
           تم الاستلام بنجاح، شكراً لك!
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div role="alert" className="bg-red-600/20 p-4 rounded-2xl border border-red-500/60 text-red-300 font-bold text-center text-sm">
+            <div role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-4 text-center text-sm font-bold text-paper">
               {error}
             </div>
           )}
           <input
             name="subject"
+            aria-label="عنوان الموضوع"
             placeholder="عنوان الموضوع"
-            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-paper outline-none focus:border-white transition-all"
+            className="w-full rounded-xl border border-line bg-surface p-4 text-paper placeholder-subtle outline-none transition-colors focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
             required
           />
           <textarea
             name="message"
+            aria-label="نص الرسالة"
             placeholder="اكتب اقتراحك أو شكواك بالتفصيل هنا..."
             rows={6}
-            className="w-full bg-surface/50 border border-line p-5 rounded-2xl text-paper outline-none focus:border-white transition-all"
+            className="w-full rounded-xl border border-line bg-surface p-4 text-paper placeholder-subtle outline-none transition-colors focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
             required
           />
           <button
             disabled={loading}
-            className="w-full bg-white text-black font-black h-16 rounded-2xl hover:bg-zinc-200 transition-all shadow-xl disabled:opacity-50"
+            className="btn-primary h-14 w-full text-base disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? 'جاري الإرسال...' : 'إرسال الرسالة'}
           </button>
