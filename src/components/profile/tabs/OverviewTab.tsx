@@ -49,9 +49,9 @@ function StatCard({
   hint?: string
 }) {
   return (
-    <div className="flex h-full flex-col justify-between gap-2 rounded-xl border border-white/5 bg-surface/60 p-3 transition-colors hover:border-amber-500/30 sm:p-3.5">
+    <div className="flex h-full flex-col justify-between gap-2 rounded-xl border border-white/5 bg-surface/60 p-3 transition-colors hover:border-accent/30 sm:p-3.5">
       <div className="flex items-center gap-1.5 text-muted">
-        <Icon className="h-3.5 w-3.5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
+        <Icon className="h-3.5 w-3.5 shrink-0 text-accent sm:h-4 sm:w-4" />
         <span className="truncate text-[11px] font-semibold leading-tight sm:text-xs" title={label}>
           {label}
         </span>
@@ -61,7 +61,7 @@ function StatCard({
           {value}
         </p>
         {hint && (
-          <span className="truncate text-[10px] font-bold text-amber-400/80" title={hint}>
+          <span className="truncate text-[10px] font-bold text-accent/80" title={hint}>
             {hint}
           </span>
         )}
@@ -75,8 +75,8 @@ const ACTIVITY_META: Record<ActivityItem['type'], { label: string; icon: LucideI
   watch: {
     label: 'شاهد',
     icon: PlayCircle,
-    ring: 'ring-amber-500/40',
-    icon_class: 'text-amber-400',
+    ring: 'ring-accent/40',
+    icon_class: 'text-accent',
   },
   favorite: {
     label: 'أضاف للمفضلة',
@@ -87,8 +87,8 @@ const ACTIVITY_META: Record<ActivityItem['type'], { label: string; icon: LucideI
   review: {
     label: 'قيّم',
     icon: Star,
-    ring: 'ring-sky-500/40',
-    icon_class: 'text-sky-400',
+    ring: 'ring-accent/40',
+    icon_class: 'text-accent',
   },
 }
 
@@ -145,7 +145,7 @@ function ActivityRow({ item, isLast }: { item: ActivityItem; isLast: boolean }) 
         {!isLast && (
           <span
             aria-hidden="true"
-            className="absolute right-1/2 top-1/2 bottom-[-50%] w-px translate-x-1/2 bg-gradient-to-b from-amber-500/40 via-white/10 to-white/5"
+            className="absolute right-1/2 top-1/2 bottom-[-50%] w-px translate-x-1/2 bg-gradient-to-b from-accent/40 via-white/10 to-white/5"
           />
         )}
         <span
@@ -156,7 +156,7 @@ function ActivityRow({ item, isLast }: { item: ActivityItem; isLast: boolean }) 
       </div>
 
       {/* البطاقة — تملأ بقية العرض */}
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-white/5 bg-surface/50 p-3 transition-colors hover:border-amber-500/25 sm:gap-3.5 sm:p-3.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-white/5 bg-surface/50 p-3 transition-colors hover:border-accent/25 sm:gap-3.5 sm:p-3.5">
         {/* صورة العمل المصغّرة — poster_path من الـAPI */}
         <div className="h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-raised ring-1 ring-white/5 sm:h-[68px] sm:w-12">
           <TmdbImage
@@ -177,7 +177,7 @@ function ActivityRow({ item, isLast }: { item: ActivityItem; isLast: boolean }) 
             {href ? (
               <Link
                 href={href}
-                className="min-w-0 truncate text-sm font-bold text-amber-400 hover:underline sm:text-base"
+                className="min-w-0 truncate text-sm font-bold text-accent hover:underline sm:text-base"
               >
                 {title}
               </Link>
@@ -282,7 +282,7 @@ export function OverviewTab() {
                   subtitle={
                     <>
                       {item.season != null && item.episode != null && (
-                        <span dir="ltr" className="text-[11px] text-amber-400/80">
+                        <span dir="ltr" className="text-[11px] text-accent/80">
                           S{item.season}·E{item.episode}
                         </span>
                       )}

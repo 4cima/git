@@ -6,7 +6,7 @@
  * rating badges so the browser parses/uses one icon across every card.
  * Accepts a className for sizing/color (defaults match the card badges).
  */
-export const StarIcon = ({ className = 'w-[11px] h-[11px] fill-yellow-400 shrink-0' }: { className?: string }) => (
+export const StarIcon = ({ className = 'w-[11px] h-[11px] fill-accent shrink-0' }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"

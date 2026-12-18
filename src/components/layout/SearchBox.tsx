@@ -71,7 +71,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
         {/* Language Toggle */}
         <button
           onClick={() => setLayout(layout === 'arabic' ? 'english' : 'arabic')}
-          className="px-4 py-2.5 bg-blue-900/30 hover:bg-blue-900/50 border border-blue-700/50 rounded text-xs text-blue-400 font-semibold transition-all active:scale-95"
+          className="px-4 py-2.5 bg-accent/30 hover:bg-accent/50 border border-accent/50 rounded text-xs text-accent font-semibold transition-all active:scale-95"
         >
           {layout === 'arabic' ? 'EN' : 'عر'}
         </button>
@@ -79,7 +79,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
         {/* Numbers Toggle */}
         <button
           onClick={() => setLayout(layout === 'numbers' ? 'arabic' : 'numbers')}
-          className="px-4 py-2.5 bg-purple-900/30 hover:bg-purple-900/50 border border-purple-700/50 rounded text-xs text-purple-400 font-semibold transition-all active:scale-95"
+          className="px-4 py-2.5 bg-accent/30 hover:bg-accent/50 border border-accent/50 rounded text-xs text-accent font-semibold transition-all active:scale-95"
         >
           123
         </button>
@@ -95,7 +95,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
         {/* Backspace */}
         <button
           onClick={() => onKeyPress('backspace')}
-          className="px-4 py-2.5 bg-red-900/30 hover:bg-red-900/50 border border-red-700/50 rounded text-sm text-red-400 font-semibold transition-all active:scale-95"
+          className="px-4 py-2.5 bg-accent/30 hover:bg-accent/50 border border-accent/50 rounded text-sm text-accent font-semibold transition-all active:scale-95"
         >
           ⌫
         </button>
@@ -558,7 +558,7 @@ export function SearchBox() {
                     />
                     
                     {loading && (
-                      <Loader2 size={20} className="text-cyan-400 animate-spin flex-shrink-0" />
+                      <Loader2 size={20} className="text-accent animate-spin flex-shrink-0" />
                     )}
                     
                     {/* Voice Search Button */}
@@ -567,8 +567,8 @@ export function SearchBox() {
                         onClick={toggleVoiceSearch}
                         className={`flex-shrink-0 transition-all hover:scale-110 active:scale-90 ${
                           isListening
-                            ? 'text-red-500 animate-pulse'
-                            : 'text-muted hover:text-cyan-400'
+                            ? 'text-accent animate-pulse'
+                            : 'text-muted hover:text-accent'
                         }`}
                         aria-label="بحث صوتي"
                       >
@@ -586,8 +586,8 @@ export function SearchBox() {
                         onClick={() => setShowKeyboard(!showKeyboard)}
                         className={`flex-shrink-0 transition-all hover:scale-110 active:scale-90 ${
                           showKeyboard
-                            ? 'text-cyan-400'
-                            : 'text-muted hover:text-cyan-400'
+                            ? 'text-accent'
+                            : 'text-muted hover:text-accent'
                         }`}
                         aria-label="لوحة مفاتيح"
                       >
@@ -608,7 +608,7 @@ export function SearchBox() {
                     {query && !loading && (
                       <button
                         onClick={handleClear}
-                        className="text-muted hover:text-red-400 transition-all hover:scale-110 hover:rotate-90 active:scale-90 flex-shrink-0"
+                        className="text-muted hover:text-accent transition-all hover:scale-110 hover:rotate-90 active:scale-90 flex-shrink-0"
                         aria-label="مسح"
                       >
                         <X size={20} />
@@ -645,7 +645,7 @@ export function SearchBox() {
                           onClick={() => setFilterBy('all')}
                           className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                             filterBy === 'all'
-                              ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/50'
+                              ? 'bg-accent/20 text-accent border border-accent/50'
                               : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-muted'
                           }`}
                         >
@@ -658,7 +658,7 @@ export function SearchBox() {
                             onClick={() => setFilterBy('movie')}
                             className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                               filterBy === 'movie'
-                                ? 'bg-red-500/20 text-red-400 border border-red-500/50'
+                                ? 'bg-accent/20 text-accent border border-accent/50'
                                 : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-muted'
                             }`}
                           >
@@ -672,7 +672,7 @@ export function SearchBox() {
                             onClick={() => setFilterBy('tv')}
                             className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                               filterBy === 'tv'
-                                ? 'bg-blue-500/20 text-blue-400 border border-blue-500/50'
+                                ? 'bg-accent/20 text-accent border border-accent/50'
                                 : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-muted'
                             }`}
                           >
@@ -731,7 +731,7 @@ export function SearchBox() {
                                 <Link
                                   href={`/${result.media_type === 'movie' ? 'movies' : 'series'}/${result.slug}`}
                                   onClick={handleResultClick}
-                                  className="block relative rounded-lg overflow-hidden border border-line-strong/50 hover:border-cyan-500/50 bg-surface/50 hover:bg-raised/70 transition-all duration-200 group"
+                                  className="block relative rounded-lg overflow-hidden border border-line-strong/50 hover:border-accent/50 bg-surface/50 hover:bg-raised/70 transition-all duration-200 group"
                                 >
                                   {/* Poster with Badges */}
                                   <div className="relative aspect-[2/3] bg-raised">
@@ -752,8 +752,8 @@ export function SearchBox() {
                                     
                                     {/* Rating Badge - Top Left */}
                                     {result.vote_average > 0 && (
-                                      <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm rounded text-[10px] font-bold text-amber-400 flex items-center gap-0.5">
-                                        <Star size={9} className="fill-amber-400" />
+                                      <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm rounded text-[10px] font-bold text-accent flex items-center gap-0.5">
+                                        <Star size={9} className="fill-accent" />
                                         {result.vote_average.toFixed(1)}
                                       </div>
                                     )}
@@ -768,12 +768,12 @@ export function SearchBox() {
                                     {/* Type Badge - Bottom */}
                                     <div className={`absolute bottom-0 left-0 right-0 px-2 py-1 ${
                                       result.media_type === 'movie'
-                                        ? 'bg-gradient-to-t from-red-900/90 to-transparent'
-                                        : 'bg-gradient-to-t from-blue-900/90 to-transparent'
+                                        ? 'bg-gradient-to-t from-accent/90 to-transparent'
+                                        : 'bg-gradient-to-t from-accent/90 to-transparent'
                                     }`}>
                                       <div className="flex items-center justify-between text-[10px]">
                                         <span className={`font-bold ${
-                                          result.media_type === 'movie' ? 'text-red-400' : 'text-blue-400'
+                                          result.media_type === 'movie' ? 'text-accent' : 'text-accent'
                                         }`}>
                                           {result.media_type === 'movie' ? 'فيلم' : 'مسلسل'}
                                         </span>
@@ -802,9 +802,9 @@ export function SearchBox() {
                           {displayLimit < filteredAndSortedResults.length && (
                             <button
                               onClick={handleLoadMore}
-                              className="col-span-2 mt-3 px-4 py-3 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 hover:from-cyan-500/20 hover:to-blue-500/20 border border-cyan-500/30 hover:border-cyan-500/50 rounded-xl transition-all duration-300 animate-[nav-fade-up_0.25s_ease-out_both] hover:scale-[1.02] active:scale-[0.98]"
+                              className="col-span-2 mt-3 px-4 py-3 bg-gradient-to-r from-accent/10 to-accent/10 hover:from-accent/20 hover:to-accent/20 border border-accent/30 hover:border-accent/50 rounded-xl transition-all duration-300 animate-[nav-fade-up_0.25s_ease-out_both] hover:scale-[1.02] active:scale-[0.98]"
                             >
-                              <div className="flex items-center justify-center gap-2 text-cyan-400 font-semibold text-sm">
+                              <div className="flex items-center justify-center gap-2 text-accent font-semibold text-sm">
                                 <ChevronDown size={18} />
                                 <span>تحميل المزيد ({Math.min(50, filteredAndSortedResults.length - displayLimit)})</span>
                                 <ChevronDown size={18} />

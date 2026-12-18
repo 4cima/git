@@ -37,15 +37,15 @@ export function ProfileHeader() {
   return (
     <header className="relative overflow-hidden rounded-2xl border border-white/5 bg-gradient-to-l from-surface via-surface/80 to-ink p-5 shadow-xl md:p-7">
       {/* توهج ذهبي خافت */}
-      <div className="pointer-events-none absolute -left-24 -top-24 h-56 w-56 rounded-full bg-amber-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 -top-24 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />
 
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
         {/* الأفاتار */}
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-amber-500/60 md:h-24 md:w-24">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-accent/60 md:h-24 md:w-24">
           {avatarUrl ? (
             <img src={avatarUrl} alt={name} width={96} height={96} className="h-full w-full object-cover" referrerPolicy="no-referrer" />
           ) : (
-            <span className="flex h-full w-full items-center justify-center bg-raised text-3xl font-black text-amber-400">
+            <span className="flex h-full w-full items-center justify-center bg-raised text-3xl font-black text-accent">
               {initial}
             </span>
           )}
@@ -57,7 +57,7 @@ export function ProfileHeader() {
           {email && <p className="mt-1 truncate text-sm text-muted" dir="ltr">{email}</p>}
           {joinedAt && (
             <p className="mt-1.5 text-xs text-subtle">
-              عضو منذ <span className="text-amber-400/90">{joinedAt}</span>
+              عضو منذ <span className="text-accent/90">{joinedAt}</span>
             </p>
           )}
         </div>

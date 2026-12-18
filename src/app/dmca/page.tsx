@@ -11,8 +11,8 @@ export default function DMCAPage() {
 
           {/* Header */}
           <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 mb-6">
-              <AlertTriangle className="w-8 h-8 text-red-400" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 border border-accent/20 mb-6">
+              <AlertTriangle className="w-8 h-8 text-accent" />
             </div>
             <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
               سياسة DMCA
@@ -28,12 +28,12 @@ export default function DMCAPage() {
             {/* Section 1 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Database className="w-6 h-6 text-cyan-400" />
+                <Database className="w-6 h-6 text-accent" />
                 طبيعة الموقع: قاعدة بيانات معلوماتية
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  موقع <strong className="text-amber-400">فور سيما (4cima.com)</strong> هو <strong className="text-white">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تتيح للزوار استعراض البيانات الوصفية للأعمال السينمائية والتلفزيونية، مثل: القصة، طاقم العمل، التصنيفات، التقييمات، الملصقات الرسمية، وسنوات الإنتاج.
+                  موقع <strong className="text-accent">فور سيما (4cima.com)</strong> هو <strong className="text-white">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تتيح للزوار استعراض البيانات الوصفية للأعمال السينمائية والتلفزيونية، مثل: القصة، طاقم العمل، التصنيفات، التقييمات، الملصقات الرسمية، وسنوات الإنتاج.
                 </p>
                 <p>
                   الموقع <strong className="text-white">لا يستضيف ولا يبث ولا يخزن أي ملفات فيديو كاملة على خوادمه</strong>، ولا يوفر أو يشير إلى أي روابط لمصادر استضافة خارجية. وظيفته حصرًا عرض المعلومات الموسوعية العامة المتاحة علنًا.
@@ -46,7 +46,7 @@ export default function DMCAPage() {
             {/* Section 2 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Youtube className="w-6 h-6 text-purple-400" />
+                <Youtube className="w-6 h-6 text-accent" />
                 العروض الترويجية الرسمية والاستخدام العادل
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -85,7 +85,7 @@ export default function DMCAPage() {
                   <p className="font-bold text-white mb-2">أرسل إشعارك إلى:</p>
                   <a
                     href="mailto:dmca@4cima.com"
-                    className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition"
+                    className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
                   >
                     <Mail className="w-4 h-4" />
                     dmca@4cima.com
@@ -99,12 +99,12 @@ export default function DMCAPage() {
             {/* Section 4 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <FileText className="w-6 h-6 text-blue-400" />
+                <FileText className="w-6 h-6 text-accent" />
                 مدة المعالجة
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  نلتزم بمراجعة ومعالجة جميع الإشعارات الصحيحة والمكتملة خلال <strong className="text-amber-400">24-48 ساعة</strong> من استلامها. سيتم إزالة صفحة المعلومات المخالفة أو تعديل محتواها فورًا بعد التحقق.
+                  نلتزم بمراجعة ومعالجة جميع الإشعارات الصحيحة والمكتملة خلال <strong className="text-accent">24-48 ساعة</strong> من استلامها. سيتم إزالة صفحة المعلومات المخالفة أو تعديل محتواها فورًا بعد التحقق.
                 </p>
               </div>
             </section>

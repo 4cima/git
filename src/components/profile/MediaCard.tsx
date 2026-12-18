@@ -38,8 +38,8 @@ export function MediaCard({ item, overlay, subtitle }: MediaCardProps) {
       {/* تعتيم سفلي سينمائي */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
       {rating !== null && (
-        <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-amber-400 backdrop-blur">
-          <Star className="h-3 w-3 fill-amber-400" />
+        <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-accent backdrop-blur">
+          <Star className="h-3 w-3 fill-accent" />
           {rating.toFixed(1)}
         </span>
       )}

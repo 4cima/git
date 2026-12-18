@@ -11,8 +11,8 @@ export default function TermsPage() {
           
           {/* Header */}
           <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/20 mb-6">
-              <FileCheck className="w-8 h-8 text-cyan-400" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 border border-accent/20 mb-6">
+              <FileCheck className="w-8 h-8 text-accent" />
             </div>
             <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
               الشروط والأحكام
@@ -31,18 +31,18 @@ export default function TermsPage() {
             {/* Section 1 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Info className="w-6 h-6 text-blue-400" />
+                <Info className="w-6 h-6 text-accent" />
                 مقدمة وقبول الشروط
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  مرحباً بك في <strong className="text-amber-400">فور سيما (4cima)</strong>. باستخدامك لهذا الموقع، فإنك توافق على الالتزام بجميع الشروط والأحكام الموضحة أدناه.
+                  مرحباً بك في <strong className="text-accent">فور سيما (4cima)</strong>. باستخدامك لهذا الموقع، فإنك توافق على الالتزام بجميع الشروط والأحكام الموضحة أدناه.
                 </p>
                 <p>
                   إذا كنت لا توافق على أي من هذه الشروط، يُرجى عدم استخدام الموقع. نحتفظ بالحق في تعديل هذه الشروط في أي وقت دون إشعار مسبق.
                 </p>
-                <div className="mt-4 p-4 bg-cyan-500/10 border border-cyan-500/20 rounded-lg text-sm">
-                  <p className="text-cyan-400">
+                <div className="mt-4 p-4 bg-accent/10 border border-accent/20 rounded-lg text-sm">
+                  <p className="text-accent">
                     <strong>تنبيه هام:</strong> استخدامك المستمر للموقع بعد أي تعديلات يعني موافقتك التلقائية على الشروط الجديدة.
                   </p>
                 </div>
@@ -74,7 +74,7 @@ export default function TermsPage() {
             {/* Section 3 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <XCircle className="w-6 h-6 text-red-400" />
+                <XCircle className="w-6 h-6 text-accent" />
                 الاستخدام المحظور
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -88,8 +88,8 @@ export default function TermsPage() {
                   <li>انتحال شخصية أي فرد أو كيان أو التحريف على هويتك</li>
                   <li>إزالة أي حقوق نشر أو علامات تجارية أو إشعارات ملكية</li>
                 </ul>
-                <div className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
-                  <p className="text-sm text-red-400">
+                <div className="mt-4 p-4 bg-accent/10 border border-accent/20 rounded-lg">
+                  <p className="text-sm text-accent">
                     <strong>تحذير:</strong> انتهاك هذه القواعد قد يؤدي إلى حظر دائم من الموقع واتخاذ إجراءات قانونية.
                   </p>
                 </div>
@@ -101,19 +101,19 @@ export default function TermsPage() {
             {/* Section 4 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <AlertCircle className="w-6 h-6 text-yellow-400" />
+                <AlertCircle className="w-6 h-6 text-accent" />
                 إخلاء المسؤولية عن المحتوى
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  <strong className="text-amber-400">فور سيما (4cima)</strong> يعمل كمحرك بحث ودليل للمحتوى المتاح على الإنترنت. نحن <strong className="text-white">لا نستضيف</strong> أي ملفات فيديو على خوادمنا الخاصة.
+                  <strong className="text-accent">فور سيما (4cima)</strong> يعمل كمحرك بحث ودليل للمحتوى المتاح على الإنترنت. نحن <strong className="text-white">لا نستضيف</strong> أي ملفات فيديو على خوادمنا الخاصة.
                 </p>
                 <p>
                   جميع مقاطع الفيديو والمحتوى المعروض يتم جلبه من مصادر خارجية وخوادم طرف ثالث. نحن لا نملك أو نتحكم في هذا المحتوى، ولا نضمن دقته أو جودته أو قانونيته.
                 </p>
                 <div className="mt-4 p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <p className="text-sm">
-                    <strong className="text-white">ملاحظة قانونية:</strong> جميع حقوق الملكية الفكرية للمحتوى المعروض تعود لأصحابها الأصليين. إذا كنت مالك حقوق وترغب في إزالة محتوى ما، يُرجى مراسلتنا عبر <Link href="/dmca" className="text-cyan-400 hover:text-cyan-300 underline">صفحة DMCA</Link>.
+                    <strong className="text-white">ملاحظة قانونية:</strong> جميع حقوق الملكية الفكرية للمحتوى المعروض تعود لأصحابها الأصليين. إذا كنت مالك حقوق وترغب في إزالة محتوى ما، يُرجى مراسلتنا عبر <Link href="/dmca" className="text-accent hover:text-accent underline">صفحة DMCA</Link>.
                   </p>
                 </div>
               </div>
@@ -150,7 +150,7 @@ export default function TermsPage() {
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  جميع حقوق الملكية الفكرية للموقع نفسه (التصميم، الشعار، الأكواد، النصوص الأصلية) محفوظة لـ <strong className="text-amber-400">فور سيما (4cima)</strong>.
+                  جميع حقوق الملكية الفكرية للموقع نفسه (التصميم، الشعار، الأكواد، النصوص الأصلية) محفوظة لـ <strong className="text-accent">فور سيما (4cima)</strong>.
                 </p>
                 <p>
                   لا يجوز لك نسخ أو تعديل أو توزيع أو إعادة إنتاج أي جزء من الموقع دون إذن كتابي صريح منا، باستثناء ما يسمح به القانون.
@@ -169,7 +169,7 @@ export default function TermsPage() {
                 <p>
                   قد يحتوي الموقع على روابط لمواقع ويب خارجية لا نديرها أو نتحكم بها. نحن لسنا مسؤولين عن محتوى أو سياسات الخصوصية أو ممارسات أي مواقع طرف ثالث.
                 </p>
-                <p className="text-sm bg-amber-500/10 p-3 rounded-lg border border-amber-500/20">
+                <p className="text-sm bg-accent/10 p-3 rounded-lg border border-accent/20">
                   <strong>تنبيه:</strong> ننصحك بقراءة شروط الاستخدام وسياسات الخصوصية لأي موقع خارجي تزوره.
                 </p>
               </div>
@@ -240,7 +240,7 @@ export default function TermsPage() {
                 <div className="p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <Link 
                     href="/contact" 
-                    className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition"
+                    className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
                   >
                     <ArrowRight className="w-4 h-4" />
                     صفحة اتصل بنا

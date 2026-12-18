@@ -34,19 +34,19 @@ export interface ExtraSectionDef {
 function SectionIcon({ name }: { name: ExtraSectionDef['icon'] }) {
   switch (name) {
     case 'star':
-      return <Star className="w-7 h-7 text-yellow-400" />
+      return <Star className="w-7 h-7 text-accent" />
     case 'flame':
-      return <Flame className="w-7 h-7 text-red-500" />
+      return <Flame className="w-7 h-7 text-accent" />
     case 'drama':
-      return <Drama className="w-7 h-7 text-pink-400" />
+      return <Drama className="w-7 h-7 text-accent" />
     case 'rocket':
-      return <Rocket className="w-7 h-7 text-violet-400" />
+      return <Rocket className="w-7 h-7 text-accent" />
     case 'clapperboard':
-      return <Clapperboard className="w-7 h-7 text-amber-300" />
+      return <Clapperboard className="w-7 h-7 text-accent" />
     case 'fingerprint':
       return <Fingerprint className="w-7 h-7 text-emerald-400" />
     case 'globe':
-      return <Globe className="w-7 h-7 text-sky-400" />
+      return <Globe className="w-7 h-7 text-accent" />
   }
 }
 
@@ -179,8 +179,8 @@ function ExtraRow({
               {section.labelHref && (
                 <Link href={section.labelHref} className="group flex-shrink-0 w-40 sm:w-48">
                   <div className="flex aspect-[2/3] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-line/60 bg-surface/20 text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-line-strong/80 hover:shadow-xl hover:shadow-slate-950/50">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 transition-transform duration-300 group-hover:scale-110">
-                      <ArrowLeft className="h-5 w-5 text-amber-300" />
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 transition-transform duration-300 group-hover:scale-110">
+                      <ArrowLeft className="h-5 w-5 text-accent" />
                     </span>
                     <span className="px-3 text-sm font-black text-paper">اكتشف المزيد</span>
                   </div>

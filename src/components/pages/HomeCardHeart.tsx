@@ -27,27 +27,26 @@ export function HomeCardHeart({ state, loading, onClick, isLoggedIn = true }: Ho
     <button
       onClick={handleClick}
       disabled={loading}
-      className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border-2 ${
-        state === 'favorite' 
-          ? 'bg-red-500 border-red-400 hover:bg-red-600 shadow-red-500/50' 
+      type="button"
+      aria-label={
+        state === 'neutral' ? 'إضافة للمفضلة' :
+        state === 'favorite' ? 'نقل لتمت المشاهدة' :
+        'إزالة من تمت المشاهدة'
+      }
+      className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-200 ${
+        state === 'favorite'
+          ? 'border-transparent bg-danger text-white'
           : state === 'completed'
-          ? 'bg-green-500 border-green-400 hover:bg-green-600 shadow-green-500/50'
-          : 'bg-black/80 border-white/40 hover:bg-black/90 hover:border-white/60'
-      } ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          ? 'border-transparent bg-ok text-ink'
+          : 'border-white/25 bg-ink/70 text-paper hover:bg-ink/90'
+      } ${loading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
       title={
         state === 'neutral' ? 'إضافة للمفضلة' :
         state === 'favorite' ? 'نقل لتمت المشاهدة' :
         'إزالة من تمت المشاهدة'
       }
     >
-      <Heart 
-        size={18} 
-        className={`${
-          state === 'favorite' ? 'fill-white text-white' :
-          state === 'completed' ? 'fill-white text-white' :
-          'text-white'
-        }`}
-      />
+      <Heart size={16} className={state === 'neutral' ? '' : 'fill-current'} />
     </button>
   )
 }

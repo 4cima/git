@@ -36,7 +36,7 @@ export function FavoritesTab() {
         icon={Heart}
         title="المفضلة"
         action={
-          <span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-400" dir="ltr">
+          <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent" dir="ltr">
             {items.length}
           </span>
         }

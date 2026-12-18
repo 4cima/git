@@ -463,7 +463,7 @@ export const MovieDetailsClient = ({ movie, initialSimilar }: MovieDetailsClient
                   <StealthText
                     as="h2"
                     encodedText={encodeStealthText(titleEn)}
-                    className="mt-2 block text-left font-english text-lg font-medium text-muted md:text-xl"
+                    className="mt-2 block text-right font-english text-lg font-medium text-muted md:text-xl"
                   />
                 )}
 

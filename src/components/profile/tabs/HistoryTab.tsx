@@ -21,7 +21,7 @@ function ContinueGrid({ items, onRemove }: { items: MediaItem[]; onRemove: (item
           item={item}
           subtitle={
             item.season != null && item.episode != null ? (
-              <span dir="ltr" className="text-[11px] text-amber-400/80">
+              <span dir="ltr" className="text-[11px] text-accent/80">
                 S{item.season}·E{item.episode}
               </span>
             ) : undefined

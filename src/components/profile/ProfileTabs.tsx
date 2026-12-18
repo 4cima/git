@@ -53,16 +53,16 @@ function TabButton({
         'relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm transition-colors duration-150',
         fullWidth ? 'w-full justify-start' : 'justify-center',
         active
-          ? 'bg-amber-500 font-extrabold text-ink shadow-lg shadow-amber-500/25'
+          ? 'bg-accent font-extrabold text-ink shadow-lg shadow-accent/20'
           : 'font-semibold text-muted hover:bg-white/5 hover:text-paper',
       ].join(' ')}
     >
-      <Icon className={`h-4 w-4 ${active ? 'text-ink' : 'text-amber-500/80'}`} />
+      <Icon className={`h-4 w-4 ${active ? 'text-ink' : 'text-accent/80'}`} />
       <span className="whitespace-nowrap">{tab.label}</span>
       {active && (
         <motion.span
           layoutId={fullWidth ? 'tab-underline-sidebar' : 'tab-underline-mobile'}
-          className={`bg-amber-300/70 ${fullWidth ? 'absolute inset-y-2 right-0 w-1 rounded-full' : 'absolute inset-x-4 -bottom-px h-0.5 rounded-full'}`}
+          className={`bg-accent/70 ${fullWidth ? 'absolute inset-y-2 right-0 w-1 rounded-full' : 'absolute inset-x-4 -bottom-px h-0.5 rounded-full'}`}
           transition={{ type: 'spring', stiffness: 500, damping: 35 }}
         />
       )}

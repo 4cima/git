@@ -21,7 +21,7 @@ function Stars({ rating }: { rating: number }) {
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
-          className={`h-3.5 w-3.5 ${i < full ? 'fill-amber-400 text-amber-400' : 'text-subtle'}`}
+          className={`h-3.5 w-3.5 ${i < full ? 'fill-accent text-accent' : 'text-subtle'}`}
         />
       ))}
     </span>
@@ -46,14 +46,14 @@ function ReviewRow({ item, onRemove, busy }: { item: ReviewItem; onRemove: (id: 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {href ? (
-            <Link href={href} className="truncate font-bold text-white hover:text-amber-400">
+            <Link href={href} className="truncate font-bold text-white hover:text-accent">
               {title}
             </Link>
           ) : (
             <span className="truncate font-bold text-muted">{title}</span>
           )}
           <Stars rating={rating} />
-          <span className="text-xs font-bold text-amber-400" dir="ltr">
+          <span className="text-xs font-bold text-accent" dir="ltr">
             {rating}/10
           </span>
         </div>
@@ -103,7 +103,7 @@ export function ReviewsTab() {
         icon={Star}
         title="التقييمات"
         action={
-          <span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-400" dir="ltr">
+          <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent" dir="ltr">
             {items.length}
           </span>
         }

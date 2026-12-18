@@ -191,8 +191,8 @@ export const VideoCard = memo(
 
           {/* Play Button */}
           <div className='absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity'>
-            <div className='w-12 h-12 rounded-full bg-cyan-500/90 flex items-center justify-center backdrop-blur-sm shadow-lg shadow-cyan-500/20 transform scale-50 group-hover:scale-100 transition-transform'>
-              <Play fill='white' className='text-white ml-1' size={20} />
+            <div className='w-12 h-12 rounded-full bg-accent/90 flex items-center justify-center backdrop-blur-sm shadow-lg shadow-accent/20 transform scale-50 group-hover:scale-100 transition-transform'>
+              <Play fill='currentColor' className='text-accent-ink ml-1' size={20} />
             </div>
           </div>
 
@@ -205,7 +205,7 @@ export const VideoCard = memo(
 
           {/* Quality Badge */}
           {video.quality && (
-            <div className='absolute top-2 left-2 px-1.5 py-0.5 rounded bg-cyan-500/80 text-[10px] font-bold text-white backdrop-blur-sm'>
+            <div className='absolute top-2 left-2 px-1.5 py-0.5 rounded bg-accent text-[10px] font-bold text-accent-ink backdrop-blur-sm'>
               {video.quality}
             </div>
           )}
@@ -214,7 +214,7 @@ export const VideoCard = memo(
         <div className='mt-3 h-[72px] flex flex-col justify-between space-y-1'>
           {/* Title - Hidden on hover, replaced by description */}
           <div className={`transition-opacity duration-200 ${isHovered ? 'opacity-0 absolute' : 'opacity-100'}`}>
-            <h3 className='font-bold text-sm text-paper line-clamp-2 min-h-[40px] group-hover:text-cyan-400 transition-colors leading-snug'>
+            <h3 className='font-bold text-sm text-paper line-clamp-2 min-h-[40px] group-hover:text-accent transition-colors leading-snug'>
               {displayTitle}
             </h3>
           </div>

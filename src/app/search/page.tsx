@@ -81,10 +81,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         {/* رأس الصفحة */}
         <header className="mb-8">
           <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
-            <Search className="w-6 h-6 text-cyan-400" aria-hidden />
+            <Search className="w-6 h-6 text-accent" aria-hidden />
             {query ? (
               <span>
-                نتائج البحث عن: <span className="text-cyan-400">{query}</span>
+                نتائج البحث عن: <span className="text-accent">{query}</span>
               </span>
             ) : (
               <span>البحث</span>
@@ -110,10 +110,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             <p className="text-muted font-semibold mb-2">لا توجد نتائج</p>
             <p className="text-subtle text-sm mb-6">جرّب كلمات بحث مختلفة أو أقصر</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/movies" className="px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/40 text-red-300 hover:bg-red-500/20 text-sm font-semibold transition-colors">
+              <Link href="/movies" className="px-4 py-2 rounded-lg bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 text-sm font-semibold transition-colors">
                 تصفح الأفلام
               </Link>
-              <Link href="/series" className="px-4 py-2 rounded-lg bg-blue-500/10 border border-blue-500/40 text-blue-300 hover:bg-blue-500/20 text-sm font-semibold transition-colors">
+              <Link href="/series" className="px-4 py-2 rounded-lg bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 text-sm font-semibold transition-colors">
                 تصفح المسلسلات
               </Link>
             </div>

@@ -28,12 +28,12 @@ export default function CopyrightPage() {
             {/* Section 1 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Database className="w-6 h-6 text-cyan-400" />
+                <Database className="w-6 h-6 text-accent" />
                 طبيعة خدمتنا: موسوعة سينمائية معلوماتية
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  <strong className="text-amber-400">فور سيما (4cima.com)</strong> هي <strong className="text-white">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تعرض فقط البيانات الوصفية للأعمال السينمائية والتلفزيونية: القصة، طاقم العمل، التصنيفات، التقييمات، والملصقات الرسمية.
+                  <strong className="text-accent">فور سيما (4cima.com)</strong> هي <strong className="text-white">قاعدة بيانات وموسوعة سينمائية معلوماتية (Informational Movie &amp; TV Database)</strong> تعرض فقط البيانات الوصفية للأعمال السينمائية والتلفزيونية: القصة، طاقم العمل، التصنيفات، التقييمات، والملصقات الرسمية.
                 </p>
                 <p>
                   الموقع <strong className="text-white">لا يستضيف ولا يبث ولا يخزن أي ملفات فيديو كاملة على خوادمه</strong>، ولا يوفر أو يشير إلى أي روابط لمصادر استضافة خارجية. جميع ما نعرضه هو معلومات موسوعية عامة وقوائم استعراضية لصالح البحث والمعرفة.
@@ -46,7 +46,7 @@ export default function CopyrightPage() {
             {/* Section 2 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Youtube className="w-6 h-6 text-purple-400" />
+                <Youtube className="w-6 h-6 text-accent" />
                 ما نعرضه وما لا نعرضه
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -99,7 +99,7 @@ export default function CopyrightPage() {
             {/* Section 4 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <FileText className="w-6 h-6 text-red-400" />
+                <FileText className="w-6 h-6 text-accent" />
                 الاستخدام العادل (Fair Use)
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -131,7 +131,7 @@ export default function CopyrightPage() {
                 </p>
                 <p className="font-semibold text-white">لتقديم شكوى، يُرجى:</p>
                 <ol className="list-decimal list-inside space-y-2 mr-6">
-                  <li>زيارة <Link href="/dmca" className="text-cyan-400 hover:text-cyan-300 underline">صفحة DMCA</Link> الخاصة بنا</li>
+                  <li>زيارة <Link href="/dmca" className="text-accent hover:text-accent underline">صفحة DMCA</Link> الخاصة بنا</li>
                   <li>اتباع التعليمات الموجودة لتقديم إشعار قانوني مكتمل</li>
                   <li>تقديم جميع المعلومات المطلوبة (إثبات الملكية، رابط الصفحة المعنية على موقعنا، بيانات الاتصال، إلخ)</li>
                 </ol>
@@ -139,12 +139,12 @@ export default function CopyrightPage() {
                 <div className="mt-6 p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <p className="font-bold text-white mb-2">مدة المعالجة:</p>
                   <p className="text-sm">
-                    نلتزم بمراجعة جميع الشكاوى الصحيحة والرد عليها خلال <strong className="text-amber-400">24-48 ساعة</strong> من استلامها. سيتم إزالة صفحة المعلومات المعنية أو تعديلها فورًا بعد التحقق.
+                    نلتزم بمراجعة جميع الشكاوى الصحيحة والرد عليها خلال <strong className="text-accent">24-48 ساعة</strong> من استلامها. سيتم إزالة صفحة المعلومات المعنية أو تعديلها فورًا بعد التحقق.
                   </p>
                 </div>
 
-                <div className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
-                  <p className="text-sm text-red-400">
+                <div className="mt-4 p-4 bg-accent/10 border border-accent/20 rounded-lg">
+                  <p className="text-sm text-accent">
                     <strong>تحذير:</strong> تقديم شكاوى كاذبة أو غير دقيقة قد يعرضك للمساءلة القانونية بموجب قانون DMCA.
                   </p>
                 </div>
@@ -174,7 +174,7 @@ export default function CopyrightPage() {
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  جميع العناصر الأصلية لموقع <strong className="text-amber-400">فور سيما (4cima)</strong> محمية بحقوق النشر، بما في ذلك:
+                  جميع العناصر الأصلية لموقع <strong className="text-accent">فور سيما (4cima)</strong> محمية بحقوق النشر، بما في ذلك:
                 </p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>التصميم والواجهة والرسومات</li>
@@ -184,7 +184,7 @@ export default function CopyrightPage() {
                   <li>التنسيق والهيكلة العامة</li>
                 </ul>
                 <p className="mt-4">
-                  © {new Date().getFullYear()} <strong className="text-amber-400">فور سيما (4cima)</strong> - جميع الحقوق محفوظة.
+                  © {new Date().getFullYear()} <strong className="text-accent">فور سيما (4cima)</strong> - جميع الحقوق محفوظة.
                 </p>
               </div>
             </section>
@@ -194,7 +194,7 @@ export default function CopyrightPage() {
             {/* Section 8 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Mail className="w-6 h-6 text-blue-400" />
+                <Mail className="w-6 h-6 text-accent" />
                 الاتصال بنا
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -206,7 +206,7 @@ export default function CopyrightPage() {
                     <p className="font-bold text-white mb-2">شكاوى DMCA:</p>
                     <a
                       href="mailto:dmca@4cima.com"
-                      className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition"
+                      className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
                     >
                       <Mail className="w-4 h-4" />
                       dmca@4cima.com
@@ -217,7 +217,7 @@ export default function CopyrightPage() {
                     <p className="font-bold text-white mb-2">استفسارات عامة:</p>
                     <Link
                       href="/contact"
-                      className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition"
+                      className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
                     >
                       <ArrowRight className="w-4 h-4" />
                       صفحة اتصل بنا
@@ -236,7 +236,7 @@ export default function CopyrightPage() {
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  باستخدامك لموقع <strong className="text-amber-400">فور سيما (4cima)</strong>، فإنك تقر وتوافق على:
+                  باستخدامك لموقع <strong className="text-accent">فور سيما (4cima)</strong>، فإنك تقر وتوافق على:
                 </p>
                 <ul className="list-disc list-inside space-y-2 mr-6">
                   <li>طبيعة الموقع كقاعدة بيانات وموسوعة سينمائية معلوماتية</li>

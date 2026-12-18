@@ -54,7 +54,7 @@ function Toggle({
           disabled={disabled}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <span className="h-6 w-11 rounded-full bg-white/10 transition-colors peer-checked:bg-amber-500 peer-disabled:opacity-50" />
+        <span className="h-6 w-11 rounded-full bg-white/10 transition-colors peer-checked:bg-accent peer-disabled:opacity-50" />
         <span className="absolute right-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:-translate-x-5" />
       </span>
     </label>
@@ -106,7 +106,7 @@ function InfoGateBody() {
           onChange={(e) => setName(e.target.value)}
           maxLength={30}
           dir="ltr"
-          className="w-full rounded-xl border border-white/10 bg-surface px-3 py-2.5 text-sm text-white outline-none transition focus:border-amber-500/60"
+          className="w-full rounded-xl border border-white/10 bg-surface px-3 py-2.5 text-sm text-white outline-none transition focus:border-accent/60"
           placeholder="اسم المستخدم"
         />
       </label>
@@ -123,7 +123,7 @@ function InfoGateBody() {
         type="button"
         onClick={save}
         disabled={busy || !name.trim() || name.trim() === currentName}
-        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-amber-400 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-accent disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         حفظ
@@ -186,7 +186,7 @@ function PrivacyGateBody() {
         type="button"
         onClick={save}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-amber-400 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-accent disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         حفظ
@@ -248,7 +248,7 @@ function NotificationsGateBody() {
         type="button"
         onClick={save}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-amber-400 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-accent disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         حفظ
@@ -353,10 +353,10 @@ export function SettingsTab() {
               >
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                    gate.danger ? 'bg-red-500/10' : 'bg-amber-500/10'
+                    gate.danger ? 'bg-red-500/10' : 'bg-accent/10'
                   }`}
                 >
-                  <Icon className={`h-5 w-5 ${gate.danger ? 'text-red-400' : 'text-amber-500'}`} />
+                  <Icon className={`h-5 w-5 ${gate.danger ? 'text-red-400' : 'text-accent'}`} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm font-extrabold ${gate.danger ? 'text-red-400' : 'text-white'}`}>

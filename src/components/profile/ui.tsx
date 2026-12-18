@@ -20,7 +20,7 @@ export function SectionHeader({
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
-        <Icon className="h-5 w-5 text-amber-500" />
+        <Icon className="h-5 w-5 text-accent" />
         {title}
       </h2>
       {action}
@@ -31,8 +31,8 @@ export function SectionHeader({
 export function EmptyState({ icon: Icon, title, hint }: { icon: LucideIcon; title: string; hint?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/10 bg-surface/40 px-6 py-14 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10">
-        <Icon className="h-7 w-7 text-amber-500/80" />
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent/10">
+        <Icon className="h-7 w-7 text-accent/80" />
       </span>
       <p className="font-bold text-paper">{title}</p>
       {hint && <p className="max-w-sm text-sm text-subtle">{hint}</p>}

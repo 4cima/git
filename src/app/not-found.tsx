@@ -13,7 +13,7 @@ export default function NotFound() {
       dir="rtl"
       className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 bg-black text-white"
     >
-      <p className="text-6xl md:text-8xl font-black text-cyan-400/90 mb-4" aria-hidden>
+      <p className="text-6xl md:text-8xl font-black text-accent/90 mb-4" aria-hidden>
         404
       </p>
       <h1 className="text-2xl md:text-3xl font-bold mb-3">الصفحة غير موجودة</h1>
@@ -24,19 +24,19 @@ export default function NotFound() {
       <nav className="flex flex-wrap items-center justify-center gap-3" aria-label="روابط بديلة">
         <Link
           href="/"
-          className="px-5 py-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/20 font-semibold transition-colors"
+          className="px-5 py-2.5 rounded-lg bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 font-semibold transition-colors"
         >
           الرئيسية
         </Link>
         <Link
           href="/movies"
-          className="px-5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/40 text-red-300 hover:bg-red-500/20 font-semibold transition-colors"
+          className="px-5 py-2.5 rounded-lg bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 font-semibold transition-colors"
         >
           الأفلام
         </Link>
         <Link
           href="/series"
-          className="px-5 py-2.5 rounded-lg bg-blue-500/10 border border-blue-500/40 text-blue-300 hover:bg-blue-500/20 font-semibold transition-colors"
+          className="px-5 py-2.5 rounded-lg bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 font-semibold transition-colors"
         >
           المسلسلات
         </Link>

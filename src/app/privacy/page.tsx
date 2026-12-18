@@ -11,8 +11,8 @@ export default function PrivacyPage() {
           
           {/* Header */}
           <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-purple-500/10 border border-purple-500/20 mb-6">
-              <Shield className="w-8 h-8 text-purple-400" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/10 border border-accent/20 mb-6">
+              <Shield className="w-8 h-8 text-accent" />
             </div>
             <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
               سياسة الخصوصية
@@ -31,12 +31,12 @@ export default function PrivacyPage() {
             {/* Section 1 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Eye className="w-6 h-6 text-cyan-400" />
+                <Eye className="w-6 h-6 text-accent" />
                 نظرة عامة
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
                 <p>
-                  في <strong className="text-amber-400">فور سيما (4cima)</strong>، نحن ملتزمون بحماية خصوصيتك وأمان معلوماتك الشخصية. توضح سياسة الخصوصية هذه كيفية جمع واستخدام وحماية بياناتك عند استخدام موقعنا.
+                  في <strong className="text-accent">فور سيما (4cima)</strong>، نحن ملتزمون بحماية خصوصيتك وأمان معلوماتك الشخصية. توضح سياسة الخصوصية هذه كيفية جمع واستخدام وحماية بياناتك عند استخدام موقعنا.
                 </p>
                 <p>
                   نحن نؤمن بالشفافية الكاملة ونمنحك السيطرة الكاملة على معلوماتك الشخصية.
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
             {/* Section 3 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Lock className="w-6 h-6 text-yellow-400" />
+                <Lock className="w-6 h-6 text-accent" />
                 كيف نستخدم معلوماتك
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -103,7 +103,7 @@ export default function PrivacyPage() {
             {/* Section 4 */}
             <section>
               <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                <Cookie className="w-6 h-6 text-orange-400" />
+                <Cookie className="w-6 h-6 text-accent" />
                 ملفات تعريف الارتباط (Cookies)
               </h2>
               <div className="space-y-3 text-muted leading-relaxed">
@@ -133,7 +133,7 @@ export default function PrivacyPage() {
                 <p>
                   قد يحتوي موقعنا على روابط لخدمات طرف ثالث (مثل خوادم الفيديو). هذه الخدمات لها سياسات خصوصية خاصة بها ونحن غير مسؤولين عن ممارساتهم.
                 </p>
-                <p className="mt-4 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm">
+                <p className="mt-4 p-4 bg-accent/10 border border-accent/20 rounded-lg text-sm">
                   <strong>تنبيه:</strong> ننصحك بمراجعة سياسات الخصوصية لأي خدمة تابعة لجهة خارجية قبل استخدامها.
                 </p>
               </div>
@@ -200,7 +200,7 @@ export default function PrivacyPage() {
                 <div className="p-4 bg-raised/50 border border-line-strong rounded-lg">
                   <Link 
                     href="/contact" 
-                    className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition"
+                    className="inline-flex items-center gap-2 text-accent hover:text-accent transition"
                   >
                     <ArrowRight className="w-4 h-4" />
                     صفحة اتصل بنا

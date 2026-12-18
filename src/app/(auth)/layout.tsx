@@ -30,8 +30,8 @@ export default function AuthLayout({
           {/* Logo */}
           <Link href="/" className="inline-flex items-center gap-2 mb-8 group">
             <div className="flex items-center gap-1 font-black text-4xl tracking-tighter lowercase" dir="ltr">
-              <span className="text-red-600 group-hover:scale-110 transition-transform">4</span>
-              <span className="text-cyan-400 group-hover:scale-110 transition-transform">cima</span>
+              <span className="text-accent group-hover:scale-110 transition-transform">4</span>
+              <span className="text-accent group-hover:scale-110 transition-transform">cima</span>
             </div>
           </Link>
           
@@ -48,7 +48,7 @@ export default function AuthLayout({
           {/* Features */}
           <div className="space-y-6">
             <div className="flex items-start gap-4 group">
-              <div className="p-2 rounded-lg bg-red-600/10 text-red-600 group-hover:bg-red-600/20 transition-colors">
+              <div className="p-2 rounded-lg bg-accent/10 text-accent group-hover:bg-accent/20 transition-colors">
                 <BookMarked size={24} />
               </div>
               <div>
@@ -58,7 +58,7 @@ export default function AuthLayout({
             </div>
             
             <div className="flex items-start gap-4 group">
-              <div className="p-2 rounded-lg bg-cyan-400/10 text-cyan-400 group-hover:bg-cyan-400/20 transition-colors">
+              <div className="p-2 rounded-lg bg-accent/10 text-accent group-hover:bg-accent/20 transition-colors">
                 <Play size={24} />
               </div>
               <div>
@@ -80,7 +80,7 @@ export default function AuthLayout({
           
           {/* Decorative element */}
           <div className="absolute bottom-12 right-12 opacity-10">
-            <Flame size={120} className="text-red-600" />
+            <Flame size={120} className="text-accent" />
           </div>
         </div>
       </div>
@@ -90,8 +90,8 @@ export default function AuthLayout({
         {/* Mobile Logo */}
         <div className="absolute top-4 right-4 lg:hidden">
           <Link href="/" className="inline-flex items-center gap-1 font-black text-2xl tracking-tighter lowercase" dir="ltr">
-            <span className="text-red-600">4</span>
-            <span className="text-cyan-400">cima</span>
+            <span className="text-accent">4</span>
+            <span className="text-accent">cima</span>
           </Link>
         </div>
         

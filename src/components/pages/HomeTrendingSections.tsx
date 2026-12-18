@@ -277,7 +277,7 @@ export function HomeTrendingSections({
         <div className="space-y-6">
           <SectionSplitHeader
             label="الرائج"
-            labelIcon={<Flame className="w-6 h-6 text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.6)]" />}
+            labelIcon={<Flame className="w-6 h-6 text-accent drop-shadow-[0_0_10px_rgba(251,191,36,0.6)]" />}
             moviesHref="/movies"
             seriesHref="/series"
             actions={trendingArrows}
