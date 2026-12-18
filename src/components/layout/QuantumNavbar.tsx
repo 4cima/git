@@ -17,7 +17,10 @@ export const QuantumNavbar = memo(() => {
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const { user, profile, signOut } = useAuth()
   // داخل تطبيق فور سيما فقط (الـUA فيه بصمة FourCimaApp) — لعنصر إعدادات التطبيق
-  const isApp = typeof navigator !== 'undefined' && /FourCimaApp/.test(navigator.userAgent)
+  const [isApp, setIsApp] = useState(false)
+  useEffect(() => {
+    setIsApp(/FourCimaApp/.test(navigator.userAgent))
+  }, [])
   // رابط الدخول ثابت (/login) — مسار الرجوع بيتحفظ وقت الضغط فقط
   // (بدل رابط مختلف لكل صفحة بيظهر للزواحف).
   const rememberLoginReturn = () => {
@@ -324,6 +327,25 @@ export const QuantumNavbar = memo(() => {
             </ul>
           </div>
 
+          {/* تطبيقات فور سيما — للزوار من المتصفح */}
+          {!isApp && (
+            <div className="mx-2 mt-4 border-t border-line pt-3">
+              <p className={sectionTitle}>حمّل فور سيما</p>
+              <a href="/app/4cima-app.apk" download onClick={closeAll} className={`${menuItem} w-full`}>
+                <svg className="h-4 w-4 shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/>
+                </svg>
+                تطبيق أندرويد
+              </a>
+              <a href="/app/4cima-desktop.exe" download onClick={closeAll} className={`${menuItem} w-full`}>
+                <svg className="h-4 w-4 shrink-0 text-[#4cc2ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3 5.1l7.4-1v7.3H3zm8.4-1.15L21 2.6v8.8h-9.6zM3 12.6h7.4v7.3L3 18.9zm8.4 0H21v8.8l-9.6-1.35z"/>
+                </svg>
+                برنامج ويندوز
+              </a>
+            </div>
+          )}
+
           {/* إعدادات التطبيق — يظهر داخل تطبيق فور سيما فقط */}
           {isApp && (
             <div className="mx-2 mt-4 border-t border-line pt-3">
@@ -331,7 +353,10 @@ export const QuantumNavbar = memo(() => {
                 type="button"
                 onClick={() => {
                   setSidebarOpen(false)
-                  window.location.href = 'fourcima://settings'
+                  // برنامج الكمبيوتر بيستقبل رسالة مباشرة، وتطبيق أندرويد بيلتقط الرابط
+                  const bridge = (window as unknown as { chrome?: { webview?: { postMessage: (m: string) => void } } }).chrome?.webview
+                  if (bridge) bridge.postMessage('settings')
+                  else window.location.href = 'fourcima://settings'
                 }}
                 className={`${menuItem} w-full`}
               >

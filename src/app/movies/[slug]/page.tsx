@@ -49,13 +49,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const nameAr = stripBrand(movie.title_ar || movie.title_en) || 'فيلم'
 
-  // القالب (تعديل 2026-10): «فيلم {عربي} ({سنة}) – القصة والأبطال والتريلر | فور سيما»
+  // القالب (تعديل 2026-12): «فيلم {عربي} ({سنة}) | فور سيما»
   // الاسم الإنجليزي لم يعد يدخل وسم <title> إطلاقًا (حماية من تصنيف الصفحة كبث مقرصن)
   const title = buildDetailsTitle({
     typePrefix: 'فيلم',
     nameAr,
     year: movie.release_year,
-    intent: ' – القصة والأبطال والتريلر',
+    intent: '',
   })
 
   // التصنيفات للقالب الاحتياطي للوصف

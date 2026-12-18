@@ -6,7 +6,7 @@ import { mapItems } from '@/components/pages/homeSectionUtils'
 import { safeJsonLd } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
-  title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة – القصة والأبطال والتريلر',
+  title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة',
   description:
     'دليل السينما والمسلسلات العالمية والعربية، قصص الأفلام، تقييمات، وإعلانات رسمية — الأحدث والرائج في مكان واحد.',
   keywords: [
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     locale: 'ar_EG',
     url: 'https://4cima.com/',
     siteName: 'فور سيما',
-    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة – القصة والأبطال والتريلر',
+    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة',
     description: 'دليل الأفلام والمسلسلات — الأحدث والرائج (أفلام + مسلسلات) في مكان واحد.',
     images: [
       {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة – القصة والأبطال والتريلر',
+    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة',
     description: 'دليل الأفلام والمسلسلات على فور سيما — قصص، تقييمات، وإعلانات رسمية.',
     images: ['https://4cima.com/og-image.png'],
   },

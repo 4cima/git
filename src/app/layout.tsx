@@ -58,7 +58,7 @@ const logoFont = Kaushan_Script({
 export const metadata: Metadata = {
   metadataBase: new URL('https://4cima.com'),
   title: {
-    default: 'فور سيما | دليل الأفلام والمسلسلات المترجمة – القصة والأبطال والتريلر',
+    default: 'فور سيما | دليل الأفلام والمسلسلات المترجمة',
     template: '%s | فور سيما | 4cima',
   },
   description: 'دليل السينما والمسلسلات العالمية والعربية، قصص الأفلام، تقييمات، وإعلانات رسمية.',
@@ -95,7 +95,7 @@ export const metadata: Metadata = {
     locale: 'ar_EG',
     url: process.env.NEXT_PUBLIC_BASE_URL || 'https://4cima.com',
     siteName: 'فور سيما',
-    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة – القصة والأبطال والتريلر',
+    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة',
     description: 'دليل السينما والمسلسلات العالمية والعربية، قصص الأفلام، تقييمات، وإعلانات رسمية.',
     images: [
       {
@@ -108,7 +108,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة – القصة والأبطال والتريلر',
+    title: 'فور سيما | دليل الأفلام والمسلسلات المترجمة',
     description: 'دليل السينما والمسلسلات العالمية والعربية، قصص الأفلام، تقييمات، وإعلانات رسمية.',
     images: ['https://4cima.com/og-image.png'],
   },

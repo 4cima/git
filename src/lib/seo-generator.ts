@@ -179,7 +179,7 @@ export function generateSEODescription(content: ContentData): string {
     description += ` ${year}`;
   }
   
-  description += ' – القصة والأبطال والتريلر من فور سيما';
+  description += ' على فور سيما';
   
   if (primary_genre) {
     description += ` من نوع ${primary_genre}`;
@@ -192,7 +192,7 @@ export function generateSEODescription(content: ContentData): string {
   description += '. معلومات كاملة، ملصق رسمي، وإعلان رسمي.';
   
   if (description.length > 160) {
-    description = `${typeAr} ${title_ar} ${year || ''} - القصة والأبطال والتقييمات والتريلر الرسمي.`.trim();
+    description = `${typeAr} ${title_ar} ${year || ''} - فور سيما، دليل الأفلام والمسلسلات المترجمة.`.trim();
   }
   
   return description;

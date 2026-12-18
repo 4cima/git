@@ -1,0 +1,11 @@
+{
+  "android": {
+    "versionCode": 9,
+    "versionName": "2.0",
+    "url": "https://4cima.com/app/4cima-app.apk"
+  },
+  "windows": {
+    "version": "1.0.0",
+    "url": "https://4cima.com/app/4cima-desktop.exe"
+  }
+}

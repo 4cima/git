@@ -36,7 +36,7 @@ export const Footer = () => {
           <div className="col-span-2 md:col-span-4">
             <p className="text-lg font-extrabold text-paper">فور سيما</p>
             <p className="mt-2 max-w-sm text-[14px] leading-7 text-muted">
-              دليل الأفلام والمسلسلات المترجمة: القصة بالعربي، طاقم العمل، التريلر والتقييمات لكل عمل.
+              دليل الأفلام والمسلسلات المترجمة
             </p>
           </div>
 

@@ -115,10 +115,14 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
 export function SearchBox() {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
-  // زرار تحميل التطبيق مخفي داخل تطبيق فور سيما نفسه (مفيش منطق لتحميل التطبيق وأنت فيه)
-  const [showDownload, setShowDownload] = useState(false)
+  // زرار التحميل حسب الجهاز: أندرويد ← التطبيق (APK)، ويندوز ← برنامج الكمبيوتر (EXE)
+  // ومخفي داخل تطبيق/برنامج فور سيما نفسه وعلى باقي الأنظمة
+  const [download, setDownload] = useState<'android' | 'windows' | null>(null)
   useEffect(() => {
-    setShowDownload(!/FourCimaApp/.test(navigator.userAgent))
+    const ua = navigator.userAgent
+    if (/FourCimaApp/.test(ua)) return
+    if (/Android/i.test(ua)) setDownload('android')
+    else if (/Windows NT/i.test(ua)) setDownload('windows')
   }, [])
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
@@ -485,18 +489,26 @@ export function SearchBox() {
 
   return (
     <div ref={searchRef} className="relative flex items-center gap-3">
-      {/* Android App Button — تحميل التطبيق الرسمي (APK موقّع على /app/4cima-app.apk) — مجسم: إطار متدرج + قرص بارز — مخفي داخل التطبيق */}
-      {!isOpen && showDownload && (
+      {/* تحميل التطبيق — APK موقّع على /app/4cima-app.apk أو برنامج ويندوز على /app/4cima-desktop.exe */}
+      {!isOpen && download && (
         <a
-          href="/app/4cima-app.apk"
+          href={download === 'android' ? '/app/4cima-app.apk' : '/app/4cima-desktop.exe'}
           download
-          aria-label="تحميل التطبيق"
+          aria-label={download === 'android' ? 'تحميل تطبيق أندرويد' : 'تحميل برنامج ويندوز'}
           className="flex h-10 items-center gap-2 rounded-full px-2.5 text-paper transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
         >
-          <svg className="h-5 w-5 shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/>
-          </svg>
-          <span className="hidden whitespace-nowrap text-[13px] font-bold sm:inline">تحميل التطبيق</span>
+          {download === 'android' ? (
+            <svg className="h-5 w-5 shrink-0 text-ok" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/>
+            </svg>
+          ) : (
+            <svg className="h-[18px] w-[18px] shrink-0 text-[#4cc2ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.1l7.4-1v7.3H3zm8.4-1.15L21 2.6v8.8h-9.6zM3 12.6h7.4v7.3L3 18.9zm8.4 0H21v8.8l-9.6-1.35z"/>
+            </svg>
+          )}
+          <span className="hidden whitespace-nowrap text-[13px] font-bold sm:inline">
+            {download === 'android' ? 'تحميل التطبيق' : 'تحميل البرنامج'}
+          </span>
         </a>
       )}
 

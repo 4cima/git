@@ -23,3 +23,14 @@
 /tmdb/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
   CDN-Cache-Control: public, max-age=604800
+
+# التطبيق وبرنامج الكمبيوتر بيقروا الملف ده عشان يعرفوا إن فيه تحديث
+/app/version.json
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/app/*.apk
+  Cache-Control: public, max-age=600
+
+/app/*.exe
+  Cache-Control: public, max-age=600
