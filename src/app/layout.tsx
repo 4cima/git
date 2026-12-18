@@ -6,6 +6,7 @@ import { QuantumNavbar } from '@/components/layout/QuantumNavbar'
 import { Toaster } from 'sonner'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { ClientInit } from './ClientInit'
+import { AppUpdateBanner } from '@/components/layout/AppUpdateBanner'
 import { GlobalAdsV2 } from '@/components/features/system/adsV2'
 import { safeJsonLd } from '@/lib/jsonld';
 
@@ -163,6 +164,7 @@ export default function RootLayout({
         />
         <AuthProvider>
           <ClientInit />
+          <AppUpdateBanner />
           <GlobalAdsV2 />
           <Providers>
             <QuantumNavbar />

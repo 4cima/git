@@ -29,6 +29,10 @@
   Cache-Control: no-cache
   Access-Control-Allow-Origin: *
 
+# قايمة منع إعلانات السيرفرات — التطبيقات بتحدّثها مرة في اليوم
+/app/adblock.txt
+  Cache-Control: public, max-age=3600
+
 /app/*.apk
   Cache-Control: public, max-age=600
 
