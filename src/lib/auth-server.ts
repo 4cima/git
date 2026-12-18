@@ -3,6 +3,7 @@ import { executeAll, executeFirst } from '@/lib/db';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getSiteSettings } from '@/lib/settings';
+import { avatarSelectSql, resolveAvatar } from '@/lib/avatar';
 
 const GOOGLE_AUTH  = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
@@ -149,6 +150,12 @@ export async function handleAuthCallback(req: NextRequest) {
     [name, avatar, role, now, userId],
   );
 
+  // تنظيف الجلسات المنتهية — قبل كده كانت بتتمسح عند تسجيل الخروج بس، فالجدول
+  // بيكبر للأبد. الفهرس idx_sessions_expires بيخلّي الحذف ده رخيص.
+  try {
+    await executeAll(`DELETE FROM sessions WHERE expires_at < ?`, [now]);
+  } catch { /* التنظيف مش شرط لتسجيل الدخول */ }
+
   const sessionId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000).toISOString();
 
@@ -168,11 +175,18 @@ export async function handleAuthCallback(req: NextRequest) {
 
 export async function getUserById(id: string): Promise<AuthUser | null> {
   const row = await executeFirst<any>(
-    `SELECT id, email, name, avatar_url, role, created_at FROM users WHERE id = ?`,
+    `SELECT id, email, name, ${avatarSelectSql()}, role, created_at FROM users WHERE id = ?`,
     [id],
   );
   return row
-    ? { id: row.id, email: row.email, name: row.name, avatar_url: row.avatar_url, role: row.role, created_at: row.created_at ?? null }
+    ? {
+        id: row.id,
+        email: row.email,
+        name: row.name,
+        avatar_url: resolveAvatar(row.id, row.avatar_url, row.avatar_len),
+        role: row.role,
+        created_at: row.created_at ?? null,
+      }
     : null;
 }
 
@@ -181,20 +195,24 @@ export async function getCurrentUser(req: NextRequest): Promise<AuthUser | null>
   if (!sessionId) return null;
 
   const row = await executeFirst<any>(
-    `SELECT s.expires_at, u.id, u.email, u.name, u.avatar_url, u.role, u.created_at
+    `SELECT s.expires_at, u.id, u.email, u.name, ${avatarSelectSql('u.avatar_url')}, u.role, u.created_at
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.id = ?`,
     [sessionId],
   );
   if (!row) return null;
-  if (new Date(row.expires_at).getTime() < Date.now()) return null;
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    // جلسة منتهية: نمسحها بدل ما تفضل في الجدول
+    try { await executeAll(`DELETE FROM sessions WHERE id = ?`, [sessionId]); } catch { /* best effort */ }
+    return null;
+  }
 
   return {
     id:         row.id,
     email:      row.email,
     name:       row.name,
-    avatar_url: row.avatar_url,
+    avatar_url: resolveAvatar(row.id, row.avatar_url, row.avatar_len),
     role:       row.role,
     created_at: row.created_at ?? null,
   };

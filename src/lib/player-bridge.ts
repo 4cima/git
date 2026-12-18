@@ -1,11 +1,12 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { publicAvatar } from '@/lib/avatar';
 
 // Short-lived signed player-token (bridge) — HMAC-SHA256 over a compact
 // payload. Issued on 4cima.com, carried to 4cima.stream as ?pt=… and
 // verified by /api/player/* endpoints. Never contains session secrets.
-// TTL shortened to 24h so a token leaked via URL/referrer/log is valueless
-// quickly.
-export const PLAYER_TTL_SECONDS = 60 * 60 * 24; // 24 hours
+// TTL 6h: التوكن بيفضل ظاهر في شريط العنوان على 4cima.stream، فلو الرابط
+// اتشارك يبقى قيمته قصيرة العمر (جلسة مشاهدة عادية أقصر من كده بكتير).
+export const PLAYER_TTL_SECONDS = 60 * 60 * 6; // 6 hours
 
 type PlayerTokenPayload = {
   uid: string;
@@ -64,7 +65,8 @@ export async function signPlayerToken(user: {
   const payload: PlayerTokenPayload = {
     uid: user.id,
     name: user.name || '',
-    avatar: user.avatar_url || '',
+    // https فقط: صورة مرفوعة (رابط داخلي أو data:URL) كانت بتنفخ التوكن والرابط
+    avatar: publicAvatar(user.avatar_url),
     role: user.role || 'user',
     exp: Math.floor(Date.now() / 1000) + PLAYER_TTL_SECONDS,
   };

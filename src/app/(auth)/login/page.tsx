@@ -1,18 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { isSafeNext } from '@/lib/safe-next';
 
 export default function LoginPage() {
   const [googleUrl, setGoogleUrl] = useState('/api/auth/google');
 
   useEffect(() => {
-    // Forward a ?next= target to the OAuth route. Allowed: 4cima.stream,
-    // 4cima.com, or a relative path starting with "/" (open-redirect guard).
-    let next = new URLSearchParams(window.location.search).get('next');
+    // Forward a ?next= target to the OAuth route. Same guard as the server
+    // (isSafeNext): 4cima.stream / 4cima.com, or a relative path with a single "/".
+    // ?redirect= مقبول كمان (روابط قديمة من حماية /admin).
+    const params = new URLSearchParams(window.location.search);
+    let next = params.get('next') || params.get('redirect');
     if (!next) {
-      try { next = sessionStorage.getItem('login_next'); sessionStorage.removeItem('login_next'); } catch {}
+      try { next = sessionStorage.getItem('login_next'); sessionStorage.removeItem('login_next'); } catch { /* storage blocked */ }
     }
-    if (next && /^(https:\/\/(www\.)?4cima\.(stream|com)\/|\/)/i.test(next)) {
+    if (isSafeNext(next)) {
       setGoogleUrl(`/api/auth/google?next=${encodeURIComponent(next)}`);
     }
   }, []);

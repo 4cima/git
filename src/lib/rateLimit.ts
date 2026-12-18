@@ -4,6 +4,7 @@
  * Good enough for light abuse protection on public ad endpoints.
  */
 import { NextResponse } from 'next/server';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 type Bucket = { count: number; resetAt: number };
 
@@ -73,4 +74,36 @@ export function guard(
     { error: 'rate_limited', remaining: 0 },
     { status: 429, headers: { 'Cache-Control': 'private, no-store' } },
   );
+}
+
+type EdgeLimiter = { limit: (opts: { key: string }) => Promise<{ success: boolean }> };
+
+/**
+ * حارس للمسارات الحساسة (الدخول، رسائل الزوار، حذف الحساب): بيستخدم ربط
+ * SENSITIVE_RATE_LIMITER (Rate Limiting API — مشترك بين كل نسخ العامل في نفس
+ * الموقع الجغرافي، 10 طلبات/دقيقة لكل مفتاح) لو متاح، وبعده الحارس المحلي
+ * العادي بالحد المطلوب. أي فشل في الربط = نكمل بالمحلي (مانقفلش الموقع بخطأ).
+ */
+export async function guardEdge(
+  request: Request,
+  bucket: string,
+  limit: number,
+  windowMs = 60_000,
+): Promise<Response | null> {
+  try {
+    const env = getCloudflareContext().env as unknown as { SENSITIVE_RATE_LIMITER?: EdgeLimiter };
+    const limiter = env?.SENSITIVE_RATE_LIMITER;
+    if (limiter?.limit) {
+      const res = await limiter.limit({ key: clientKey(request, bucket) });
+      if (res && res.success === false) {
+        return NextResponse.json(
+          { error: 'rate_limited', remaining: 0 },
+          { status: 429, headers: { 'Cache-Control': 'private, no-store' } },
+        );
+      }
+    }
+  } catch {
+    /* الربط مش متاح (تشغيل محلي) — الحارس المحلي تحت كافي */
+  }
+  return guard(request, bucket, limit, windowMs);
 }

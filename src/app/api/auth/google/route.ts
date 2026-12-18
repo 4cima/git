@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { beginGoogleAuth } from '@/lib/auth-server';
-import { guard } from '@/lib/rateLimit';
+import { guardEdge } from '@/lib/rateLimit';
 import { isSafeNext } from '@/lib/safe-next';
 
 export async function GET(req: NextRequest) {
   // حد بداية تسجيل الدخول — نفس دلو callback (20/دقيقة لكل IP) فمحاولة دخول
   // كاملة بتاخد 2 (بدء + رجوع) = 10 محاولات/دقيقة (تدقيق أمني 2026-10-04).
-  const limited = guard(req, 'auth', 20);
+  const limited = await guardEdge(req, 'auth', 20);
   if (limited) return limited;
   const origin = new URL(req.url).origin;
   const auth   = await beginGoogleAuth(origin);
   const res    = NextResponse.redirect(auth.url);
-  const isLocalhost = origin.includes('localhost') || origin.includes('127.0.0.1');
+  const host = new URL(req.url).hostname;
+  const isLocalhost = host === 'localhost' || host === '127.0.0.1';
 
   // Optional post-login redirect target. Allowed: 4cima.stream, 4cima.com
   // (absolute) or a relative path starting with a single "/" — anything else

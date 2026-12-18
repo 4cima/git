@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { handleAuthCallback, SESSION_COOKIE, SESSION_MAX_AGE } from '@/lib/auth-server';
 import { signPlayerToken } from '@/lib/player-bridge';
-import { guard } from '@/lib/rateLimit';
+import { guardEdge } from '@/lib/rateLimit';
 import { isSafeNext, isStreamUrl } from '@/lib/safe-next';
 
 export async function GET(req: NextRequest) {
   // نفس دلو /api/auth/google — الفحص الأول في handleAuthCallback هو حالة
   // state الكوكي، والحد هنا بيمنع العبث قبل أي قراءة D1 (تدقيق 2026-10-04).
-  const limited = guard(req, 'auth', 20);
+  const limited = await guardEdge(req, 'auth', 20);
   if (limited) return limited;
   const result = await handleAuthCallback(req);
 
@@ -17,7 +17,9 @@ export async function GET(req: NextRequest) {
     return res;
   }
 
-  const isLocalhost = req.url.includes('localhost') || req.url.includes('127.0.0.1');
+  // اسم الدومين نفسه (مش أي جزء من الرابط): ?x=localhost كانت بتشيل secure من الكوكي
+  const host = new URL(req.url).hostname;
+  const isLocalhost = host === 'localhost' || host === '127.0.0.1';
 
   // Post-login redirect target — validated on read (stream, 4cima.com or
   // relative path starting with "/" only; open-redirect protection).

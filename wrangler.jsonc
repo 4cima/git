@@ -47,6 +47,12 @@
       "name": "SEARCH_RATE_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      // الدخول + رسائل الزوار + حذف الحساب (src/lib/rateLimit.ts → guardEdge)
+      "name": "SENSITIVE_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 10, "period": 60 }
     }
   ]
 }

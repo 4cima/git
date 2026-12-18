@@ -22,3 +22,27 @@ export async function requireAdmin(request: Request): Promise<NextResponse | nul
     { status: 401 },
   );
 }
+
+/**
+ * Admin only (المشرف supervisor مرفوض): للعمليات اللي بتغيّر الصلاحيات نفسها.
+ * من غيرها المشرف كان يقدر يرقّي نفسه أدمن أو ينزّل الأدمن لمستخدم.
+ */
+export async function requireFullAdmin(request: Request): Promise<NextResponse | null> {
+  try {
+    const user = await getCurrentUser(request as NextRequest);
+    if (user?.role === 'admin') return null;
+    if (user?.role === 'supervisor') {
+      return NextResponse.json(
+        { ok: false, error: 'هذه العملية للمدير فقط' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+  } catch (error) {
+    console.error('requireFullAdmin: session check failed:', error);
+  }
+
+  return NextResponse.json(
+    { error: 'Unauthorized — admin session required' },
+    { status: 401 },
+  );
+}

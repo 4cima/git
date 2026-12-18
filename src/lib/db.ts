@@ -16,11 +16,18 @@
  * All errors are thrown explicitly — no silent swallowing.
  */
 
-// Account/database identifiers — prefer env (Cloudflare binding or CI), with
-// legacy hardcoded defaults kept only as a last-resort fallback for local runs.
-const ACCOUNT_ID  = process.env.CLOUDFLARE_ACCOUNT_ID  || '834bca43d616c73db23cf95311cfe17e';
-const DATABASE_ID = process.env.CLOUDFLARE_DATABASE_ID || 'b50ec43e-b6c9-4b4e-937d-9ac8d9c975e6';
-const D1_HTTP_URL = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database/${DATABASE_ID}/query`;
+// Account/database identifiers for the local HTTP fallback only (production
+// uses the DB binding). Read from .env.local — no hardcoded defaults in code.
+export function d1HttpUrl(): string {
+  const accountId  = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const databaseId = process.env.CLOUDFLARE_DATABASE_ID;
+  if (!accountId || !databaseId) {
+    throw new Error(
+      'D1: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_DATABASE_ID must be set in .env.local for local development.'
+    );
+  }
+  return `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`;
+}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -85,6 +92,7 @@ async function execViaHttp<T>(sql: string, args: SqlValue[]): Promise<T[]> {
     );
   }
 
+  const url = d1HttpUrl();
   const body: { sql: string; params?: SqlValue[] } = { sql };
   if (args.length > 0) body.params = args;
 
@@ -92,7 +100,7 @@ async function execViaHttp<T>(sql: string, args: SqlValue[]): Promise<T[]> {
   let lastError: Error | null = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(D1_HTTP_URL, {
+      const res = await fetch(url, {
         method:  'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

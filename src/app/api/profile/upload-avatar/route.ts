@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { executeAll } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth-server';
+import { avatarProxyUrl } from '@/lib/avatar';
 
 const MAX_BYTES = 1024 * 1024; // 1MB — موحّد مع حد صفحة الإعدادات
 
@@ -37,5 +38,6 @@ export async function POST(request: NextRequest) {
   const avatarUrl = `data:${file.type};base64,${btoa(bin)}`;
 
   await executeAll('UPDATE users SET avatar_url = ? WHERE id = ?', [avatarUrl, user.id]);
-  return NextResponse.json({ ok: true, avatar_url: avatarUrl });
+  // الرد بيرجّع رابط الوكيل (مش الـdata:URL الضخم) — نفس شكل /api/auth/me
+  return NextResponse.json({ ok: true, avatar_url: avatarProxyUrl(user.id, avatarUrl.length) });
 }

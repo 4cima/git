@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { executeAll } from '@/lib/db';
 import { getCurrentUser, SESSION_COOKIE } from '@/lib/auth-server';
-import { guard } from '@/lib/rateLimit';
+import { guardEdge } from '@/lib/rateLimit';
 
 export async function DELETE(request: NextRequest) {
-  const limited = guard(request, 'profile-delete', 5);
+  const limited = await guardEdge(request, 'profile-delete', 5);
   if (limited) return limited;
   const user = await getCurrentUser(request);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

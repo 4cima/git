@@ -370,10 +370,11 @@ const nextConfig: NextConfig = {
           // - base-uri 'self' — blocks <base> tag injection / URL rewriting
           // - frame-ancestors 'self' — clickjacking defense (XFO still set)
           // - form-action 'self' — no cross-origin form submission
+          // - object-src 'none' — no <object>/<embed> plugins (unused by the site and ads)
           // Deliberately does NOT restrict script-src/style-src (would break ads).
           {
             key: 'Content-Security-Policy',
-            value: "base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
+            value: "base-uri 'self'; frame-ancestors 'self'; form-action 'self'; object-src 'none'",
           },
           // Report-only CSP (monitoring only — nothing blocked): full policy
           // including ad script/frame hosts; no report-uri by design.

@@ -46,37 +46,60 @@ export async function POST(request: NextRequest) {
   if (denied) return denied
 
   try {
-    const { site_name, site_description, maintenance_mode, registration_open, maintenance_duration_minutes } =
-      (await request.json()) as {
-        site_name?: string
-        site_description?: string
-        maintenance_mode?: boolean
-        registration_open?: boolean
-        maintenance_duration_minutes?: number
-      }
-    const existing = await executeFirst<{ maintenance_mode: number | null }>(
-      'SELECT maintenance_mode FROM settings WHERE id = 1',
+    const body = (await request.json().catch(() => null)) as {
+      site_name?: unknown
+      site_description?: unknown
+      maintenance_mode?: unknown
+      registration_open?: unknown
+      maintenance_duration_minutes?: unknown
+    } | null
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ ok: false, error: 'طلب غير صالح' }, { status: 400, headers: NO_STORE })
+    }
+
+    // دمج مع القيم الحالية: أي حقل مش موجود في الطلب يفضل زي ما هو. قبل كده طلب
+    // ناقص كان بيرجّع الاسم لـ4CIMA ويفتح التسجيل ويقفل الصيانة من غير قصد.
+    const existing = await executeFirst<{
+      site_name: string | null
+      site_description: string | null
+      maintenance_mode: number | null
+      registration_open: number | null
+    }>('SELECT site_name, site_description, maintenance_mode, registration_open FROM settings WHERE id = 1')
+
+    const pick = <T,>(v: unknown, ok: (x: unknown) => x is T, fallback: T): T => (ok(v) ? v : fallback)
+    const isStr = (x: unknown): x is string => typeof x === 'string'
+    const isBool = (x: unknown): x is boolean => typeof x === 'boolean'
+
+    const site_name = (pick(body.site_name, isStr, existing?.site_name ?? '4CIMA').trim() || '4CIMA').slice(0, 100)
+    const site_description = pick(body.site_description, isStr, existing?.site_description ?? '').slice(0, 1000)
+    const prevMaintenance = Boolean(existing?.maintenance_mode)
+    const maintenance_mode = pick(body.maintenance_mode, isBool, prevMaintenance)
+    const registration_open = pick(
+      body.registration_open,
+      isBool,
+      existing?.registration_open == null ? true : Boolean(existing.registration_open),
     )
-    const maintenanceChanged = Boolean(existing?.maintenance_mode) !== Boolean(maintenance_mode)
+    const hasDuration = body.maintenance_duration_minutes !== undefined
+    const minutes = Math.max(0, Math.min(Number(body.maintenance_duration_minutes) || 0, 60 * 24 * 30))
+    const maintenanceChanged = prevMaintenance !== maintenance_mode
 
     if (existing) {
       await executeAll(
         `UPDATE settings SET site_name=?, site_description=?, maintenance_mode=?, registration_open=?, updated_at=CURRENT_TIMESTAMP WHERE id=1`,
-        [site_name || '4CIMA', site_description || '', maintenance_mode ? 1 : 0, registration_open === false ? 0 : 1],
+        [site_name, site_description, maintenance_mode ? 1 : 0, registration_open ? 1 : 0],
       )
     } else {
       await executeAll(
         `INSERT INTO settings (id, site_name, site_description, maintenance_mode, registration_open) VALUES (1, ?, ?, ?, ?)`,
-        [site_name || '4CIMA', site_description || '', maintenance_mode ? 1 : 0, registration_open === false ? 0 : 1],
+        [site_name, site_description, maintenance_mode ? 1 : 0, registration_open ? 1 : 0],
       )
     }
     invalidateSettingsCache()
 
     // عداد الصيانة: المدة بالدقايق. لو الطلب جاي بدون مدة (حفظ الهوية العادي) والوضع
     // ON — العداد الحالي مايلمسش. الوضع OFF يمسح العداد دايمًا.
-    const minutes = Number(maintenance_duration_minutes) || 0
     if (maintenance_mode) {
-      if (maintenance_duration_minutes !== undefined) {
+      if (hasDuration) {
         await setMaintenanceUntil(minutes > 0 ? Date.now() + minutes * 60_000 : 0)
       }
     } else {

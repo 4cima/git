@@ -21,6 +21,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { EXCLUDED_GENRE_IDS_LIST } from '@/utils/excludedGenres';
+import { d1HttpUrl } from '@/lib/db';
 
 type SqlValue = string | number | boolean | null;
 
@@ -121,9 +122,7 @@ export function sitemapDetailFilterSql(table: 'movies' | 'tv_series'): string {
 
 // ── DB access ────────────────────────────────────────────────────────────────
 
-const ACCOUNT_ID = '834bca43d616c73db23cf95311cfe17e';
-const DATABASE_ID = 'b50ec43e-b6c9-4b4e-937d-9ac8d9c975e6';
-const D1_HTTP_URL = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database/${DATABASE_ID}/query`;
+// المعرّفات من .env.local (للتشغيل المحلي فقط) — نفس دالة db.ts، بلا قيم مكتوبة في الكود
 
 async function getD1Binding(): Promise<any | null> {
   // 1) sync context (normal request handling on the Worker)
@@ -163,7 +162,7 @@ async function execViaHttp<T>(sql: string, args: SqlValue[]): Promise<T[]> {
   const body: { sql: string; params?: SqlValue[] } = { sql };
   if (args.length > 0) body.params = args;
 
-  const res = await fetch(D1_HTTP_URL, {
+  const res = await fetch(d1HttpUrl(), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,

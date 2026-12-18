@@ -251,8 +251,13 @@ export async function middleware(request: NextRequest) {
     );
   }
 
+  // ?next= (مش ?redirect=) — ده الاسم اللي صفحة الدخول ومسار جوجل بيقروه،
+  // فبعد الدخول الأدمن بيرجع لنفس صفحة لوحة التحكم بدل الرئيسية.
   return NextResponse.redirect(
-    new URL('/login?redirect=' + encodeURIComponent(request.nextUrl.pathname), request.url)
+    new URL(
+      '/login?next=' + encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search),
+      request.url,
+    )
   );
 }
 

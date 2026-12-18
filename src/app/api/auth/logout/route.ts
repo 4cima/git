@@ -3,6 +3,15 @@ import { killSession, SESSION_COOKIE } from '@/lib/auth-server';
 import { isSafeNext, isStreamUrl } from '@/lib/safe-next';
 
 export async function GET(req: NextRequest) {
+  // حماية من الخروج الإجباري: صورة/سكريبت/إطار مخفي من موقع تاني كان يقدر
+  // يطلّع الزائر. المسموح: فتح الصفحة نفسها (رابط خروج — من 4cima.stream كمان)
+  // أو fetch من نفس الموقع. المتصفحات القديمة من غير Sec-Fetch-* بتعدّي زي الأول.
+  const dest = req.headers.get('sec-fetch-dest');
+  const site = req.headers.get('sec-fetch-site');
+  if (dest && dest !== 'document' && site !== 'same-origin') {
+    return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   await killSession(req);
   // Optional post-logout redirect: 4cima.stream / 4cima.com / relative "/".
   // When returning to the player, session params (who/avatar/pt) are stripped

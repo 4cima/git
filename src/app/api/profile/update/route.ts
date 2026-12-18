@@ -3,6 +3,7 @@ import { executeAll, executeFirst } from '@/lib/db'
 import { getCurrentUser } from '@/lib/auth-server'
 import { validateUsername, canChangeUsername } from '@/lib/usernameValidator'
 import { guard } from '@/lib/rateLimit'
+import { isAvatarProxyUrl } from '@/lib/avatar'
 
 export async function PUT(request: NextRequest) {
   const limited = guard(request, 'profile-update', 20)
@@ -27,7 +28,10 @@ export async function PUT(request: NextRequest) {
    بيمنع data:image/svg+xml (سكريبت بنفس الأصل لو اتفتح مباشرة)
      وأي scheme تاني (javascript:/text/html وغيرها). */
   const SAFE_AVATAR_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/
-  const avatar = avatar_url || null
+  // الواجهة بترجّع نفس رابط /api/avatar/… اللي استلمته من /api/auth/me = الصورة
+  // المرفوعة مااتغيرتش ⇒ مانلمسش عمود الصورة خالص.
+  const keepAvatar = isAvatarProxyUrl(avatar_url)
+  const avatar = keepAvatar ? null : (avatar_url || null)
   if (avatar && !avatar.startsWith('https://') && !SAFE_AVATAR_DATA_URL.test(avatar)) {
     return NextResponse.json({ error: 'صيغة الصورة غير مدعومة — المسموح: JPG أو PNG أو WebP' }, { status: 400 })
   }
@@ -64,17 +68,20 @@ export async function PUT(request: NextRequest) {
   }
 
   const now = new Date().toISOString()
-  const nameUpdate = isNameChanging
-    ? `name = ?, avatar_url = ?, name_last_changed = ?`
-    : `avatar_url = ?`
-  const params = isNameChanging
-    ? [trimmed, avatar, now, user.id]
-    : [avatar, user.id]
+  const sets: string[] = []
+  const params: (string | null)[] = []
+  if (isNameChanging) {
+    sets.push('name = ?', 'name_last_changed = ?')
+    params.push(trimmed, now)
+  }
+  if (!keepAvatar) {
+    sets.push('avatar_url = ?')
+    params.push(avatar)
+  }
 
-  await executeAll(
-    `UPDATE users SET ${nameUpdate} WHERE id = ?`,
-    params
-  )
+  if (sets.length > 0) {
+    await executeAll(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`, [...params, user.id])
+  }
 
   return NextResponse.json({ ok: true })
 }

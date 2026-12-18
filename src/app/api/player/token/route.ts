@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth-server';
 import { signPlayerToken } from '@/lib/player-bridge';
 import { guard } from '@/lib/rateLimit';
+import { publicAvatar } from '@/lib/avatar';
 
 export const runtime = 'nodejs'
 
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
       ok: true,
       token,
       name: user.name || '',
-      avatar: user.avatar_url || '',
+      avatar: publicAvatar(user.avatar_url),
     });
   } catch {
     return NextResponse.json({ error: 'Bridge not configured' }, { status: 500 });

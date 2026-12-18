@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { executeAll } from '@/lib/db'
-import { guard } from '@/lib/rateLimit'
+import { guardEdge } from '@/lib/rateLimit'
 
 /* ============================================================
    POST /api/suggestions — يستقبل اقتراحات/شكاوى الزوار من /contact
@@ -12,6 +12,7 @@ export const dynamic = 'force-dynamic'
 
 const MAX_SUBJECT = 200
 const MAX_MESSAGE = 4000
+const MAX_PER_HOUR = 60
 
 /* الجدول مُوثَّق في migrations/create-site-suggestions.sql، ويُنشأ تلقائياً عند أول طلب
    (CREATE TABLE IF NOT EXISTS) حتى يعمل الفورم على قاعدة D1 الحالية بلا خطوة migration
@@ -41,7 +42,7 @@ async function ensureTable(): Promise<void> {
 
 export async function POST(request: NextRequest) {
   // كتابة عامة بلا جلسة — أضيق حد في الموقع (5/دقيقة لكل IP)
-  const limited = guard(request, 'suggestions', 5)
+  const limited = await guardEdge(request, 'suggestions', 5)
   if (limited) return limited
   try {
     let payload: { subject?: unknown; message?: unknown }
@@ -65,6 +66,18 @@ export async function POST(request: NextRequest) {
     }
 
     await ensureTable()
+    // سقف عام دائم (مش في الذاكرة): مهما اتوزّع السبام على IPs كتير، الجدول
+    // مايستقبلش أكتر من MAX_PER_HOUR رسالة في الساعة.
+    const recent = await executeAll<{ c: number }>(
+      `SELECT COUNT(*) AS c FROM site_suggestions WHERE created_at > datetime('now', '-1 hour')`,
+      []
+    )
+    if (Number(recent[0]?.c ?? 0) >= MAX_PER_HOUR) {
+      return NextResponse.json(
+        { error: 'الرسائل كتيرة دلوقتي — حاول بعد شوية' },
+        { status: 429, headers: { 'Cache-Control': 'private, no-store' } }
+      )
+    }
     await executeAll(
       'INSERT INTO site_suggestions (subject, message, user_agent) VALUES (?, ?, ?)',
       [subject, message, (request.headers.get('user-agent') || '').slice(0, 300)]
