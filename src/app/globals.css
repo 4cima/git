@@ -113,6 +113,27 @@ html {
 /* -------------------------------------------------------------------------- */
 /*  Base                                                                      */
 /* -------------------------------------------------------------------------- */
+/* حلقة تركيز موحّدة لكل العناصر التفاعلية (لوحة المفاتيح/الريموت) —
+   :where بأقل أولوية، فأي تصميم خاص بالمكوّن يغلبها */
+:where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(240 180 60 / 0.35);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   overflow-y: auto;

@@ -1,9 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { Film, Tv, ChevronLeft, Flame } from 'lucide-react'
+import { Film, Tv, ChevronLeft } from 'lucide-react'
 import { MovieCard } from '@/components/features/media/MovieCard'
-import { getGenreColor } from '@/utils/genreColors'
 import { VignetteSlot } from '@/components/features/system/adsV2'
 import { MobileStickyAd } from '@/components/features/system/MobileStickyAd'
 import { Footer } from '@/components/layout/Footer'
@@ -34,7 +33,6 @@ export function GenreOverviewPageClient({
 }: GenreOverviewPageClientProps) {
   const moviesLink = moviesHref ?? `/movies/genres/${slug}`
   const seriesLink = seriesHref ?? `/series/genres/${slug}`
-  const c = getGenreColor(genre.name_ar || genre.name_en)
 
   return (
     <div className="min-h-screen bg-ink text-paper pt-20 pb-12">
@@ -50,23 +48,21 @@ export function GenreOverviewPageClient({
           <span aria-hidden="true">/</span>
           <Link href="/genres" className="transition-colors hover:text-muted">التصنيفات</Link>
           <span aria-hidden="true">/</span>
-          <span className={`font-bold ${c.text}`}>{genre.name_ar}</span>
+          <span aria-current="page" className="font-semibold text-paper">{genre.name_ar}</span>
         </nav>
 
         {/* الترويسة البطولية */}
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
-            <div className={`w-3.5 h-3.5 rounded-full ${c.bg} ${c.border} border-2 ${c.glow} shadow-xl`} />
-            <h1 className={`text-4xl md:text-6xl font-black ${c.text} drop-shadow-lg`}>
+            <h1 className="text-3xl font-extrabold text-paper md:text-5xl">
               {genre.name_ar}
             </h1>
             {genre.name_en && genre.name_en !== genre.name_ar && (
-              <span className="text-lg font-bold text-subtle">{genre.name_en}</span>
+              <span dir="ltr" className="font-english text-lg text-subtle">{genre.name_en}</span>
             )}
           </div>
-          <p className="flex items-center gap-2 text-lg text-muted">
-            <Flame className="h-4 w-4 text-accent" />
-            أفضل أفلام ومسلسلات {genre.name_ar} المترجمة — مختارة بعناية
+          <p className="text-base text-muted md:text-lg">
+            أشهر أفلام ومسلسلات {genre.name_ar} المترجمة
           </p>
 
           {/* بوابتي القسم — نفس ثنائية هوية الموقع (أحمر/أزرق)
@@ -75,16 +71,16 @@ export function GenreOverviewPageClient({
             {topMovies.length > 0 && (
             <Link
               href={moviesLink}
-              className="group relative overflow-hidden rounded-2xl border border-accent/25 bg-gradient-to-l from-accent/60 via-surface to-surface p-5 transition-all duration-300 hover:border-accent/60 hover:shadow-lg hover:shadow-accent/20"
+              className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-colors duration-150 hover:border-accent/50 hover:bg-raised"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-accent/30 bg-accent/15 transition-transform duration-300 group-hover:scale-110">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft">
                     <Film className="h-6 w-6 text-accent" />
                   </span>
                   <div>
                     <div className="text-lg font-black text-paper transition-colors group-hover:text-accent">أفلام {genre.name_ar}</div>
-                    <div className="text-sm text-subtle">{topMovies.length > 0 ? `مختارات الأعلى شهرة • ${topMovies.length}+ عمل` : 'تصفح كل الأفلام'}</div>
+                    <div className="text-sm text-subtle">{topMovies.length > 0 ? `${topMovies.length}+ عمل من الأعلى شهرة` : 'تصفح كل الأفلام'}</div>
                   </div>
                 </div>
                 <ChevronLeft className="h-5 w-5 text-accent opacity-0 transition-all duration-300 group-hover:-translate-x-1 group-hover:opacity-100" />
@@ -94,16 +90,16 @@ export function GenreOverviewPageClient({
             {topSeries.length > 0 && (
             <Link
               href={seriesLink}
-              className="group relative overflow-hidden rounded-2xl border border-accent/25 bg-gradient-to-r from-accent/60 via-surface to-surface p-5 transition-all duration-300 hover:border-accent/60 hover:shadow-lg hover:shadow-accent/20"
+              className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-colors duration-150 hover:border-accent/50 hover:bg-raised"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-accent/30 bg-accent/15 transition-transform duration-300 group-hover:scale-110">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft">
                     <Tv className="h-6 w-6 text-accent" />
                   </span>
                   <div>
                     <div className="text-lg font-black text-paper transition-colors group-hover:text-accent">مسلسلات {genre.name_ar}</div>
-                    <div className="text-sm text-subtle">{topSeries.length > 0 ? `مختارات الأعلى شهرة • ${topSeries.length}+ عمل` : 'تصفح كل المسلسلات'}</div>
+                    <div className="text-sm text-subtle">{topSeries.length > 0 ? `${topSeries.length}+ عمل من الأعلى شهرة` : 'تصفح كل المسلسلات'}</div>
                   </div>
                 </div>
                 <ChevronLeft className="h-5 w-5 text-accent opacity-0 transition-all duration-300 group-hover:-translate-x-1 group-hover:opacity-100" />
@@ -116,25 +112,22 @@ export function GenreOverviewPageClient({
         {/* قسم الأفلام */}
         <section className="mb-14">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="flex items-center gap-3 text-2xl font-bold text-paper md:text-3xl">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/30 bg-accent/10">
-                <Film className="h-5 w-5 text-accent" />
-              </span>
+            <h2 className="text-xl font-extrabold text-paper sm:text-2xl">
               أفلام {genre.name_ar}
             </h2>
             {topMovies.length > 0 && (
               <Link
                 href={moviesLink}
-                className="group flex items-center gap-2 rounded-xl border border-accent/25 bg-accent/10 px-4 py-2 text-sm font-bold text-accent transition-all duration-300 hover:border-accent/60 hover:bg-accent/25"
+                className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[13px] font-bold text-muted transition-colors duration-150 hover:border-line-strong hover:bg-surface hover:text-paper"
               >
-                <span>شاهد كل الأفلام</span>
-                <ChevronLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
+                <span>عرض الكل</span>
+                <ChevronLeft className="h-4 w-4" />
               </Link>
             )}
           </div>
 
           {topMovies.length > 0 ? (
-            <div className="grid-responsive gap-4">
+            <div className="grid-responsive gap-x-4 gap-y-6">
               {topMovies.map((movie: any, index: number) => (
                 <MovieCard key={movie.id} movie={{...movie, media_type: 'movie'}} index={index} />
               ))}
@@ -150,25 +143,22 @@ export function GenreOverviewPageClient({
         {/* قسم المسلسلات */}
         <section>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="flex items-center gap-3 text-2xl font-bold text-paper md:text-3xl">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/30 bg-accent/10">
-                <Tv className="h-5 w-5 text-accent" />
-              </span>
+            <h2 className="text-xl font-extrabold text-paper sm:text-2xl">
               مسلسلات {genre.name_ar}
             </h2>
             {topSeries.length > 0 && (
               <Link
                 href={seriesLink}
-                className="group flex items-center gap-2 rounded-xl border border-accent/25 bg-accent/10 px-4 py-2 text-sm font-bold text-accent transition-all duration-300 hover:border-accent/60 hover:bg-accent/25"
+                className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[13px] font-bold text-muted transition-colors duration-150 hover:border-line-strong hover:bg-surface hover:text-paper"
               >
-                <span>شاهد كل المسلسلات</span>
-                <ChevronLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
+                <span>عرض الكل</span>
+                <ChevronLeft className="h-4 w-4" />
               </Link>
             )}
           </div>
 
           {topSeries.length > 0 ? (
-            <div className="grid-responsive gap-4">
+            <div className="grid-responsive gap-x-4 gap-y-6">
               {topSeries.map((series: any, index: number) => (
                 <MovieCard key={series.id} movie={{...series, media_type: 'tv'}} index={index} forceTv={true} />
               ))}

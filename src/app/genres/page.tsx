@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { Film, Tv, Clapperboard } from 'lucide-react'
+import { Film, Tv } from 'lucide-react'
 import { getGenresWithCounts } from '@/lib/genres'
-import { getGenreColor } from '@/utils/genreColors'
 import { AdFrame } from '@/components/features/system/AdsterraBanner'
 import { VignetteSlot } from '@/components/features/system/adsV2'
 import { MobileStickyAd } from '@/components/features/system/MobileStickyAd'
@@ -95,56 +94,27 @@ export default async function GenresPage() {
       <div className="mx-auto max-w-[1600px] px-3 sm:px-5 md:px-8 pb-16">
 
         {/* الترويسة السينمائية */}
-        <header className="py-8 md:py-12 text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-1.5 text-xs font-bold text-muted">
-            <Clapperboard className="h-3.5 w-3.5 text-accent" />
-            استكشف مكتبتنا
-          </div>
-          <h1 className="text-4xl md:text-6xl font-black tracking-tight">
-            <span className="bg-gradient-to-l from-accent via-accent to-accent bg-clip-text text-transparent">
-              التصنيفات
-            </span>
-          </h1>
-          <p className="mt-4 text-base md:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
-            تصفح مكتبة ضخمة حسب النوع:{' '}
-            <span className="font-bold text-accent">أفلام</span> و{' '}
-            <span className="font-bold text-accent">مسلسلات</span> مباشرة من الكارت
+        <header className="py-8 md:py-12">
+          <h1 className="text-3xl font-extrabold text-paper md:text-5xl">التصنيفات</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted md:text-lg">
+            اختار النوع، وبعدين أفلام أو مسلسلات من نفس الكارت.
           </p>
-
-          {/* شرائح الإحصائيات */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            {[
-              { label: 'تصنيف', value: genres.length, cls: 'text-accent border-accent/20 bg-accent/5' },
-              { label: 'فيلم', value: totalMovies, cls: 'text-accent border-accent/20 bg-accent/5' },
-              { label: 'مسلسل', value: totalSeries, cls: 'text-accent border-accent/20 bg-accent/5' },
-            ].map((s) => (
-              <div key={s.label} className={`flex items-center gap-2 rounded-xl border px-4 py-2 ${s.cls}`}>
-                <span className="text-lg font-black tabular-nums">{s.value.toLocaleString('ar-EG')}</span>
-                <span className="text-xs font-bold opacity-80">{s.label}</span>
-              </div>
-            ))}
-          </div>
+          <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
+            <span><span className="font-bold tabular-nums text-paper">{genres.length.toLocaleString('ar-EG')}</span> تصنيف</span>
+            <span><span className="font-bold tabular-nums text-paper">{totalMovies.toLocaleString('ar-EG')}</span> فيلم</span>
+            <span><span className="font-bold tabular-nums text-paper">{totalSeries.toLocaleString('ar-EG')}</span> مسلسل</span>
+          </p>
         </header>
 
         {/* شبكة كروت التصنيفات المنقسمة */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
           {genres.map((genre: any) => {
-            const c = getGenreColor(genre.name_ar || genre.name_en)
             const slug: string = genre.slug
             return (
               <div
                 key={genre.id}
-                className={`group relative overflow-hidden rounded-2xl border border-line bg-surface/40 shadow-lg shadow-slate-950/50 transition-all duration-300 hover:-translate-y-1.5 hover:border-line-strong hover:shadow-2xl ${c.glow.replace(/^shadow-/, 'hover:shadow-')}`}
+                className="group relative overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-150 hover:border-line-strong"
               >
-                {/* شريط لون التصنيف + لمعة تمسح الكارت */}
-                <div className={`absolute inset-x-0 top-0 h-[3px] ${c.bg} opacity-80`} />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-[120%] bg-gradient-to-l from-transparent via-white/[0.05] to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[120%]"
-                />
-                {/* توهج لوني خفيف عند الـhover */}
-                <div className={`pointer-events-none absolute inset-0 ${c.bg} opacity-0 transition-opacity duration-500 group-hover:opacity-[0.06]`} />
-
                 {/* الجزء العلوي — نظرة عامة على التصنيف */}
                 <Link
                   href={`/genres/${slug}`}
@@ -152,13 +122,12 @@ export default async function GenresPage() {
                   aria-label={`نظرة عامة على تصنيف ${genre.name_ar}`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 ${c.bg} ${c.border} ${c.glow} shadow-md transition-transform duration-300 group-hover:scale-125`} />
-                    <h2 className="text-xl font-black text-paper transition-colors duration-300 group-hover:text-white">
+                    <h2 className="text-xl font-extrabold text-paper transition-colors duration-150 group-hover:text-accent">
                       {genre.name_ar}
                     </h2>
                   </div>
                   {genre.name_en && genre.name_en !== genre.name_ar && (
-                    <p className="mt-1.5 pr-7 text-[11px] font-semibold uppercase tracking-wider text-subtle">
+                    <p className="mt-1 font-english text-[12px] text-subtle" dir="ltr">
                       {genre.name_en}
                     </p>
                   )}
@@ -175,9 +144,9 @@ export default async function GenresPage() {
                       }`}
                       aria-label={`أفلام ${genre.name_ar}`}
                     >
-                      <Film className="h-4 w-4 text-accent transition-transform duration-300 group-hover/m:scale-110" />
+                      <Film className="h-4 w-4 text-muted" />
                       <span className="text-sm font-bold text-muted transition-colors duration-300 group-hover/m:text-accent">أفلام</span>
-                      <span className="text-sm font-black tabular-nums text-accent">{genre.movie_count.toLocaleString('ar-EG')}</span>
+                      <span className="text-sm font-bold tabular-nums text-paper">{genre.movie_count.toLocaleString('ar-EG')}</span>
                     </Link>
                   )}
                   {genre.series_count > 0 && (
@@ -188,9 +157,9 @@ export default async function GenresPage() {
                       }`}
                       aria-label={`مسلسلات ${genre.name_ar}`}
                     >
-                      <Tv className="h-4 w-4 text-accent transition-transform duration-300 group-hover/s:scale-110" />
+                      <Tv className="h-4 w-4 text-muted" />
                       <span className="text-sm font-bold text-muted transition-colors duration-300 group-hover/s:text-accent">مسلسلات</span>
-                      <span className="text-sm font-black tabular-nums text-accent">{genre.series_count.toLocaleString('ar-EG')}</span>
+                      <span className="text-sm font-bold tabular-nums text-paper">{genre.series_count.toLocaleString('ar-EG')}</span>
                     </Link>
                   )}
                 </div>

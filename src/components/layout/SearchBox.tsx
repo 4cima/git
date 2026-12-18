@@ -58,7 +58,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
             <button
               key={key}
               onClick={() => onKeyPress(key)}
-              className="px-3 py-2.5 min-w-[32px] bg-raised hover:bg-white/10 active:bg-white/15 border border-line-strong rounded text-sm text-white font-medium transition-all active:scale-95"
+              className="px-3 py-2.5 min-w-[32px] bg-raised hover:bg-white/10 active:bg-white/15 border border-line-strong rounded text-sm text-paper font-medium transition-all active:scale-95"
             >
               {key}
             </button>
@@ -87,7 +87,7 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
         {/* Space */}
         <button
           onClick={() => onKeyPress('space')}
-          className="flex-1 px-8 py-2.5 bg-white/10 hover:bg-white/15 active:bg-slate-500 border border-line-strong rounded text-sm text-white font-medium transition-all active:scale-95"
+          className="flex-1 px-8 py-2.5 bg-white/10 hover:bg-white/15 active:bg-white/20 border border-line-strong rounded text-sm text-paper font-medium transition-all active:scale-95"
         >
           مسافة
         </button>
@@ -529,16 +529,16 @@ export function SearchBox() {
         className={`nav-search-modal ${isOpen ? 'nav-search-modal-open' : ''} w-[280px] sm:w-[320px] max-h-screen z-[999] flex flex-col`}
         style={{
           position: 'fixed',
-          top: '0',
-          left: '20px',
+          top: '10px',
+          left: '12px',
         }}
       >
               {/* Main Search Container */}
-              <div className="bg-surface border border-line-strong rounded-lg shadow-2xl overflow-hidden">
+              <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)]">
                 
                 {/* Header with Search Input */}
-                <div className="relative bg-raised/80 border-b border-line-strong">
-                  <div className="flex items-center gap-2 px-2 py-1">
+                <div className="relative border-b border-line bg-raised/60">
+                  <div className="flex items-center gap-2 px-2.5 py-2">
                     <input
                       ref={inputRef}
                       type="text"
@@ -552,8 +552,8 @@ export function SearchBox() {
                           handleResultClick()
                         }
                       }}
-                      placeholder="ابحث..."
-                      className="flex-1 bg-surface/50 text-white placeholder-subtle outline-none text-xs font-medium px-2 py-0.5 rounded border border-line-strong focus:border-line-strong"
+                      placeholder="اسم الفيلم أو المسلسل..."
+                      className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 text-sm font-medium text-paper placeholder-subtle outline-none transition-colors focus:border-accent/60"
                       autoComplete="off"
                     />
                     
@@ -695,7 +695,7 @@ export function SearchBox() {
                             className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
                               sortBy === option.value
                                 ? 'bg-green-500/20 text-green-400 border border-green-500/50'
-                                : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-white'
+                                : 'bg-raised/50 text-muted border border-line-strong hover:bg-raised hover:text-paper'
                             }`}
                           >
                             {option.label}
@@ -786,7 +786,7 @@ export function SearchBox() {
                                   
                                   {/* Title Below Poster */}
                                   <div className="p-1.5 space-y-0.5">
-                                    <h4 className="text-[11px] font-bold text-white line-clamp-1 leading-tight">
+                                    <h4 className="text-[11px] font-bold text-paper line-clamp-1 leading-tight">
                                       {titleAr}
                                     </h4>
                                     <p className="text-[9px] text-muted line-clamp-1 leading-tight">

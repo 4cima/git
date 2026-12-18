@@ -25,7 +25,7 @@ const ERROR_CONFIGS: Record<ErrorType, {
   defaultMessage: { ar: string; en: string } 
 }> = {
   network: {
-    icon: <AlertCircle className="w-12 h-12 text-amber-500" />,
+    icon: <AlertCircle className="w-12 h-12 text-accent" />,
     defaultTitle: { ar: 'خطأ في الاتصال', en: 'Connection Error' },
     defaultMessage: { 
       ar: 'تعذر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.',
@@ -33,7 +33,7 @@ const ERROR_CONFIGS: Record<ErrorType, {
     },
   },
   notFound: {
-    icon: <AlertCircle className="w-12 h-12 text-yellow-500" />,
+    icon: <AlertCircle className="w-12 h-12 text-accent" />,
     defaultTitle: { ar: 'المحتوى غير موجود', en: 'Content Not Found' },
     defaultMessage: { 
       ar: 'عذراً، لم نتمكن من العثور على المحتوى المطلوب.',
@@ -49,7 +49,7 @@ const ERROR_CONFIGS: Record<ErrorType, {
     },
   },
   validation: {
-    icon: <AlertCircle className="w-12 h-12 text-orange-500" />,
+    icon: <AlertCircle className="w-12 h-12 text-accent" />,
     defaultTitle: { ar: 'خطأ في البيانات', en: 'Data Error' },
     defaultMessage: { 
       ar: 'البيانات المدخلة غير صحيحة. يرجى التحقق والمحاولة مرة أخرى.',
@@ -57,7 +57,7 @@ const ERROR_CONFIGS: Record<ErrorType, {
     },
   },
   generic: {
-    icon: <AlertCircle className="w-12 h-12 text-amber-500" />,
+    icon: <AlertCircle className="w-12 h-12 text-accent" />,
     defaultTitle: { ar: 'حدث خطأ', en: 'An Error Occurred' },
     defaultMessage: { 
       ar: 'عذراً، حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.',
@@ -91,7 +91,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center min-h-[400px] p-8 text-center bg-amber-950/20 backdrop-blur-md border border-amber-500/10 rounded-2xl',
+        'flex flex-col items-center justify-center min-h-[400px] p-8 text-center bg-accent/20 backdrop-blur-md border border-accent/10 rounded-2xl',
         className
       )}
       role="alert"
@@ -103,22 +103,22 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
       </div>
 
       {/* Title */}
-      <h2 className="text-2xl font-bold text-amber-400 mb-2 font-amiri">
+      <h2 className="text-2xl font-bold text-accent mb-2 font-amiri">
         {displayTitle}
       </h2>
 
       {/* Message */}
-      <p className="text-amber-100/60 mb-6 max-w-md">
+      <p className="text-accent/60 mb-6 max-w-md">
         {displayMessage}
       </p>
 
       {/* Error details (only in development) */}
       {process.env.NODE_ENV === 'development' && errorMessage && (
         <details className="mb-6 text-left max-w-md w-full">
-          <summary className="cursor-pointer text-sm text-amber-500/60 hover:text-amber-500">
+          <summary className="cursor-pointer text-sm text-accent/60 hover:text-accent">
             {lang === 'ar' ? 'تفاصيل الخطأ (للمطورين)' : 'Error Details (for developers)'}
           </summary>
-          <pre className="mt-2 p-4 bg-amber-950/40 rounded-lg text-xs overflow-auto text-amber-300">
+          <pre className="mt-2 p-4 bg-accent/40 rounded-lg text-xs overflow-auto text-accent">
             {errorMessage}
           </pre>
         </details>
@@ -129,7 +129,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
         {onRetry && (
           <button
             onClick={onRetry}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-accent hover:bg-accent text-black font-bold rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
             aria-label={lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
@@ -140,7 +140,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
         {showBackButton && (
           <button
             onClick={() => router.back()}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-amber-950/60 hover:bg-amber-950/80 text-amber-400 border border-amber-500/20 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-accent/60 hover:bg-accent/80 text-accent border border-accent/20 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
             aria-label={lang === 'ar' ? 'العودة للخلف' : 'Go Back'}
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -151,7 +151,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
         {showHomeButton && (
           <button
             onClick={() => router.push('/')}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-amber-950/60 hover:bg-amber-950/80 text-amber-400 border border-amber-500/20 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-accent/60 hover:bg-accent/80 text-accent border border-accent/20 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
             aria-label={lang === 'ar' ? 'العودة للصفحة الرئيسية' : 'Go to Home'}
           >
             <Home className="w-4 h-4" aria-hidden="true" />
