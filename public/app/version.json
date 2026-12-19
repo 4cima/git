@@ -1,18 +1,19 @@
 {
   "android": {
-    "versionCode": 11,
-    "versionName": "2.2",
+    "versionCode": 12,
+    "versionName": "2.2.1",
     "url": "https://4cima.com/app/4cima-app.apk",
     "minVersionCode": 0,
-    "sha256": "2d6dedc020cc14eca73ea591170b89d1530b39c4b7ee337b70a9448264b67491"
+    "sha256": "7038300c7920ba62c72c39d574d40ab3bb51dd7e73e92556d4d910b6dda0d6c3"
   },
   "windows": {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "url": "https://4cima.com/app/4cima-desktop.exe",
-    "sha256": "2d2aea9daea8dac82b343df1eb0fb3721a1ba7c0d0bc3bf9ab0b6b6c5bc92141",
+    "sha256": "e3d49072c74aa9522f31b22e1dde3eca44aeefe773881080280a25a711e841e7",
     "minVersion": "1.0.0",
     "official": {
-      "1.2.0": "2d2aea9daea8dac82b343df1eb0fb3721a1ba7c0d0bc3bf9ab0b6b6c5bc92141"
+      "1.2.0": "2d2aea9daea8dac82b343df1eb0fb3721a1ba7c0d0bc3bf9ab0b6b6c5bc92141",
+      "1.2.1": "e3d49072c74aa9522f31b22e1dde3eca44aeefe773881080280a25a711e841e7"
     }
   }
 }
