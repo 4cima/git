@@ -673,7 +673,7 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
               <span>
                 <Tv className="mb-4 h-7 w-7 text-accent" />
                 <span className="block text-xl font-extrabold text-paper sm:text-2xl">كل المسلسلات</span>
-                <span className="mt-1 block text-sm text-muted">المواسم والحلقات والقصة الكاملة</span>
+                <span className="mt-1 block text-sm text-muted">كل المواسم والحلقات</span>
               </span>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-paper transition-colors duration-150 group-hover:border-transparent group-hover:bg-accent group-hover:text-accent-ink">
                 <ArrowLeft className="h-4 w-4" />

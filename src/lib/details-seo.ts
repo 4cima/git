@@ -23,7 +23,7 @@ export function buildDetailsTitle(opts: {
   /** @deprecated الاسم الإنجليزي لم يعد يدخل <title> إطلاقًا — يُقبل للتوافق الخلفي ويتُهمَل */
   nameEn?: unknown
   year?: unknown
-  intent: string // مثال: « – المواسم والحلقات والأبطال» أو '' بلا إضافة
+  intent: string // مثال: « – المواسم والحلقات» أو '' بلا إضافة
 }): string {
   // صفوف D1 بترجع SqlValue — نوحّدها نصوصًا هنا
   const rawAr = String(opts.nameAr ?? '').trim()

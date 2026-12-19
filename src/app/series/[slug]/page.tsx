@@ -48,13 +48,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const nameAr = stripBrand(series.name_ar || series.name_en) || 'مسلسل'
 
-  // القالب (تعديل 2026-10): «مسلسل {عربي} ({سنة}) – المواسم والحلقات والأبطال | فور سيما»
+  // القالب (تعديل 2026-12): «مسلسل {عربي} ({سنة}) – المواسم والحلقات | فور سيما»
   // الاسم الإنجليزي لم يعد يدخل وسم <title> إطلاقًا (حماية من تصنيف الصفحة كبث مقرصن)
   const title = buildDetailsTitle({
     typePrefix: 'مسلسل',
     nameAr,
     year: series.first_air_year,
-    intent: ' – المواسم والحلقات والأبطال',
+    intent: ' – المواسم والحلقات',
   })
 
   // التصنيفات للقالب الاحتياطي للوصف
