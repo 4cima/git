@@ -4,6 +4,12 @@
   // الـwrapper ده بيضيف كاش الحافة (Cache API) قبل الـhandler — راجع src/edge-cache-worker.ts
   "main": "src/edge-cache-worker.ts",
   "compatibility_date": "2026-08-20",
+  // سجلات الأخطاء (Workers Logs) — بتتحفظ 7 أيام في حساب كلاودفلير، عشان أي خطأ 5xx
+  // يبان سببه بالظبط (الحادثة اللي اتبلّغ عنها في Search Console 21/12 ما كانش ليها سجل)
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
   "compatibility_flags": [
     "nodejs_compat",
     "global_fetch_strictly_public"
