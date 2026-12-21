@@ -14,8 +14,6 @@ import { usePathname } from 'next/navigation'
 import { ADS_V2, hasScriptSrc } from '@/config/adsV2'
 import { useAdsEnabled } from '@/lib/adsRuntime'
 import { isHostAllowed } from '@/lib/adsAllowlist'
-import { AdsterraBanner } from './AdsterraBanner'
-import { getAdByNum } from '@/data/ads/4cima.com'
 
 /** حقن HTML شبكة (يشمل وسوم script) داخل حاوية — innerHTML لا ينفذ السكربتات
  *  فنُعيد إنشاءها كعناصر حقيقية مع نسخ كل الخصائص. */

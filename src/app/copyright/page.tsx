@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Copyright, Scale, FileText, Shield, Database, Youtube, Mail, ArrowRight } from 'lucide-react'
+import { Copyright, Scale, FileText, Database, Youtube, Mail, ArrowRight } from 'lucide-react'
 
 export default function CopyrightPage() {
   return (

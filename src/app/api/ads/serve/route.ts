@@ -5,7 +5,7 @@
  * Cache-Control: private, no-store — kill switch (provider paused) is instant.
  */
 import { NextResponse } from 'next/server';
-import { executeAll, executeFirst } from '@/lib/db';
+import { executeAll } from '@/lib/db';
 import { isHostAllowed, isSafeAdUrl } from '@/lib/adsAllowlist';
 import { clientKey, rateLimit } from '@/lib/rateLimit';
 
