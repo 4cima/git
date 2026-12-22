@@ -7,13 +7,14 @@
     "sha256": "20ac4269bf229e1a7731189b6456f6f0bbbf531b61ea7cabcee7d5a124608ec1"
   },
   "windows": {
-    "version": "1.2.1",
+    "version": "1.2.2",
     "url": "https://4cima.com/app/4cima-desktop.exe",
-    "sha256": "e3d49072c74aa9522f31b22e1dde3eca44aeefe773881080280a25a711e841e7",
+    "sha256": "70713856f06c453d1ae5cc8db3c962ddf5a6b179fd13d7d3439e3bd54c65f224",
     "minVersion": "1.0.0",
     "official": {
       "1.2.0": "2d2aea9daea8dac82b343df1eb0fb3721a1ba7c0d0bc3bf9ab0b6b6c5bc92141",
-      "1.2.1": "e3d49072c74aa9522f31b22e1dde3eca44aeefe773881080280a25a711e841e7"
+      "1.2.1": "e3d49072c74aa9522f31b22e1dde3eca44aeefe773881080280a25a711e841e7",
+      "1.2.2": "70713856f06c453d1ae5cc8db3c962ddf5a6b179fd13d7d3439e3bd54c65f224"
     }
   }
 }
