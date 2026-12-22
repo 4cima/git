@@ -1,13 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { executeFirst, executeAll } from '@/lib/db'
 import { getGenreWithSiblings, getTvGenreIds, buildTvGenreClause, buildGenreWhereClause, buildGenreParams, buildGenreExclusionClause, buildGenreExclusionParams, resolveGenreSlug } from '@/lib/genre-siblings'
-import { filterExcludedGenres } from '@/utils/excludedGenres'
-
-/* فلتر التصنيفات الأربعة (Talk Show + War & Politics + Documentary + History) داخل SQL مباشرة —
-   يضمن عدد صفحة ثابتًا (20) وترقيم OFFSET على صفوف نظيفة فلا نقص ولا تداخل بين الصفحات.
-   `alias` = الاسم المستعار للجدول في الاستعلام ('' لجداول الكاش بلا alias). */
-const excludedGenreSqlClause = (alias: string): string =>
-  `NOT EXISTS (SELECT 1 FROM json_each(${alias}genres_json) WHERE json_extract(value, '$.tmdb_id') IN (10767, 10768, 99, 36))`
+import { filterExcludedGenres, excludedGenreSql } from '@/utils/excludedGenres'
 
 export const dynamic = 'force-dynamic'
 
@@ -135,7 +129,7 @@ export async function GET(
                     'movie' as media_type
              FROM list_movies_genre
              WHERE genre_tmdb_id = ?
-               AND ${excludedGenreSqlClause('')}
+               AND ${excludedGenreSql('')}
                /* anti-join بدل NOT IN: كلفة الـNOT IN تتضخم بحجم مجموعة blocked
                   (LIST SUBQUERY + MULTI-INDEX OR) بينما الـNOT EXISTS بروب واحد
                   على فهرس tmdb_id الفريد لكل صف مرشَّح — الكلفة مربوطة بحجم الصفحة */
@@ -172,7 +166,7 @@ export async function GET(
                     'tv' as media_type
              FROM list_series_genre
              WHERE genre_tmdb_id = ?
-               AND ${excludedGenreSqlClause('')}
+               AND ${excludedGenreSql('')}
                /* anti-join بدل NOT IN — نفس منطق الأفلام أعلاه: كلفة ثابتة بحجم الصفحة */
                AND NOT EXISTS (SELECT 1 FROM tv_series tb
                  WHERE tb.tmdb_id = list_series_genre.tmdb_id
@@ -209,7 +203,7 @@ export async function GET(
          FROM movies m
          WHERE ${whereClause}
            AND ${approvedClause}
-           AND ${excludedGenreSqlClause('m.')}
+           AND ${excludedGenreSql('m.')}
            AND ${strictMovies}
          ORDER BY m.${sortColumn} ${sortOrder}, m.id ${sortOrder}
          LIMIT ? OFFSET ?`,
@@ -232,7 +226,7 @@ export async function GET(
          WHERE ${whereClauseSeries}
            AND ${exclusionSeries}
            AND ${approvedClause}
-           AND ${excludedGenreSqlClause('s.')}
+           AND ${excludedGenreSql('s.')}
            AND ${strictSeries}
          ORDER BY s.${sortColumn} ${sortOrder}, s.id ${sortOrder}
          LIMIT ? OFFSET ?`,
@@ -261,7 +255,7 @@ export async function GET(
                   m.overview_ar, m.overview_en, m.genres_json, m.original_language,
                   'movie' as media_type
            FROM movies m WHERE ${whereClause}
-             AND ${excludedGenreSqlClause('m.')}
+             AND ${excludedGenreSql('m.')}
              AND (IFNULL(m.filter_status, 'clean') IN ('clean', 'reviewed_approved'))
              AND m.release_year IS NOT NULL AND m.release_year >= 2000
              AND ${strictMovies}
@@ -275,7 +269,7 @@ export async function GET(
                   'tv' as media_type
            FROM tv_series s WHERE ${whereClauseSeries}
              AND ${exclusionSeries}
-             AND ${excludedGenreSqlClause('s.')}
+             AND ${excludedGenreSql('s.')}
              AND (IFNULL(s.filter_status, 'clean') IN ('clean', 'reviewed_approved'))
              AND s.first_air_year IS NOT NULL AND s.first_air_year >= 2000
              AND ${strictSeries}

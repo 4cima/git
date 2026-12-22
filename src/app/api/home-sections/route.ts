@@ -11,10 +11,10 @@ export const dynamic = 'force-dynamic'
  * الاستعلامات نفسها تُستخدم في SSR للصفحة الرئيسية (src/app/page.tsx) عبر
  * src/lib/home-sections-query — هذا الراوت للتحيين كلاينت-سايد فقط.
  *
- * كاش مزدوج: كاش الذاكرة 30 دقيقة (الجداول تتغير مرة يومياً) + s-maxage للـCDN.
+ * كاش مزدوج: ذاكرة دقيقة واحدة (أطول من كده بترجّع نسخة قديمة للحافة بعد مسح الكاش) + s-maxage للـCDN.
  */
 
-const HOME_SECTIONS_TTL_MS = 30 * 60 * 1000
+const HOME_SECTIONS_TTL_MS = 60 * 1000
 
 interface HomeSectionsData {
   sciFi: unknown[]
@@ -36,7 +36,7 @@ async function getHomeSections(): Promise<HomeSectionsData> {
   try {
     const result = await fetchHomeSections()
 
-    // فلتر مركزي: يستبعد Talk Show + War & Politics + Documentary + History
+    // التصنيفات المخفية (excludedGenres.ts)
     const data: HomeSectionsData = {
       sciFi: filterExcludedGenres(sanitize(result.sciFi)),
       anime: filterExcludedGenres(sanitize(result.anime)),

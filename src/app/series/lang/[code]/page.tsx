@@ -60,7 +60,7 @@ export default async function SeriesLangPage({ params }: PageProps) {
     const languages = lang.filter.split(',').map(l => l.trim()).filter(l => l)
 
     /* anti-join على جدول الممنوعات المُجمّع (excluded_genre_series_ids — يبنيه
-       build-genre-index.js في سلسلة المزامنة بنفس البوابات) بدل json_each:
+       rebuild-lists.js في سلسلة المزامنة بنفس البوابات) بدل json_each:
        مع الفهرس المركّب الجزئي idx_tv_lang_listing (original_language,
        popularity DESC, id DESC) يتوقف البحث عند LIMIT (~50 صفًا/نداء) بدل
        مسح كل صفوف اللغة + فرز مؤقت (كان 43 ألف صف مقروء للإنجليزية).

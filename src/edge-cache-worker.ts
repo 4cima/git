@@ -22,6 +22,8 @@
  *   /admin و /api/admin (محميين) • /api/ads (زر الإيقاف الفوري) • /api/continue-watching
  *   • /search (استعلامات لا نهائية) • /profile وكل الصفحات الشخصية • أي API غير معلنة الكاش
  *
+ * رد اتبنى وقاعدة البيانات بتفشل (صفحة فاضية أو 404 غلط) مابيتخزنش — شوف markDbError في src/lib/db.ts.
+ *
  * ملاحظات:
  *   - المفتاح للصفحات = الـpath بس من غير query (الصفحات المكتاشة مبتقراش searchParams — اتحقق منها)
  *     عشان استعلامات الزواحف العشوائية ما تبعثش الكاش بمفاتيح لا نهائية.
@@ -120,6 +122,9 @@ function isPublicCacheable(cacheControl: string | null): boolean {
   );
 }
 
+const dbFailedSince = (time: number): boolean =>
+  ((globalThis as { __dbErrorAt?: number }).__dbErrorAt ?? 0) >= time;
+
 function withHeader(res: Response, value: "HIT" | "MISS"): Response {
   const headers = new Headers(res.headers);
   headers.set("x-edge-cache", value);
@@ -175,6 +180,7 @@ async function serve(request: Request, env: Env, ctx: WorkerCtx): Promise<Respon
       return withHeader(cached, "HIT");
     }
 
+    const startedAt = Date.now();
     const res = await handler.fetch(request, env, ctx);
 
     const shouldCache =
@@ -209,13 +215,14 @@ async function serve(request: Request, env: Env, ctx: WorkerCtx): Promise<Respon
         );
       }
       headers.set("x-edge-cache", "MISS");
-      const edgeCopy = new Response(res.clone().body, {
-        status: res.status,
-        statusText: res.statusText,
-        headers,
-      });
+      const copy = res.clone();
       ctx.waitUntil(
-        edgeCache.put(cacheKey, edgeCopy).catch(() => {
+        (async () => {
+          // الصفحة بتوصل على أجزاء: لازم تكمل الأول عشان نعرف لو استعلام فشل في النص
+          const body = await copy.arrayBuffer();
+          if (dbFailedSince(startedAt)) return;
+          await edgeCache.put(cacheKey, new Response(body, { status: res.status, statusText: res.statusText, headers }));
+        })().catch(() => {
           // أي رفض من الـCache API (Set-Cookie/حجم/قيود) = تخطّي صامت، الرد واصل للزائر برضه
         }),
       );

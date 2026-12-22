@@ -227,10 +227,8 @@ async function addEpisodes(ids, report) {
 
 function rebuildLists() {
   const { spawnSync } = require('child_process');
-  for (const cmd of [['scripts/5-precompute-lists.js'], ['scripts/3-sync-to-d1.js', '--chain-only']]) {
-    const res = spawnSync(process.execPath, cmd, { stdio: 'inherit' });
-    if (res.status !== 0) console.error(`⚠ فشل ${cmd.join(' ')}`);
-  }
+  const res = spawnSync(process.execPath, ['scripts/rebuild-lists.js'], { stdio: 'inherit' });
+  if (res.status !== 0) console.error('⚠ القوايم ما اتحدثتش — شغّل: node scripts/rebuild-lists.js');
 }
 
 async function main() {

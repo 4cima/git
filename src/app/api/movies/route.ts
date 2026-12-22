@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { executeAll, executeFirst } from '@/lib/db'
-import { sanitizeSearchInput } from '@/lib/search-utils'
+import { listSearchFilter } from '@/lib/search-utils'
 import { resolveGenreSlug } from '@/lib/genre-siblings'
 import { filterExcludedGenres } from '@/utils/excludedGenres'
 
@@ -31,16 +31,16 @@ export async function GET(request: NextRequest) {
     const args: (string | number)[] = []
 
     let ftsJoin = ''
+    let searchOrder = ''
     /* الفهرس المجمّع للتصنيف (movies_by_genre) — يُفعَّل مع ?genre= فقط */
     let genreJoin = ''
     let sortRef = 'movies'
-    if (search) {
-      const sanitized = sanitizeSearchInput(search)
-      if (sanitized) {
-        ftsJoin = 'JOIN movies_fts ON movies.id = movies_fts.rowid'
-        conditions.push('movies_fts MATCH ?')
-        args.push(sanitized)
-      }
+    const searchFilter = search ? listSearchFilter(search, 'movies') : null
+    if (searchFilter) {
+      ftsJoin = searchFilter.join
+      searchOrder = searchFilter.order
+      conditions.push(searchFilter.condition)
+      args.push(...searchFilter.args)
     }
 
     if (genre) {
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
           pagination: { page, limit, hasMore: false, totalPages: 1 }
         })
       }
-      /* العضوية محسوبة مسبقًا في movies_by_genre (scripts/build-genre-index.js —
+      /* العضوية محسوبة مسبقًا في movies_by_genre (scripts/rebuild-lists.js —
          نفس البوابات والاستبعادات وقواعد العضوية) ⇒ بحث نطاقي على PK
          (genre_id, sort, id) بقراءة ~25-50 صفًا بدل مسح json_each للكتالوج
          كله (~410K/نداء). أعمدة العرض تبقى من movies الحي (JOIN بالـPK)
@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
     
     /* (E-13) الفلاتر المزالة من هذا المسار: rating_max + runtime_min/max — لا ترسلها أي واجهة */
 
-    // Exclude unwanted genres (Talk Show, War & Politics, Documentary, History) —
+    // Exclude unwanted genres (excludedGenres.ts) —
     // anti-join على جدول الممنوعات المُجمّع (probe واحد لكل صف مرشَّح) بدل json_each
     // الذي كان يمسح الكتالوج كاملًا. نفس الدلالات: genres_json IS NULL ⇒ يُقبل.
     conditions.push(`(movies.genres_json IS NULL OR eg.tmdb_id IS NULL)`)
@@ -172,7 +172,7 @@ export async function GET(request: NextRequest) {
        ${ftsJoin}
        ${genreJoin}
        ${whereClause}
-       ORDER BY ${search ? 'rank,' : ''} ${sortRef}.${sortColumn} ${sortOrder}, movies.id ${sortOrder}
+       ORDER BY ${searchOrder} ${sortRef}.${sortColumn} ${sortOrder}, movies.id ${sortOrder}
        LIMIT ? OFFSET ?`,
       [...args, limit + 1, offset]
     )

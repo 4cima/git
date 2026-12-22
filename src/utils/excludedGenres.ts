@@ -1,68 +1,49 @@
 /**
- * Excluded Genres Utility
- * فلتر موحّد يستبعد المحتوى غير المرغوب من كل أقسام الموقع
- * (Talk Show + War & Politics + Documentary + History)
+ * التصنيفات المخفية من كل أقسام الموقع: البرامج الحوارية والوثائقي.
+ * (التاريخي والحربي رجعوا 2026-12-23: كانوا مخفيين 383 عمل مشهور زي Oppenheimer وVikings.)
  *
- * يُستخدم في:
- * - Page-level data fetchers (homepage, movies, series listings)
- * - API routes (/api/home, /api/genres/[slug])
- * - في الـ client كـ safety net
+ * ⚠️ نفس القايمة في scripts/rebuild-lists.js (بيقف لو اختلفت). بعد أي تغيير:
+ *    node scripts/rebuild-lists.js
  */
+export const EXCLUDED_GENRE_IDS_LIST: readonly number[] = [10767, 99]
 
-export {}
+/**
+ * تصنيفات ملهاش صفحة ولا كارت: المخفي + «حرب وسياسة» (10768) لأن أعماله
+ * معروضة في صفحة «حرب» (genre-siblings.ts) والصفحتين هيبقوا نسخة من بعض.
+ */
+export const GENRES_WITHOUT_PAGE: ReadonlySet<number> = new Set([...EXCLUDED_GENRE_IDS_LIST, 10768])
 
-const EXCLUDED_GENRE_IDS = new Set<number>([
-  10767, // Talk Show
-  10768, // War & Politics
-  99,    // Documentary
-  36,    // History (Historical)
-])
+const EXCLUDED = new Set<number>(EXCLUDED_GENRE_IDS_LIST)
 
-/** فحص سريع: هل الـ ID موجود في القائمة الممنوعة؟ */
 export function isExcludedGenreId(id: number | string | undefined | null): boolean {
-  if (id == null) return false
-  const n = typeof id === 'string' ? parseInt(id, 10) : id
-  return Number.isFinite(n) && EXCLUDED_GENRE_IDS.has(n)
+  return id != null && EXCLUDED.has(Number(id))
 }
 
-/** فحص على صف قاعدة بيانات: حقل genres_json يكون string (JSON) أو object جاهز */
-export function hasExcludedGenre(
-  genresJson: string | unknown[] | null | undefined
-): boolean {
+/** فحص على صف قاعدة بيانات: genres_json نص JSON أو مصفوفة جاهزة */
+export function hasExcludedGenre(genresJson: string | unknown[] | null | undefined): boolean {
   if (!genresJson) return false
   try {
-    const genres =
-      typeof genresJson === 'string' ? JSON.parse(genresJson) : genresJson
-    if (Array.isArray(genres)) {
-      return genres.some((g: { id?: number; tmdb_id?: number } | number) => {
-        const id = typeof g === 'number' ? g : g?.id ?? g?.tmdb_id
-        return typeof id === 'number' && EXCLUDED_GENRE_IDS.has(id)
-      })
-    }
+    const genres = typeof genresJson === 'string' ? JSON.parse(genresJson) : genresJson
+    return (
+      Array.isArray(genres) &&
+      genres.some((g: { id?: number; tmdb_id?: number } | number) =>
+        EXCLUDED.has(Number(typeof g === 'number' ? g : (g?.id ?? g?.tmdb_id)))
+      )
+    )
   } catch {
-    // Silent
+    return false
   }
-  return false
 }
 
-/** فلتر جاهز للقوائم: يُرجع العناصر التي لا تنتمي لأي genre ممنوع */
+/** العناصر اللي مش في أي تصنيف مخفي */
 export function filterExcludedGenres<T extends { genres_json?: string | unknown[] | null }>(
   items: readonly T[] | null | undefined
 ): T[] {
-  if (!items || items.length === 0) return []
-  return items.filter((item) => !hasExcludedGenre(item.genres_json))
+  return (items ?? []).filter((item) => !hasExcludedGenre(item.genres_json))
 }
 
+/** نفس الاستبعاد جوه SQL — عشان عدد عناصر الصفحة يفضل ثابت. alias زي 'm.' */
+export const excludedGenreSql = (alias = ''): string =>
+  `(NOT EXISTS (SELECT 1 FROM json_each(${alias}genres_json) WHERE json_extract(value, '$.tmdb_id') IN (${EXCLUDED_GENRE_IDS_LIST.join(', ')})))`
 
-/**
- * شرط SQL لاستبعاد المحتوى الممنوع من الاستعلام مباشرة
- * جولة التفريق: مطابقة ID حدّي عبر json_each (لا LIKE نصي).
- *
- * يضمن عدداً ثابتاً لكل صفحة (20 عنصراً) بدلاً من الفلترة بعد الجلب،
- * ويُبقي على filterExcludedGenres في الـ client كـ safety net فقط.
- */
-export const EXCLUDED_GENRE_SQL_CLAUSE =
-  `(NOT EXISTS (SELECT 1 FROM json_each(genres_json) WHERE json_extract(value, '$.tmdb_id') IN (10767, 10768, 99, 36)))`
-
-/** مصفوفة الـ IDs (للاستخدام في SQL / debugging) */
-export const EXCLUDED_GENRE_IDS_LIST: readonly number[] = Array.from(EXCLUDED_GENRE_IDS)
+export const EXCLUDED_GENRE_SQL_CLAUSE = excludedGenreSql()

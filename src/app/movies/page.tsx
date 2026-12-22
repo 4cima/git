@@ -34,7 +34,7 @@ async function getInitialMovies() {
   try {
     /* ===== (E-3) مصدر واحد: أول صفحة SSR بنفس استعلام /api/movies حرفياً =====
        نفس الجدول الحي movies + نفس البوابات + نفس الترتيب:
-         • استبعاد التصنيفات الأربعة في SQL (10767/10768/99/36) + فلتر JS كطبقة أمان
+         • استبعاد التصنيفات المخفية في SQL (excludedGenres.ts) + فلتر JS كطبقة أمان
          • بوابة الإخفاء (filter_status) + بوابة السنة (release_year >= 2000)
          • ORDER BY popularity DESC, movies.id DESC — نفس ترتيب الـAPI بالحرف
            (/api/movies: ORDER BY ${sortColumn} ${sortOrder}, movies.id ${sortOrder})

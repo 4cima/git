@@ -503,7 +503,7 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
 
                     {/* مؤشر الأعمال المعروضة — بيقول فين انت وبيسمح بالانتقال */}
                     {heroItems.length > 1 && (
-                      <div className="mt-8 flex items-center gap-1.5" data-hero-no-swipe>
+                      <div className="mt-5 flex items-center" data-hero-no-swipe>
                         {heroItems.map((item, idx) => (
                           <button
                             key={`dot-${item.id}`}
@@ -511,7 +511,7 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
                             aria-label={`عرض ${sanitizeTitle(item.title_ar)}`}
                             aria-current={idx === heroIndex ? 'true' : undefined}
                             onClick={() => idx !== heroIndex && handleHeroChange(idx, idx > heroIndex ? 'left' : 'right')}
-                            className="flex h-6 items-center"
+                            className="flex h-11 min-w-6 items-center justify-center px-1"
                           >
                             <span
                               className={`block h-1 rounded-full transition-all duration-300 ${

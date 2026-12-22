@@ -36,6 +36,8 @@ const FAVICON_BYTES = Uint8Array.from(atob(FAVICON_BASE64), (c) => c.charCodeAt(
 
 // رؤوس وظيفية فقط (بلا قيود أمنية على السكربتات — بطلب المالك).
 const COMMON_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000',
+  'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'fullscreen=*, encrypted-media=*, autoplay=*',
 };
@@ -56,6 +58,10 @@ const RESERVED_PATHS = new Set([
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.protocol === 'http:' && url.hostname.endsWith('4cima.stream')) {
+      url.protocol = 'https:';
+      return Response.redirect(url.href, 301);
+    }
     const session = sessionStep(request, url);
     if (session.response) return session.response;
     const res = await route(session.url);

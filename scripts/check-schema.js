@@ -24,7 +24,7 @@ async function query(sql) {
 }
 
 (async () => {
-  for (const table of ['movies', 'tv_series', 'genres', 'movies_fts', 'series_fts']) {
+  for (const table of ['movies', 'tv_series', 'genres', 'movies_search', 'series_search']) {
     try {
       const cols = await query(`PRAGMA table_info(${table})`);
       console.log(`\n${table} (${cols.length} cols): ${cols.map(c => c.name).join(', ')}`);

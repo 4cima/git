@@ -1,15 +1,12 @@
 /**
- * src/lib/search-content.ts
+ * البحث في الأفلام والمسلسلات — مصدر واحد لـ/api/search وصفحة /search.
  *
- * منطق البحث المشترك — مصدر واحد يخدم:
- *   - /api/search (البحث المنسدل في الهيدر — SearchBox)
- *   - صفحة /search (src/app/search/page.tsx)
- *
- * المنطق منقول حرفياً من src/app/api/search/route.ts (كان مضمّناً في الـ route
- * قبل استخراجه لدالة مشتركة) — لا تكرار لمنطق FTS.
+ * 1) حرف أو حرفين → short_titles_lookup
+ * 2) كل الكلمات موجودة في الاسم (عربي أو إنجليزي) بعد توحيد الكتابة
+ * 3) مفيش نتيجة → أقرب الأسماء (خطأ إملائي)، ومعاها closest: true
  */
 import { executeAll } from '@/lib/db'
-import { sanitizeSearchInput } from '@/lib/search-utils'
+import { normalizeSearch, parseQuery, similarity, MAX_QUERY_LENGTH, type ParsedQuery } from '@/lib/search-utils'
 import { filterExcludedGenres } from '@/utils/excludedGenres'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -36,146 +33,113 @@ export interface SearchContentResult {
   results: SearchContentItem[]
   totalFound: number
   searchStrategy: string
+  /** مفيش تطابق: دي أقرب أسماء للي اتكتب */
+  closest?: boolean
 }
 
-function calculateScore(
-  item: any,
-  query: string,
-  matchType: 'exact' | 'startsWith' | 'contains' | 'fuzzy'
-): number {
-  let score = 0
-  const matchScores = { exact: 100, startsWith: 70, contains: 40, fuzzy: 20 }
-  score += matchScores[matchType]
-  const titleLength = Math.min(item.title_ar?.length || 999, item.title_en?.length || 999)
-  const queryLength = query.length
-  if (queryLength <= 3) {
-    const lengthDiff = Math.abs(titleLength - queryLength)
-    score += Math.max(0, 50 - (lengthDiff * 5))
-  }
-  score += Math.min(30, (Number(item.popularity) || 0) / 100)
-  score += (Number(item.vote_average) || 0) * 2
-  const year = item.release_year || item.first_air_year || 0
-  if (year >= 2024) score += 20
-  else if (year >= 2020) score += 15
-  else if (year >= 2015) score += 10
-  else if (year >= 2010) score += 5
-  return score
-}
+const MAX_RESULTS = 50
 
-function getMatchType(title: string, query: string): 'exact' | 'startsWith' | 'contains' | null {
-  if (!title) return null
-  const t = title.toLowerCase()
-  const q = query.toLowerCase()
-  if (t === q) return 'exact'
-  if (t.startsWith(q)) return 'startsWith'
-  if (t.includes(q)) return 'contains'
-  return null
-}
+const SIDES = [
+  { type: 'movie', table: 'movies', index: 'movies_search', ar: 'title_ar', en: 'title_en', year: 'release_year' },
+  { type: 'tv', table: 'tv_series', index: 'series_search', ar: 'name_ar', en: 'name_en', year: 'first_air_year' },
+] as const
 
-async function cascadingSearch(query: string, queryLength: number) {
-  let allResults: any[] = []
-
-  // FTS5 search (>= 2 chars minimum)
-  if (queryLength >= 2) {
-    try {
-      const searchTerm = sanitizeSearchInput(query)
-      const [moviesFTS, seriesFTS] = await Promise.all([
-        executeAll(
-          `SELECT movies.id, movies.tmdb_id, movies.slug, movies.title_en, movies.title_ar,
-                  movies.poster_path, movies.release_year, movies.vote_average,
-                  movies.popularity, movies.filter_status, movies.genres_json,
-                  'movie' as media_type, 999 as search_level
-           FROM movies
-           JOIN movies_fts ON movies.id = movies_fts.rowid
-           WHERE movies_fts MATCH ?
-             AND (movies.filter_status IN ('clean', 'reviewed_approved') OR movies.filter_status IS NULL)
-           AND (movies.release_year IS NOT NULL AND movies.release_year >= 2000)
-           ORDER BY rank
-           LIMIT 30`,
-          [searchTerm]
-        ),
-        executeAll(
-          `SELECT tv_series.id, tv_series.tmdb_id, tv_series.slug, tv_series.name_en, tv_series.name_ar,
-                  tv_series.poster_path, tv_series.first_air_year, tv_series.vote_average,
-                  tv_series.popularity, tv_series.filter_status, tv_series.genres_json,
-                  'tv' as media_type, 999 as search_level
-           FROM tv_series
-           JOIN series_fts ON tv_series.id = series_fts.rowid
-           WHERE series_fts MATCH ?
-             AND (tv_series.filter_status IN ('clean', 'reviewed_approved') OR tv_series.filter_status IS NULL)
-           AND (tv_series.first_air_year IS NOT NULL AND tv_series.first_air_year >= 2000)
-           ORDER BY rank
-           LIMIT 30`,
-          [searchTerm]
-        )
-      ])
-      // فلتر: Talk Show + War & Politics + Documentary + History
-      allResults.push(...filterExcludedGenres([...moviesFTS, ...seriesFTS]))
-    } catch {
-      console.log('FTS5 search failed, continuing with fallback')
-    }
-  }
-
-  // Prefix search for 2-char queries - DISABLED (use FTS only)
-  // Level 998 queries on movies/tv_series tables removed to avoid full table scans
-
-  return allResults
-}
-
-/**
- * نفس سلوك GET /api/search بالضبط — تُستدعى من الـ route ومن صفحة /search من السيرفر
- */
-export async function searchContent(q: string): Promise<SearchContentResult> {
-  const queryLength = q.length
-
-  // 1-char & 2-char: short_titles_lookup (pre-indexed lists — instant, no full table scans)
-  if (queryLength <= 2) {
-    const results = await executeAll<SearchContentItem>(
-      `SELECT source_id as id, media_type, slug,
-              title_ar, title_en, name_ar, name_en,
-              poster_path, release_year, first_air_year,
-              vote_average, popularity, filter_status
-       FROM short_titles_lookup
-       WHERE title_length = ?
-         AND (LOWER(title_ar) LIKE LOWER(?) || '%' OR LOWER(title_en) LIKE LOWER(?) || '%'
-           OR LOWER(name_ar)  LIKE LOWER(?) || '%' OR LOWER(name_en)  LIKE LOWER(?) || '%')
-         AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
-         AND ((media_type = 'movie' AND release_year IS NOT NULL AND release_year >= 2000)
-           OR (media_type = 'tv' AND first_air_year IS NOT NULL AND first_air_year >= 2000))
-       ORDER BY
-         CASE WHEN LOWER(title_ar) = LOWER(?) OR LOWER(title_en) = LOWER(?)
-                   OR LOWER(name_ar) = LOWER(?) OR LOWER(name_en) = LOWER(?) THEN 1
-              ELSE 2 END,
-         popularity DESC
-       LIMIT 50`,
-      [queryLength, q, q, q, q, q, q, q, q]
+/** أفضل المرشحين من كل جدول. الحد الداخلي بيمنع كلمة زي «the» إنها تقرا عشرات الآلاف. */
+async function candidates(match: string, inner: number, limit: number, orderBy: string): Promise<SearchContentItem[]> {
+  const rows = await Promise.all(
+    SIDES.map((s) =>
+      executeAll<SearchContentItem>(
+        `SELECT m.id, m.tmdb_id, m.slug, m.${s.en}, m.${s.ar}, m.poster_path, m.${s.year}, m.vote_average,
+                m.vote_count, m.popularity, m.filter_status, m.genres_json, '${s.type}' AS media_type
+         FROM (SELECT rowid AS rid, rank AS r FROM ${s.index} WHERE ${s.index} MATCH ? ORDER BY rank LIMIT ${inner}) f
+         JOIN ${s.table} m ON m.id = f.rid
+         WHERE IFNULL(m.filter_status, 'clean') IN ('clean', 'reviewed_approved') AND m.${s.year} >= 2000
+         ORDER BY ${orderBy}
+         LIMIT ${limit}`,
+        [match]
+      )
     )
-    // فلتر دفاعي (short_titles_lookup لا يحتوي genres_json — الفلتر no-op هنا)
-    const filteredResults = filterExcludedGenres(results)
-    return { results: filteredResults, totalFound: filteredResults.length, searchStrategy: 'short-title-lookup' }
+  )
+  return filterExcludedGenres(rows.flat())
+}
+
+const titlesOf = (i: SearchContentItem) =>
+  [i.title_ar || i.name_ar, i.title_en || i.name_en].map(normalizeSearch).filter(Boolean)
+
+/** شهرة العمل: 0 لعمل محدش قيّمه، وحوالي 50 لأشهر الأعمال. */
+const fame = (i: SearchContentItem) =>
+  12 * Math.log10(1 + (Number(i.vote_count) || 0)) + Math.min(6, (Number(i.popularity) || 0) / 20)
+
+function score(item: SearchContentItem, q: ParsedQuery): number {
+  let best = 25
+  for (const t of titlesOf(item)) {
+    if (t === q.text || t === q.name) best = Math.max(best, 100)
+    else if (t.startsWith(`${q.name} `)) best = Math.max(best, 75)
+    else if (` ${t} `.includes(` ${q.name} `)) best = Math.max(best, 60)
+    else if (t.includes(q.name)) best = Math.max(best, 45)
+    else if (q.words.every((w) => t.includes(w))) best = Math.max(best, 40)
+  }
+  const year = item.release_year || item.first_air_year
+  return best + fame(item) + (q.year && year === q.year ? 60 : 0)
+}
+
+const rank = (items: SearchContentItem[], value: (i: SearchContentItem) => number) =>
+  items
+    .map((item) => ({ item, s: value(item) }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, MAX_RESULTS)
+    .map(({ item }) => item)
+
+async function shortTitles(q: string): Promise<SearchContentResult> {
+  const results = await executeAll<SearchContentItem>(
+    `SELECT source_id as id, media_type, slug,
+            title_ar, title_en, name_ar, name_en,
+            poster_path, release_year, first_air_year,
+            vote_average, popularity, filter_status
+     FROM short_titles_lookup
+     WHERE title_length = ?
+       AND (LOWER(title_ar) LIKE LOWER(?) || '%' OR LOWER(title_en) LIKE LOWER(?) || '%'
+         OR LOWER(name_ar)  LIKE LOWER(?) || '%' OR LOWER(name_en)  LIKE LOWER(?) || '%')
+       AND (filter_status IN ('clean', 'reviewed_approved') OR filter_status IS NULL)
+       AND ((media_type = 'movie' AND release_year IS NOT NULL AND release_year >= 2000)
+         OR (media_type = 'tv' AND first_air_year IS NOT NULL AND first_air_year >= 2000))
+     ORDER BY
+       CASE WHEN LOWER(title_ar) = LOWER(?) OR LOWER(title_en) = LOWER(?)
+                 OR LOWER(name_ar) = LOWER(?) OR LOWER(name_en) = LOWER(?) THEN 1
+            ELSE 2 END,
+       popularity DESC
+     LIMIT 50`,
+    [q.length, q, q, q, q, q, q, q, q]
+  )
+  return { results, totalFound: results.length, searchStrategy: 'short-title-lookup' }
+}
+
+export async function searchContent(input: string): Promise<SearchContentResult> {
+  const raw = input.trim().slice(0, MAX_QUERY_LENGTH)
+  const q = parseQuery(raw)
+  if (!q.text) return { results: [], totalFound: 0, searchStrategy: 'empty' }
+  if (q.text.length <= 2) return shortTitles(q.text)
+
+  if (q.match) {
+    const found = await candidates(q.match, 1500, 120, 'm.vote_count DESC')
+    // الكلمات القصيرة («of»، «2») مش في الفهرس: بترفع اللي فيه الجملة كاملة من غير ما تخفي الباقي
+    const results = rank(found, (i) => score(i, q))
+    if (results.length) return { results, totalFound: results.length, searchStrategy: 'words' }
   }
 
-  const allResults = await cascadingSearch(q, queryLength)
-  const seenIds    = new Set<string>()
-  const unique     = allResults
-    .filter(item => {
-      const id = `${item.media_type}-${item.id}`
-      if (seenIds.has(id)) return false
-      seenIds.add(id)
-      return true
-    })
-    .map(item => {
-      const titleAr = item.title_ar || item.name_ar || ''
-      const titleEn = item.title_en || item.name_en || ''
-      const mtAr    = getMatchType(titleAr, q)
-      const mtEn    = getMatchType(titleEn, q)
-      const best    = mtAr === 'exact' || mtEn === 'exact' ? 'exact'
-                    : mtAr === 'startsWith' || mtEn === 'startsWith' ? 'startsWith'
-                    : mtAr === 'contains'   || mtEn === 'contains'   ? 'contains' : 'fuzzy'
-      return { ...item, _score: calculateScore(item, q, best), _matchType: best }
-    })
-    .sort((a, b) => b._score - a._score)
-    .slice(0, 50)
+  if (q.fuzzy) {
+    const near = await candidates(q.fuzzy, 200, 200, 'f.r')
+    const close = near
+      .map((item) => ({ item, s: Math.max(0, ...titlesOf(item).map((t) => similarity(t, q.name))) }))
+      .filter((x) => x.s >= 0.5)
+    const best = Math.max(0, ...close.map((x) => x.s))
+    const byItem = new Map(close.map((x) => [x.item, x.s]))
+    const results = rank(
+      close.filter((x) => x.s >= best - 0.25).map((x) => x.item),
+      (i) => 100 * (byItem.get(i) ?? 0) + fame(i) / 2
+    )
+    return { results, totalFound: results.length, searchStrategy: 'closest', closest: results.length > 0 }
+  }
 
-  return { results: unique, totalFound: unique.length, searchStrategy: 'fts5-enhanced' }
+  return { results: [], totalFound: 0, searchStrategy: 'words' }
 }

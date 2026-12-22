@@ -54,7 +54,7 @@ export const dynamic = 'force-dynamic' // D1 not available at build time on CI
  * أيزلي لكل isolate وTTL قصير — يقلل زمن الاستجابة من ~ثانية إلى ~ميلي ثانية
  * لمعظم الطلبات دون أي خطر على حداثة المحتوى.
  */
-const HOME_DATA_TTL_MS = 30 * 60 * 1000 // 30 دقيقة (الجداول تتغير مرة يومياً)
+const HOME_DATA_TTL_MS = 60 * 1000 // أطول من كده بترجّع نسخة قديمة للحافة بعد مسح الكاش
 
 /** أقل سنة مسموح بها في أقسام الصفحة الرئيسية — لا يُعرض أبداً عمل أقدم من 10 سنوات */
 const MIN_YEAR = new Date().getFullYear() - 10

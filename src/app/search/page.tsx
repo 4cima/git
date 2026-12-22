@@ -57,15 +57,17 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   // نفس مصدر الهيدر: دالة البحث المشتركة التي تخدم /api/search
   let results: SearchContentItem[] = []
   let totalFound = 0
+  let closest = false
+  let failed = false
   if (query) {
     try {
       const res = await searchContent(query)
       results = res.results
       totalFound = res.totalFound
-    } catch {
-      // فشل البحث → حالة «لا نتائج» بدل كسر الصفحة
-      results = []
-      totalFound = 0
+      closest = res.closest === true
+    } catch (err) {
+      console.error('Search page failed:', err)
+      failed = true
     }
   }
 
@@ -76,7 +78,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   return (
     <div className="min-h-screen bg-ink text-paper" dir="rtl">
-      <div className="page-container pb-12 pt-24">
+      <div className="page-container pb-12 pt-32 md:pt-28">
         {/* رأس الصفحة */}
         <header className="mb-8">
           <h1 className="text-2xl font-extrabold md:text-4xl">
@@ -90,9 +92,13 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </h1>
           {query && (
             <p className="text-muted mt-2 text-sm">
-              {totalFound > 0
-                ? `تم العثور على ${totalFound} نتيجة`
-                : 'لا توجد نتائج مطابقة'}
+              {failed
+                ? 'البحث غير متاح الآن'
+                : closest
+                  ? 'لا يوجد اسم مطابق تمامًا، وهذه أقرب النتائج:'
+                  : totalFound > 0
+                    ? `تم العثور على ${totalFound} نتيجة`
+                    : 'لا توجد نتائج مطابقة'}
             </p>
           )}
         </header>
@@ -105,8 +111,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </div>
         ) : cards.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-muted font-semibold mb-2">لا توجد نتائج</p>
-            <p className="text-subtle text-sm mb-6">جرّب كلمات بحث مختلفة أو أقصر</p>
+            <p className="text-muted font-semibold mb-2">{failed ? 'تعذّر البحث مؤقتًا' : 'لا توجد نتائج'}</p>
+            <p className="text-subtle text-sm mb-6">{failed ? 'حدّث الصفحة وأعد المحاولة' : 'جرّب كلمات بحث مختلفة أو أقصر'}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/movies" className="btn-secondary px-5 py-2.5 text-sm">
                 تصفح الأفلام

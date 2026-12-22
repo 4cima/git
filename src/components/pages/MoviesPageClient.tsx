@@ -40,6 +40,7 @@ const GENRES = [
   { name: 'عائلي',        slug: 'family',           emoji: '🎪' },
   { name: 'فانتازيا',     slug: 'fantasy',          emoji: '🧙' },
   { name: 'حرب',          slug: 'war',              emoji: '⚔️' },
+  { name: 'تاريخي',       slug: 'history',          emoji: '🏛️' },
 ] as const
 
 // تسميات عربية لأكواد اللغات (تظهر في شرائح الفلاتر النشطة)
@@ -110,6 +111,10 @@ export function MoviesPageClient({ initialMovies = [], initialHasMore = false, f
 
   // Batch card states for heart buttons
   const [cardStates, setCardStates] = useState<Record<string, 'neutral' | 'favorite' | 'completed'>>({})
+  // مرجع ثابت: من غيره كل كارت بيتعاد رسمه مع أي تغيير في الصفحة
+  const rememberCardState = useCallback((state: 'neutral' | 'favorite' | 'completed', key: string) => {
+    setCardStates(prev => ({ ...prev, [key]: state }))
+  }, [])
   // Keys already requested — so appended pages only fetch their own new items
   const fetchedStateKeys = useRef<Set<string>>(new Set())
 
@@ -118,10 +123,6 @@ export function MoviesPageClient({ initialMovies = [], initialHasMore = false, f
      يُضبط بـCSS grid فقط — لا JS ولا matchMedia في التخطيط. */
   const topItems = movies.slice(0, LISTING_TOP_CARDS_COUNT)
   const restItems = movies.slice(LISTING_TOP_CARDS_COUNT)
-
-  // Single open dropdown at a time
-  const [openDropdown, setOpenDropdown] = useState<'genre'|'year'|'rating'|'country'|'sort'|null>(null)
-  const filtersRef = useRef<HTMLDivElement>(null)
 
   /* مزامنة فلتر التصنيف من الـURL بعد وصول القائمة الديناميكية —
      يغطي الروابط العميقة لتصنيفات غير موجودة في القائمة الاحتياطية */
@@ -253,15 +254,6 @@ export function MoviesPageClient({ initialMovies = [], initialHasMore = false, f
     const t = setTimeout(() => { setPage(1); setDebouncedSearch(searchQuery) }, 100)
     return () => clearTimeout(t)
   }, [searchQuery])
-
-  // Close dropdowns on outside click
-  useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (filtersRef.current && !filtersRef.current.contains(e.target as Node)) setOpenDropdown(null)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
 
   // Fetch
   useEffect(() => {
@@ -414,10 +406,6 @@ export function MoviesPageClient({ initialMovies = [], initialHasMore = false, f
     }
   }, [hasMore, loading, loadingMore, refreshing])
 
-  const toggle = useCallback((name: typeof openDropdown) => {
-    setOpenDropdown(prev => prev === name ? null : name)
-  }, [])
-
   // Reset to page 1 when filters change — مع الإبقاء على المحتوى المعروض
   // (يُستبدل عند وصول النتائج الجديدة — يمنع انهيار الشبكة وقفز الصفحة)
   const resetAndFetch = useCallback((callback: () => void) => {
@@ -508,89 +496,79 @@ export function MoviesPageClient({ initialMovies = [], initialHasMore = false, f
           />
 
           {/* Bar الفلاتر السينمائي الموحّد (زجاجي داكن) */}
-          <div ref={filtersRef}>
-            <CinematicFilterBar accent="movie">
+            <CinematicFilterBar
+              activeCount={activeFilters.filter(f => f.key !== 'search').length}
+              search={
+                <CinematicSearch
+                  id="movies-search"
+                  value={searchQuery}
+                  onChange={v => setSearchQuery(v)}
+                  placeholder="ابحث عن فيلم..."
+                  ariaLabel="البحث عن فيلم"
+                  accent="movie"
+                />
+              }
+            >
 
-            {/* Dropdowns row */}
-            <div className="flex flex-wrap items-center gap-3 order-2 md:order-1">
+            <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
 
               {/* Genre */}
               <CinematicDropdown
-                open={openDropdown==='genre'}
-                onToggle={()=>toggle('genre')}
                 currentLabel={selectedGenre==='all' ? 'كل التصنيفات' : (genresList.find(g=>g.name===selectedGenre)?.emoji+' '+selectedGenre)}
                 ariaLabel="اختر التصنيف"
                 accent="movie"
                 options={[{ value: 'all', label: 'كل التصنيفات' }, ...genresList.map(g => ({ value: g.name, label: `${g.emoji} ${g.name}` }))]}
                 isSelected={v => selectedGenre===v}
-                onSelect={v => { resetAndFetch(() => setSelectedGenre(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedGenre(v))}
               />
 
               {/* Year */}
               <CinematicDropdown
-                open={openDropdown==='year'}
-                onToggle={()=>toggle('year')}
                 currentLabel={YEARS.find(y=>y.value===selectedYear)?.label||'كل السنوات'}
                 ariaLabel="اختر السنة"
                 accent="movie"
                 minWidth="min-w-[110px]"
                 options={YEARS.map(y => ({ value: y.value, label: y.label }))}
                 isSelected={v => selectedYear===v}
-                onSelect={v => { resetAndFetch(() => setSelectedYear(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedYear(v))}
               />
 
               {/* Rating */}
               <CinematicDropdown
-                open={openDropdown==='rating'}
-                onToggle={()=>toggle('rating')}
                 currentLabel={RATINGS.find(r=>r.value===selectedRating)?.label||'كل التقييمات'}
                 ariaLabel="اختر التقييم"
                 accent="movie"
                 options={RATINGS.map(r => ({ value: r.value, label: r.label }))}
                 isSelected={v => selectedRating===v}
-                onSelect={v => { resetAndFetch(() => setSelectedRating(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedRating(v))}
               />
 
               {/* Country */}
               <CinematicDropdown
-                open={openDropdown==='country'}
-                onToggle={()=>toggle('country')}
                 currentLabel={COUNTRIES.find(c=>c.value===selectedCountry)?.label||'كل الدول'}
                 ariaLabel="اختر الدولة"
                 accent="movie"
                 minWidth="min-w-[100px]"
                 options={COUNTRIES.map(c => ({ value: c.value, label: c.label }))}
                 isSelected={v => selectedCountry===v}
-                onSelect={v => { resetAndFetch(() => setSelectedCountry(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedCountry(v))}
               />
 
             </div>
 
             {/* Sort — أزرار ظاهرة مباشرة (توحيدًا مع صفحات التصنيفات، بلا dropdown) */}
             <CinematicSortGroup
-              className="order-3 md:order-2"
               accent="movie"
               options={SORT_OPTIONS}
               value={sortBy}
               order={sortOrder}
               onChange={(v, o) => resetAndFetch(() => { setSortBy(v); setSortOrder(o) })}
             />
-
-            {/* Search */}
-            <CinematicSearch
-              id="movies-search"
-              value={searchQuery}
-              onChange={v => setSearchQuery(v)}
-              placeholder="ابحث عن فيلم..."
-              ariaLabel="البحث عن فيلم"
-              accent="movie"
-            />
           </CinematicFilterBar>
-        </div>
 
           {/* Results toolbar: active filter chips */}
           {activeFilters.length > 0 && (
-            <div className="mt-3 mb-4 flex flex-wrap items-center gap-2">
+            <div className="mb-6 flex flex-wrap items-center gap-2">
               {activeFilters.map(f => (
                 <button
                   key={f.key}
@@ -676,17 +654,11 @@ export function MoviesPageClient({ initialMovies = [], initialHasMore = false, f
                       return (
                         <MovieCard
                         key={item.id}
-                        movie={{
-                          ...item,
-                          media_type: 'movie'
-                        }}
+                        movie={item}
                         index={index}
-                        isVisible={true}
                         eager={index < LISTING_TOP_CARDS_COUNT}
                         initialCardState={user ? cardStates[stateKey] : undefined}
-                        onStateChange={(newState) => {
-                          setCardStates(prev => ({ ...prev, [stateKey]: newState }))
-                        }}
+                        onStateChange={rememberCardState}
                       />
                       )
                     })}
@@ -722,16 +694,10 @@ export function MoviesPageClient({ initialMovies = [], initialHasMore = false, f
                       return (
                         <MovieCard
                           key={item.id}
-                          movie={{
-                            ...item,
-                            media_type: 'movie'
-                          }}
+                          movie={item}
                           index={index}
-                          isVisible={true}
                           initialCardState={user ? cardStates[stateKey] : undefined}
-                          onStateChange={(newState) => {
-                            setCardStates(prev => ({ ...prev, [stateKey]: newState }))
-                          }}
+                          onStateChange={rememberCardState}
                         />
                       )
                     })}

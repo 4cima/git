@@ -51,9 +51,8 @@ type CardState = 'neutral' | 'favorite' | 'completed'
 interface MovieCardProps {
   movie: Movie
   index?: number
-  isVisible?: boolean
   initialCardState?: CardState // Optional: if provided, skip individual API call
-  onStateChange?: (newState: CardState) => void // Optional: callback when state changes
+  onStateChange?: (newState: CardState, key: string) => void // key = `movie-<tmdb_id>` أو `tv-<tmdb_id>`
   forceTv?: boolean // Force series path regardless of media_type
   /** كروت الثنية الأولى (أول صفوف الديسكتوب): صورة eager + لا إخفاء عند الهيدرايشن */
   eager?: boolean
@@ -62,7 +61,6 @@ interface MovieCardProps {
 export const MovieCard = memo(({ 
   movie, 
   index = 0, 
-  isVisible,
   initialCardState,
   onStateChange,
   forceTv = false,
@@ -256,6 +254,7 @@ export const MovieCard = memo(({
     hasInteractedRef.current = true
     
     const prevState = cardState
+    const stateKey = `${isTv ? 'tv' : 'movie'}-${tmdbId}`
     
     // Optimistic update - change color immediately
     const nextState = cardState === 'neutral' ? 'favorite' : 
@@ -264,7 +263,7 @@ export const MovieCard = memo(({
     
     // Notify parent if callback provided
     if (onStateChange) {
-      onStateChange(nextState)
+      onStateChange(nextState, stateKey)
     }
     
     // Fire-and-forget API call
@@ -286,7 +285,7 @@ export const MovieCard = memo(({
         // Silently revert on error (401 or other)
         setCardState(prevState)
         if (onStateChange) {
-          onStateChange(prevState)
+          onStateChange(prevState, stateKey)
         }
       } else {
         const data = await res.json()
@@ -294,7 +293,7 @@ export const MovieCard = memo(({
           // Server returned different state, sync it
           setCardState(data.newState)
           if (onStateChange) {
-            onStateChange(data.newState)
+            onStateChange(data.newState, stateKey)
           }
         }
       }
@@ -302,7 +301,7 @@ export const MovieCard = memo(({
       // Silently revert on network error
       setCardState(prevState)
       if (onStateChange) {
-        onStateChange(prevState)
+        onStateChange(prevState, stateKey)
       }
     }
   }

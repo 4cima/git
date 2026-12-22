@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   // Disable X-Powered-By header
   poweredByHeader: false,
 
+  // العنوان والوصف والـcanonical في <head> لكل الزوار — من غيره Next بيبعتهم في آخر
+  // <body> للصفحات الديناميكية (الرئيسية و404)، وجوجل بيتجاهل canonical بره <head>
+  htmlLimitedBots: /.*/,
+
   // better-sqlite3 is a native addon — must not be bundled by webpack
   serverExternalPackages: ['better-sqlite3'],
 
@@ -51,6 +55,17 @@ const nextConfig: NextConfig = {
         source: '/http\\:/:path*',
         destination: 'https://4cima.com',
         statusCode: 301,
+      },
+      // «حرب وسياسة» (مسلسلات) = نفس قايمة صفحة «حرب»
+      {
+        source: '/:section(movies|series)/genres/war-politics/:rest*',
+        destination: '/:section/genres/war/:rest*',
+        permanent: true,
+      },
+      {
+        source: '/genres/war-politics',
+        destination: '/genres/war',
+        permanent: true,
       },
       {
         source: '/watch/movie/:slug',

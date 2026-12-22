@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, Search } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
 import {
   activeBtnClasses,
   LISTING_ACCENT,
@@ -10,28 +10,54 @@ import {
 } from './listingTheme'
 
 /* ============================================================
-   CinematicFilterBar — بار الفلاتر الموحّد لصفحات القوائم:
-   البحث + الترتيب (شرائح ظاهرة) + الفلاتر (قوائم منسدلة).
+   CinematicFilterBar — بار الفلاتر الموحّد لصفحات القوائم.
+   الموبايل: البحث ظاهر، والفلاتر ورا زر «فلترة» عشان الأعمال تبان من أول الشاشة.
+   الكمبيوتر: البحث في صف، والفلاتر والترتيب في الصف اللي تحته.
    ============================================================ */
 
 interface CinematicFilterBarProps {
-  accent: ListingAccent
+  search: ReactNode
+  /** عدد الفلاتر الشغالة (من غير البحث) — بيظهر على زر «فلترة» */
+  activeCount: number
   children: ReactNode
-  className?: string
 }
 
-export function CinematicFilterBar({ children, className = '' }: CinematicFilterBarProps) {
+export function CinematicFilterBar({ search, activeCount, children }: CinematicFilterBarProps) {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
   return (
-    <div className={`relative z-30 rounded-2xl border border-line bg-surface ${className}`}>
-      {/* صف المحتوى: البحث أولاً على الجوال، والفلاتر بجانبه على الشاشات الأكبر */}
-      <div className="relative flex flex-col items-stretch gap-3 p-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:p-4">
+    <div className="relative z-30 my-6 rounded-2xl border border-line bg-surface p-3 md:p-4">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">{search}</div>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className={`flex h-11 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-sm font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden ${
+            open || activeCount > 0 ? 'border-accent/60 text-accent' : 'border-line text-paper'
+          } bg-ink`}
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          فلترة
+          {activeCount > 0 && (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs tabular-nums text-accent-ink">
+              {activeCount}
+            </span>
+          )}
+        </button>
+      </div>
+      <div
+        id={panelId}
+        className={`${open ? 'flex' : 'hidden'} mt-3 flex-col gap-3 md:flex md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4`}
+      >
         {children}
       </div>
     </div>
   )
 }
 
-/* ---------- قائمة منسدلة سينمائية (يُتحكم فيها من الصفحة كما سابقًا) ---------- */
+/* ---------- قائمة منسدلة — حالة الفتح جواها: فتحها مابيعيدش رسم شبكة الأعمال ---------- */
 
 export interface CinematicOption {
   value: string
@@ -39,8 +65,6 @@ export interface CinematicOption {
 }
 
 interface CinematicDropdownProps {
-  open: boolean
-  onToggle: () => void
   currentLabel: string
   ariaLabel: string
   accent: ListingAccent
@@ -51,8 +75,6 @@ interface CinematicDropdownProps {
 }
 
 export function CinematicDropdown({
-  open,
-  onToggle,
   currentLabel,
   ariaLabel,
   accent,
@@ -62,30 +84,31 @@ export function CinematicDropdown({
   minWidth = 'min-w-[120px]',
 }: CinematicDropdownProps) {
   const a = LISTING_ACCENT[accent]
+  const [open, setOpen] = useState(false)
 
   /* Escape يغلق القائمة — يُسجَّل فقط وهي مفتوحة */
   useEffect(() => {
     if (!open) return
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onToggle()
+      if (e.key === 'Escape') setOpen(false)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, onToggle])
+  }, [open])
 
   return (
     <div className="relative">
       <button
         type="button"
-        onClick={onToggle}
-        className={`flex h-10 items-center justify-between gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${minWidth} ${
+        onClick={() => setOpen((v) => !v)}
+        className={`flex h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:h-10 md:w-auto ${minWidth} ${
           open ? 'border-accent/60 bg-raised text-paper' : 'border-line bg-ink text-paper hover:border-line-strong hover:bg-raised'
         }`}
         aria-label={ariaLabel}
         aria-expanded={open}
         aria-haspopup="listbox"
       >
-        <span>{currentLabel}</span>
+        <span className="truncate">{currentLabel}</span>
         <ChevronDown className={`w-4 h-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
@@ -93,7 +116,7 @@ export function CinematicDropdown({
           {/* حاجب شفاف بملء الشاشة تحت اللوحة مباشرة: أي نقرة في أي مكان خارج اللوحة
               (خارج البار، على الكروت، على الإعلانات...) تُغلق القائمة فوراً وبموثوقية —
               بلا سباق مع أي مستمع mousedown على document، لأن اللوحة نفسها z-50 فوقه z-40 */}
-          <div aria-hidden="true" className="fixed inset-0 z-40" onClick={onToggle} />
+          <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div
             className="custom-scrollbar absolute left-0 top-full z-50 mt-2 max-h-[255px] min-w-full overflow-x-hidden overflow-y-scroll overscroll-contain rounded-xl border border-line bg-raised p-1 shadow-[0_20px_45px_-12px_rgba(0,0,0,0.95)]"
             role="listbox"
@@ -102,7 +125,7 @@ export function CinematicDropdown({
               <button
                 type="button"
                 key={o.value}
-                onClick={() => onSelect(o.value)}
+                onClick={() => { setOpen(false); onSelect(o.value) }}
                 className={`w-full whitespace-nowrap rounded-md px-3 py-2 text-right text-sm transition-colors ${
                   isSelected(o.value) ? `${a.softBg} ${a.softText} font-bold` : 'text-paper hover:bg-white/[0.06]'
                 }`}
@@ -196,7 +219,7 @@ export function CinematicSearch({ id, value, onChange, placeholder, ariaLabel }:
     }, 250)
   }
   return (
-    <div className="relative order-1 md:order-first md:basis-full">
+    <div className="relative">
       <input
         type="text"
         id={id}

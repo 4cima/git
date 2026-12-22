@@ -62,8 +62,10 @@ Clean, production-ready data ingestion from TMDB to Cloudflare D1.
 │   ├── 2-enrich-incomplete.js      # Update incomplete records
 │   ├── 3-sync-to-d1.js             # Sync to Cloudflare D1 production
 │   ├── 4-precompute-similar.js     # Precompute similar/recommended (by popularity)
-│   ├── 5-precompute-lists.js       # Precompute static lists
-│   ├── 6-precompute-genre-lists.js # Precompute genre lists
+│   ├── update-content.js           # New titles + new episodes (npm run update)
+│   ├── refresh-popularity.js       # Daily popularity/ratings from TMDB (GitHub Actions)
+│   ├── rebuild-lists.js            # All precomputed lists + sitemap, changes only
+│   ├── setup-search-index.js       # Search index tables and triggers
 │   ├── backup-d1.js                # Daily D1 backup (gzip, keep last 7)
 │   ├── backup-d1-to-r2.js          # Optional upload to Cloudflare R2
 │   ├── test-should-reject.js       # Unit test for shouldRejectWork

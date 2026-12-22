@@ -1,4 +1,4 @@
-require('dotenv').config({ path: '.env.local' });
+try { process.loadEnvFile('.env.local'); } catch {} // على GitHub Actions القيم من الـsecrets
 
 const TMDB_KEYS = [process.env.TMDB_API_KEY, process.env.TMDB_API_KEY_2].filter(Boolean);
 const BASE_URL = 'https://api.themoviedb.org/3';

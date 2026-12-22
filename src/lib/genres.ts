@@ -1,27 +1,11 @@
 /**
- * Shared genre utilities using precomputed genre_counts table
- * Used by both /api/genres route handler and /genres page
- *
- * NOTE: genre_counts table must be updated after ingestion runs.
- * Run populate-genre-counts.js after sync to keep counts accurate.
+ * التصنيفات وعدد أعمال كل تصنيف (جدول genre_counts — بيحدّثه scripts/rebuild-lists.js).
+ * بيستخدمها /api/genres وصفحة /genres.
  */
 
-import { executeAll } from '@/lib/db'
+import { executeAll, executeFirst } from '@/lib/db'
+import { GENRES_WITHOUT_PAGE } from '@/utils/excludedGenres'
 
-/** الـ genre IDs الممنوعة من الظهور في قوائم التصنيفات */
-const EXCLUDED_GENRE_TMDB_IDS = [10767, 10768, 99, 36]
-
-/* ------------------------------------------------------------
-   عدّادات كتالوج كاملة من جدول genre_counts المحسوب مسبقًا (سريع جدًا).
-
-   الجدول يُعبَّأ أثناء خطوط الإدخال ويحتوي على إجمالي الأفلام والمسلسلات
-   لكل تصنيف — أرقام حقيقية (لا حدّ أقصى كما في جداول list_* التي تحتفظ
-   بأفضل 300 فقط). والصفحات الفرعية تُصفح الكتالوج كاملاً عبر استعلامات حية،
-   لذا العدّاد الكامل مطابق لما يمكن الوصول إليه فعلًا.
-
-   نستبعد التصنيفات الممنوعة (حواري/وثائقي/حرب وسياسة/تاريخي) نهائيًا
-   حتى لا يظهر كارت يعرض صفحة فارغة، مع cache 60 ثانية.
-   ------------------------------------------------------------ */
 let cachedCounts: { at: number; data: any[] } | null = null
 const COUNTS_TTL_MS = 60_000
 
@@ -40,7 +24,7 @@ async function computeVisibleGenreCounts() {
   const visible = rows
     .map((g: any) => {
       const id = Number(g.tmdb_id)
-      if (EXCLUDED_GENRE_TMDB_IDS.includes(id)) return null
+      if (GENRES_WITHOUT_PAGE.has(id)) return null
       const movie_count = Number(g.movie_count || 0)
       const series_count = Number(g.series_count || 0)
       return {
@@ -62,4 +46,16 @@ export async function getGenresWithCounts(type?: 'movie' | 'tv') {
   if (type === 'movie') return all.filter((g: any) => g.movie_count > 0)
   if (type === 'tv') return all.filter((g: any) => g.series_count > 0)
   return all
+}
+
+/** عدد الأعمال الفعلي في القوايم — العمل بيتعد مرة واحدة حتى لو في 3 تصنيفات */
+export async function getCatalogTotals(): Promise<{ movies: number; series: number }> {
+  const row = await executeFirst<{ movies: number; series: number }>(
+    `SELECT
+       (SELECT COUNT(*) FROM movies WHERE IFNULL(filter_status, 'clean') IN ('clean', 'reviewed_approved') AND release_year >= 2000)
+         - (SELECT COUNT(*) FROM excluded_genre_movie_ids) AS movies,
+       (SELECT COUNT(*) FROM tv_series WHERE IFNULL(filter_status, 'clean') IN ('clean', 'reviewed_approved') AND first_air_year >= 2000)
+         - (SELECT COUNT(*) FROM excluded_genre_series_ids) AS series`
+  )
+  return { movies: Number(row?.movies ?? 0), series: Number(row?.series ?? 0) }
 }

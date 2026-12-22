@@ -41,10 +41,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ results: [], searchStrategy: 'min-1-char' })
     }
 
-    const { results, totalFound, searchStrategy } = await searchContent(q)
-    return NextResponse.json({ results, totalFound, searchStrategy })
+    return NextResponse.json(await searchContent(q))
   } catch (error) {
     console.error('Error searching:', error)
-    return NextResponse.json({ results: [], error: 'Search failed' })
+    return NextResponse.json({ results: [], error: 'Search failed' }, { status: 503 })
   }
 }

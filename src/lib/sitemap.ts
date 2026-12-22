@@ -21,7 +21,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { EXCLUDED_GENRE_IDS_LIST } from '@/utils/excludedGenres';
-import { d1HttpUrl } from '@/lib/db';
+import { d1HttpUrl, markDbError } from '@/lib/db';
 
 type SqlValue = string | number | boolean | null;
 
@@ -95,7 +95,7 @@ export const CLEAN_ITEM_SQL =
 //   وهي أضيق من شرط السايت ماب، فالصفوف داخلها تُفحص بـprobe على PK (رخيص)
 //   والأقدم من 2000 تُفحص بـjson_each (الفرع الثالث) لتبقى الدلالات مطابقة
 //   حرفيًا لـjson_each الخالص.
-//   ⚠️ أي تعديل مستقبلي على بوابات build-genre-index.js يستلزم مراجعة الحارس هنا.
+//   ⚠️ أي تعديل مستقبلي على بوابات rebuild-lists.js يستلزم مراجعة الحارس هنا.
 // - NULL مسموح (8210 مسلسل نظيف بلا genres_json كانوا سيُستبعدون خطأً بنمط NOT LIKE).
 // - لا توجد أي عتبة أصوات/سنة إضافية (أُلغيت 2026-10-17 — شمول 100%).
 //
@@ -191,11 +191,16 @@ export async function sitemapQuery<T = Record<string, unknown>>(
   sql: string,
   args: SqlValue[] = []
 ): Promise<T[]> {
-  if (typeof caches !== 'undefined') {
-    const db = await getD1Binding();
-    if (db) return execViaBinding<T>(db, sql, args);
+  try {
+    if (typeof caches !== 'undefined') {
+      const db = await getD1Binding();
+      if (db) return await execViaBinding<T>(db, sql, args);
+    }
+    return await execViaHttp<T>(sql, args);
+  } catch (error) {
+    markDbError();
+    throw error;
   }
-  return execViaHttp<T>(sql, args);
 }
 
 // ── XML helpers ──────────────────────────────────────────────────────────────

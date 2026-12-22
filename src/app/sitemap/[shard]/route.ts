@@ -15,6 +15,7 @@ import {
   sitemapCacheMatch,
   sitemapCachePut,
 } from '@/lib/sitemap'
+import { GENRES_WITHOUT_PAGE } from '@/utils/excludedGenres'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -25,15 +26,12 @@ const GENRE_PRIORITY = '0.7'
 
 /*
  * روابط التفاصيل (شظايا الأفلام/المسلسلات والأولوية) تُقرأ من جدول
- * sitemap_urls المُبنى مسبقًا بـ scripts/build-sitemap-urls.js:
+ * sitemap_urls المُبنى مسبقًا بـ scripts/rebuild-lists.js:
  *   shard    → بحث نطاقي مغطّى (media_type, shard) ⇒ 10,000 صفًا مقروءًا
  *   priority → فهرس مغطٍّ (media_type, updated_at DESC) ⇒ 1,000 صفًا
  * بدل مسح movies/tv_series كاملًا لكل شظية (332,090 / 100,236 صفًا).
  * ⚠️ الجدول مطلوب قبل نشر هذا الكود — بدونه تُرجع المسارات 503 (لا بيانات وهمية).
  */
-
-/** Same exclusion list as src/lib/genres.ts (hidden/no-content genres). */
-const EXCLUDED_GENRE_TMDB_IDS = new Set([10767, 10768, 99, 36])
 
 /**
  * Hardcoded real pages (all verified 200 in production). No /admin, /api,
@@ -103,7 +101,7 @@ async function buildStatic(): Promise<string[]> {
 
   for (const g of rows) {
     const slug = String(g.slug ?? '')
-    if (!slug || EXCLUDED_GENRE_TMDB_IDS.has(Number(g.tmdb_id))) continue
+    if (!slug || GENRES_WITHOUT_PAGE.has(Number(g.tmdb_id))) continue
     if (Number(g.movie_count) > 0) {
       entries.push(urlEntry(`${SITEMAP_BASE_URL}/movies/genres/${slug}`, null, GENRE_PRIORITY))
     }
@@ -157,7 +155,7 @@ async function buildPriority(): Promise<string[]> {
  * idx_sitemap_shard (media_type, shard, seq, slug, updated_at) فهرس مغطٍّ:
  * البحث (media_type, shard) يخرج مرتّبًا بـ seq ⇒ rows_read = 10,000 بالضبط
  * (بدل مسح الجدول: 332,090 للأفلام و100,236 للمسلسلات). ترتيب seq =
- * نفس ترتيب tmdb_id ASC القديم (مثبّت في scripts/build-sitemap-urls.js).
+ * نفس ترتيب tmdb_id ASC القديم (مثبّت في scripts/rebuild-lists.js).
  */
 async function buildCatalog(
   type: 'movies' | 'series',

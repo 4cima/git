@@ -200,8 +200,8 @@ export async function middleware(request: NextRequest) {
     response.headers.set('Cache-Control', 'private, no-store');
   }
 
-  const isAdminRoute = request.nextUrl.pathname.startsWith('/admin') ||
-                       request.nextUrl.pathname.startsWith('/api/admin');
+  // صفحات تجربة الإعلانات (/ads-lab و/ads-test) أدوات داخلية زي لوحة التحكم
+  const isAdminRoute = /^\/(admin|api\/admin|ads-lab|ads-test)/.test(request.nextUrl.pathname);
   if (!isAdminRoute) {
     // وضع الصيانة: قراءة حية من D1 (بلا كاش الـisolate) + موعد النهاية من site_config.
     // العداد خلص ⇒ الموقع بيفتح تلقائيًا (الوضع يفضل ON والعداد هو المتحكم).

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { executeAll, executeFirst } from '@/lib/db'
-import { sanitizeSearchInput } from '@/lib/search-utils'
+import { listSearchFilter } from '@/lib/search-utils'
 import { resolveGenreSlug } from '@/lib/genre-siblings'
 import { filterExcludedGenres } from '@/utils/excludedGenres'
 
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     if (genre) {
       /* مطابقة موحّدة مع SSR — alias السلاج ثم slug → tmdb_id من جدول genres.
-         العضوية محسوبة مسبقًا في series_by_genre (scripts/build-genre-index.js —
+         العضوية محسوبة مسبقًا في series_by_genre (scripts/rebuild-lists.js —
          نسخة مادية من قواعد buildTvGenreClause التفريقية: أكشن = 10759 بدون
          53/10765/14/878، مغامرة/رعب/فانتازيا/ساي-فاي بقواعدها…) ⇒ بحث نطاقي
          على PK (genre_id, sort, id) بقراءة ~25-50 صفًا بدل json_each الحي.
@@ -58,13 +58,13 @@ export async function GET(request: NextRequest) {
     }
     
     let ftsJoin = ''
-    if (search) {
-      const sanitized = sanitizeSearchInput(search)
-      if (sanitized) {
-        ftsJoin = 'JOIN series_fts ON tv_series.id = series_fts.rowid'
-        conditions.push('series_fts MATCH ?')
-        args.push(sanitized)
-      }
+    let searchOrder = ''
+    const searchFilter = search ? listSearchFilter(search, 'tv_series') : null
+    if (searchFilter) {
+      ftsJoin = searchFilter.join
+      searchOrder = searchFilter.order
+      conditions.push(searchFilter.condition)
+      args.push(...searchFilter.args)
     }
     
     if (year) {
@@ -119,7 +119,7 @@ export async function GET(request: NextRequest) {
       }
     }
     
-    // Exclude unwanted genres (Talk Show, War & Politics, Documentary, History) —
+    // Exclude unwanted genres (excludedGenres.ts) —
     // anti-join على جدول الممنوعات المُجمّع بدل json_each الحي. نفس الدلالات:
     // genres_json IS NULL ⇒ يُقبل.
     conditions.push(`(tv_series.genres_json IS NULL OR es.tmdb_id IS NULL)`)
@@ -176,7 +176,7 @@ export async function GET(request: NextRequest) {
        ${ftsJoin}
        ${genreJoin}
        ${whereClause}
-       ORDER BY ${search ? 'rank,' : ''} ${sortRef}.${sortColumn} ${sortOrder}, tv_series.id ${sortOrder}
+       ORDER BY ${searchOrder} ${sortRef}.${sortColumn} ${sortOrder}, tv_series.id ${sortOrder}
        LIMIT ? OFFSET ?`,
       [...args, limit + 1, offset]
     )

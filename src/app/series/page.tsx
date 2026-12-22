@@ -34,7 +34,7 @@ async function getInitialSeries() {
   try {
     /* ===== (E-3) مصدر واحد: أول صفحة SSR بنفس استعلام /api/series حرفياً =====
        نفس الجدول الحي tv_series + نفس البوابات + نفس الترتيب:
-         • استبعاد التصنيفات الأربعة في SQL (10767/10768/99/36) + فلتر JS كطبقة أمان
+         • استبعاد التصنيفات المخفية في SQL (excludedGenres.ts) + فلتر JS كطبقة أمان
          • بوابة الإخفاء (filter_status) + بوابة سنة العرض الأول (first_air_year >= 2000)
          • ORDER BY popularity DESC, tv_series.id DESC — نفس ترتيب الـAPI بالحرف
        لماذا لا جدول الكاش list_series_popular: ترتيبه بـ`rank` مختلف عن `popularity`،

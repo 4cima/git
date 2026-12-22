@@ -144,6 +144,14 @@ async function execViaHttp<T>(sql: string, args: SqlValue[]): Promise<T[]> {
   throw lastError!;
 }
 
+/**
+ * علامة لطبقة كاش الحافة (src/edge-cache-worker.ts): الصفحات بتعرض قايمة فاضية لو
+ * الاستعلام فشل، والعلامة بتمنع تخزين الصفحة الفاضية دي 30 يوم.
+ */
+export function markDbError(): void {
+  (globalThis as { __dbErrorAt?: number }).__dbErrorAt = Date.now();
+}
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 /**
@@ -159,17 +167,22 @@ export async function executeAll<T = Record<string, SqlValue>>(
   sql:  string,
   args: SqlValue[] = []
 ): Promise<T[]> {
-  if (isCloudflareRuntime()) {
-    const binding = await getD1Binding();
-    if (binding) return execViaBinding<T>(binding, sql, args);
-    // Workers runtime but binding missing — fail loudly
-    throw new Error(
-      'D1: running in Cloudflare Workers but DB binding not found. ' +
-      'Check wrangler.jsonc has d1_databases with binding="DB".'
-    );
+  try {
+    if (isCloudflareRuntime()) {
+      const binding = await getD1Binding();
+      if (binding) return await execViaBinding<T>(binding, sql, args);
+      // Workers runtime but binding missing — fail loudly
+      throw new Error(
+        'D1: running in Cloudflare Workers but DB binding not found. ' +
+        'Check wrangler.jsonc has d1_databases with binding="DB".'
+      );
+    }
+    // Node.js / local dev
+    return await execViaHttp<T>(sql, args);
+  } catch (error) {
+    markDbError();
+    throw error;
   }
-  // Node.js / local dev
-  return execViaHttp<T>(sql, args);
 }
 
 /**

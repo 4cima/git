@@ -57,7 +57,6 @@ export function MovieGenrePageClient({ genre, slug, initialMovies, initialHasMor
   const skipInitialFetchRef = useRef(true)
 
   /* فلاتر موحّدة — نفس فلاتر صفحات اللغة (التصنيف مثبّت كفلتر الصفحة نفسه، مثل قفل اللغة هناك) */
-  const [openDropdown, setOpenDropdown]       = useState<'year'|'rating'|'country'|'language'|null>(null)
   const [selectedYear, setSelectedYear]       = useState('all')
   const [selectedRating, setSelectedRating]   = useState('all')
   const [selectedCountry, setSelectedCountry] = useState('all')
@@ -65,7 +64,6 @@ export function MovieGenrePageClient({ genre, slug, initialMovies, initialHasMor
   const [selectedLanguage, setSelectedLanguage] = useState('all')
   const [searchQuery, setSearchQuery]         = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
-  const filtersRef = useRef<HTMLDivElement>(null)
   /* مرجع يقطع حلقة الرابط⇄الحالة: يُملأ من useListingUrlSync عند كتابتنا للرابط،
      وeffect القراءة أدناه يتجاهل أي searchParams يطابقه (صدى كتابتنا لا رجوع/تقدّم). */
   const lastWrittenQueryRef = useRef<string | null>(null)
@@ -250,19 +248,6 @@ export function MovieGenrePageClient({ genre, slug, initialMovies, initialHasMor
     return () => clearTimeout(t)
   }, [searchQuery])
 
-  // إغلاق القوائم المنسدلة عند النقر خارجها
-  useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (filtersRef.current && !filtersRef.current.contains(e.target as Node)) setOpenDropdown(null)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
-
-  const toggle = useCallback((name: 'year'|'rating'|'country'|'language') => {
-    setOpenDropdown(prev => prev === name ? null : name)
-  }, [])
-
   // Clear every active filter at once
   const clearAllFilters = useCallback(() => {
     resetAndFetch(() => {
@@ -314,81 +299,71 @@ export function MovieGenrePageClient({ genre, slug, initialMovies, initialHasMor
         />
 
         {/* Bar الفلاتر السينمائي الموحّد — نفس فلاتر صفحات اللغة (التصنيف مثبّت كفلتر الصفحة) */}
-        <div ref={filtersRef}>
-          <CinematicFilterBar accent="movie">
-            {/* Dropdowns row */}
-            <div className="flex flex-wrap items-center gap-3 order-2 md:order-1">
+          <CinematicFilterBar
+            activeCount={activeFilters.filter(f => f.key !== 'search').length}
+            search={
+              <CinematicSearch
+                id="genre-movies-search"
+                value={searchQuery}
+                onChange={v => setSearchQuery(v)}
+                placeholder="ابحث عن فيلم..."
+                ariaLabel="البحث عن فيلم"
+                accent="movie"
+              />
+            }
+          >
+            <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
               <CinematicDropdown
-                open={openDropdown==='year'}
-                onToggle={()=>toggle('year')}
                 currentLabel={YEARS.find(y=>y.value===selectedYear)?.label||'كل السنوات'}
                 ariaLabel="اختر السنة"
                 accent="movie"
                 minWidth="min-w-[110px]"
                 options={YEARS.map(y => ({ value: y.value, label: y.label }))}
                 isSelected={v => selectedYear===v}
-                onSelect={v => { resetAndFetch(() => setSelectedYear(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedYear(v))}
               />
               <CinematicDropdown
-                open={openDropdown==='rating'}
-                onToggle={()=>toggle('rating')}
                 currentLabel={RATINGS.find(r=>r.value===selectedRating)?.label||'كل التقييمات'}
                 ariaLabel="اختر التقييم"
                 accent="movie"
                 options={RATINGS.map(r => ({ value: r.value, label: r.label }))}
                 isSelected={v => selectedRating===v}
-                onSelect={v => { resetAndFetch(() => setSelectedRating(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedRating(v))}
               />
               <CinematicDropdown
-                open={openDropdown==='country'}
-                onToggle={()=>toggle('country')}
                 currentLabel={COUNTRIES.find(c=>c.value===selectedCountry)?.label||'كل الدول'}
                 ariaLabel="اختر الدولة"
                 accent="movie"
                 minWidth="min-w-[100px]"
                 options={COUNTRIES.map(c => ({ value: c.value, label: c.label }))}
                 isSelected={v => selectedCountry===v}
-                onSelect={v => { resetAndFetch(() => setSelectedCountry(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedCountry(v))}
               />
               {/* (E-10) فلتر اللغة — نفس CinematicDropdown الموحّد، ويُرسل original_language إلى /api/movies */}
               <CinematicDropdown
-                open={openDropdown==='language'}
-                onToggle={()=>toggle('language')}
                 currentLabel={LANGUAGES.find(l=>l.value===selectedLanguage)?.label||'كل اللغات'}
                 ariaLabel="اختر اللغة"
                 accent="movie"
                 minWidth="min-w-[110px]"
                 options={LANGUAGES.map(l => ({ value: l.value, label: l.label }))}
                 isSelected={v => selectedLanguage===v}
-                onSelect={v => { resetAndFetch(() => setSelectedLanguage(v)); setOpenDropdown(null) }}
+                onSelect={v => resetAndFetch(() => setSelectedLanguage(v))}
               />
             </div>
 
             {/* Sort — أزرار ظاهرة مباشرة */}
             <CinematicSortGroup
-              className="order-3 md:order-2"
               accent="movie"
               options={SORT_OPTIONS}
               value={sort}
               order={order}
               onChange={(v, o) => resetAndFetch(() => { setSort(v); setOrder(o as 'asc' | 'desc') })}
             />
-
-            {/* Search */}
-            <CinematicSearch
-              id="genre-movies-search"
-              value={searchQuery}
-              onChange={v => setSearchQuery(v)}
-              placeholder="ابحث عن فيلم..."
-              ariaLabel="البحث عن فيلم"
-              accent="movie"
-            />
           </CinematicFilterBar>
-        </div>
 
         {/* شرائح الفلاتر النشطة (بلا عدّاد نتائج) */}
         {activeFilters.length > 0 && (
-          <div className="mt-3 mb-4 flex flex-wrap items-center gap-2">
+          <div className="mb-6 flex flex-wrap items-center gap-2">
             {activeFilters.map(f => (
               <button
                 key={f.key}

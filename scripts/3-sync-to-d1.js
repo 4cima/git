@@ -24,14 +24,7 @@
  *   node scripts/3-sync-to-d1.js
  *   node scripts/3-sync-to-d1.js --all   # re-sync all, ignore synced_to_d1 flag (DISABLED)
  *
- * Post-sync chain (بعد نجاح المزامنة فقط — بترتيبها):
- *   1) rebuildShortTitles()     — قوائم البحث القصيرة
- *   2) purgeCloudflareCache()   — مسح كاش الحافة
- *   3) rebuildGenreIndex()      — فهرس التصنيفات المُجمّع (build-genre-index.js)
- *   4) rebuildGenreLists()      — قوائم الأنواع (6-precompute-genre-lists.js)
- *   5) rebuildSitemapUrls()     — جدول السايت ماب (build-sitemap-urls.js --remote --apply)
- *     الأوضاع: --limit/--tmdb-id/--ids-file تمر بالسلسلة كاملة؛
- *     --rebuild-short-titles مستقل بلا مزامنة محتوى؛ لا يوجد جديد ⇒ لا سلسلة.
+ * بعد نجاح المزامنة: scripts/rebuild-lists.js (القوايم + السايت ماب + مسح الكاش).
  */
 
 'use strict';
@@ -376,214 +369,20 @@ function buildSeriesInsert(tmdb_id) {
 ON CONFLICT(tmdb_id) DO UPDATE SET ${upsertCols.map(c => `${c}=excluded.${c}`).join(',')}`;
 }
 
-// ── short_titles_lookup rebuild (1-2 char search lists) ───────────────────────
+// ── القوايم الجاهزة + السايت ماب + مسح الكاش (بعد المزامنة) ─────────────────────
 
-async function rebuildShortTitles() {
-  console.log('\n📋 إعادة بناء short_titles_lookup ...');
-
-  // Pull short-title rows (length 1-2, any language) from the authoritative D1 copy
-  const pull = (sql) => d1Query(sql).then(r => (Array.isArray(r) ? r[0]?.results : []) || []);
-
-  const moviesShort = await pull(`
-    SELECT tmdb_id, 'movie' AS media_type, slug, title_ar, title_en,
-           poster_path, release_year, vote_average, popularity, filter_status,
-           MIN(LENGTH(title_ar), LENGTH(title_en)) AS len_ar_en
-    FROM movies
-    WHERE (LENGTH(title_ar) BETWEEN 1 AND 2 OR LENGTH(title_en) BETWEEN 1 AND 2)
-      AND (filter_status IN ('clean','reviewed_approved') OR filter_status IS NULL)
-  `).catch(() => []);
-
-  const seriesShort = await pull(`
-    SELECT tmdb_id, 'tv' AS media_type, slug, name_ar, name_en,
-           poster_path, first_air_year, vote_average, popularity, filter_status,
-           MIN(LENGTH(name_ar), LENGTH(name_en)) AS len_ar_en
-    FROM tv_series
-    WHERE (LENGTH(name_ar) BETWEEN 1 AND 2 OR LENGTH(name_en) BETWEEN 1 AND 2)
-      AND (filter_status IN ('clean','reviewed_approved') OR filter_status IS NULL)
-  `).catch(() => []);
-
-  // Normalize to lookup-table columns (title_* for both media types, source_id = tmdb_id)
-  const toRow = (r) => {
-    const titleAr = r.media_type === 'movie' ? r.title_ar : r.name_ar;
-    const titleEn = r.media_type === 'movie' ? r.title_en : r.name_en;
-    const titleLength = Math.min(
-      ...[titleAr, titleEn].filter(t => t && t.length > 0).map(t => t.length),
-      2
-    );
-    return `(${r.tmdb_id}, '${r.media_type}', ${esc(titleAr)}, ${esc(titleEn)}, ${esc(titleAr)}, ${esc(titleEn)}, ${esc(r.poster_path)}, ${r.release_year ?? 'NULL'}, ${r.first_air_year ?? 'NULL'}, ${r.vote_average ?? 'NULL'}, ${r.popularity ?? 'NULL'}, ${esc(r.filter_status)}, ${esc(r.slug)}, ${titleLength})`;
-  };
-
-  const values = [...moviesShort, ...seriesShort].filter(r => r.slug).map(toRow);
-  if (values.length === 0) {
-    console.log('   ⚠ لا توجد عناوين قصيرة — تخطي');
-    return;
-  }
-
-  await d1Query('DELETE FROM short_titles_lookup');
-  // Insert in chunks to stay under D1 statement limits
-  for (let i = 0; i < values.length; i += 100) {
-    await d1Query(`INSERT INTO short_titles_lookup (source_id, media_type, title_ar, title_en, name_ar, name_en, poster_path, release_year, first_air_year, vote_average, popularity, filter_status, slug, title_length) VALUES ${values.slice(i, i + 100).join(',')}`);
-  }
-  console.log(`   ✅ ${values.length} صف (قوائم الحرف والحرفين محدثة)`);
-}
-// ── Cloudflare cache purge (post-sync) ────────────────────────────────────────
-
-/**
- * مسح كاش Cloudflare لكل الـ zone بعد نجاح المزامنة (اختياري).
- * يقرأ CF_CACHE_PURGE_TOKEN + CF_ZONE_ID من .env.local (محمّل في أعلى هذا الملف).
- * منطق مُكرَّر عن قصد من src/lib/cloudflare-cache.ts: هذا سكربت CommonJS يعمل خارج
- * الـ bundler فلا يمكنه استيراد ملف TypeScript — حافظ على تطابق الاثنين.
- * أي فشل هنا يُسجَّل فقط ولا يوقف المزامنة (المحتوى على D1 يكون قد حُفظ بالفعل).
- */
-async function purgeCloudflareCache() {
-  const token  = process.env.CF_CACHE_PURGE_TOKEN;
-  const zoneId = process.env.CF_ZONE_ID;
-
-  if (!token || !zoneId) {
-    console.warn('⚠  تخطّي مسح كاش Cloudflare: CF_CACHE_PURGE_TOKEN / CF_ZONE_ID غير موجودين في .env.local');
-    return;
-  }
-
-  try {
-    const res = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ purge_everything: true }),
-    });
-
-    const bodyText = await res.text();
-
-    if (!res.ok) {
-      console.error(`⚠  فشل مسح كاش Cloudflare: ${res.status} ${bodyText.slice(0, 200)}`);
-      return;
-    }
-
-    // Cloudflare قد يرد 200 مع { success: false, errors: [...] }
-    try {
-      const payload = JSON.parse(bodyText);
-      if (payload && payload.success === false) {
-        console.error(`⚠  فشل مسح كاش Cloudflare: ${JSON.stringify(payload.errors || []).slice(0, 200)}`);
-        return;
-      }
-    } catch {
-      // جسم غير JSON مع 200 → المسح نجح فعلاً
-    }
-
-    console.log('✅ Cloudflare cache purged');
-  } catch (err) {
-    console.error('⚠  فشل مسح كاش Cloudflare:', err instanceof Error ? err.message : err);
-  }
-}
-
-// ── Genre index rebuild (post-sync) ───────────────────────────────────────────
-
-/**
- * إعادة بناء فهرس التصنيفات المُجمّع (movies_by_genre / series_by_genre /
- * excluded_genre_*) بعد نجاح المزامنة.
- *
- * لماذا: فلتر ?genre= في /api/movies و /api/series يقرأ عضويته من هذه الجداول
- * المادية — بدون إعادة البناء، المحتوى المُزامَن الجديد لا يظهر في قوائم
- * التصنيفات (الجداول لقطة، وbuildTvGenreClause للمسلسلات مادية داخلها).
- *
- * سكربت مستقل في عملية منفصلة (process.execPath + spawnSync) لأنه يحمّل بيئته
- * ويُنهي نفسه بنفسه — نفس أسلوب purgeCloudflareCache: أي فشل يُسجَّل فقط ولا
- * يوقف المزامنة (المحتوى على D1 محفوظ بالفعل، والفهرس الحالي يظل صالحًا
- * لكل ما سبقه؛ أعد تشغيله يدويًا لاحقًا: node scripts/build-genre-index.js).
- */
-async function rebuildGenreIndex() {
+function rebuildLists() {
   const { spawnSync } = require('child_process');
-  const script = path.join(__dirname, 'build-genre-index.js');
-  console.log('\n🧮 إعادة بناء فهرس التصنيفات (build-genre-index) ...');
-  const res = spawnSync(process.execPath, [script], { stdio: 'inherit' });
-  if (res.error) {
-    console.error('⚠  فشل تشغيل build-genre-index:', res.error.message);
-    return;
-  }
-  if (res.status !== 0) {
-    console.error(`⚠  build-genre-index انتهى بخطأ (exit ${res.status}) — الفهرس بقي على اللقطة السابقة. أعد تشغيله يدويًا لاحقًا.`);
-    return;
-  }
-  console.log('✅ فهرس التصنيفات محدّث');
-}
-
-// ── Genre lists precompute (post-sync) ────────────────────────────────────────
-
-/**
- * إعادة بناء قوائم الأنواع المُجمّعة (list_movies_genre / list_series_genre +
- * list_*_top_rated) بعد نجاح المزامنة — صفحات /movies|series/genres/{slug}/page/N
- * وفلتر ?genre= في الـAPIs يقرأون منها، وبدون إعادة البناء تظل على اللقطة السابقة
- * (الجدول المُحذَّف: `filter_status = 'clean'` — أضيق من شرط الزائر — فأي أعمال
- * غير نظيفة تُستبعد أصلًا والفارق فقط أعمال الزائر المُعتمَدة المُتأخرة).
- *
- * سكربت مستقل في عملية منفصلة (process.execPath + spawnSync) — نفس أسلوب
- * rebuildGenreIndex: أي فشل يُسجَّل فقط ولا يوقف المزامنة (القوائم الحالية تظل
- * صالحة لما قبلها؛ أعد تشغيله يدويًا لاحقًا: node scripts/6-precompute-genre-lists.js).
- */
-async function rebuildGenreLists() {
-  const { spawnSync } = require('child_process');
-  const script = path.join(__dirname, '6-precompute-genre-lists.js');
-  console.log('\n📚 إعادة بناء قوائم الأنواع (6-precompute-genre-lists) ...');
-  const res = spawnSync(process.execPath, [script], { stdio: 'inherit' });
-  if (res.error) {
-    console.error('⚠  فشل تشغيل 6-precompute-genre-lists:', res.error.message);
-    return;
-  }
-  if (res.status !== 0) {
-    console.error(`⚠  6-precompute-genre-lists انتهى بخطأ (exit ${res.status}) — القوائم بقت على اللقطة السابقة. أعد تشغيله يدويًا لاحقًا.`);
-    return;
-  }
-  console.log('✅ قوائم الأنواع محدّثة');
-}
-
-// ── Sitemap URLs rebuild (post-sync) ──────────────────────────────────────────
-
-/**
- * إعادة بناء جدول sitemap_urls بعد نجاح المزامنة — مسارا السايت ماب
- * (/sitemap-index.xml + شظايا movies-N/series-N + priority) يقرآن من هذا
- * الجدول المادي، وبدون إعادة البناء المحتوى المُزامَن الجديد لا يظهر في
- * الخريطة ولا تكتشفه Google عبرها.
- *
- * --remote --apply = بناء وكتابة على D1 الإنتاج مباشرة (سلوك السكربت: لا كتابة
- * بدون --apply). فشله يُسجَّل فقط ولا يوقف المزامنة — الخريطة القديمة تظل صالحة
- * لكل ما سبقه حتى إعادة التشغيل اليدوي:
- *   node scripts/build-sitemap-urls.js --remote --apply
- */
-async function rebuildSitemapUrls() {
-  const { spawnSync } = require('child_process');
-  const script = path.join(__dirname, 'build-sitemap-urls.js');
-  console.log('\n🗺  إعادة بناء sitemap_urls (build-sitemap-urls --remote --apply) ...');
-  const res = spawnSync(process.execPath, [script, '--remote', '--apply'], { stdio: 'inherit' });
-  if (res.error) {
-    console.error('⚠  فشل تشغيل build-sitemap-urls:', res.error.message);
-    return;
-  }
-  if (res.status !== 0) {
-    console.error(`⚠  build-sitemap-urls انتهى بخطأ (exit ${res.status}) — الخريطة بقت على اللقطة السابقة. أعد تشغيله يدويًا لاحقًا.`);
-    return;
-  }
-  console.log('✅ sitemap_urls محدّث');
+  const res = spawnSync(process.execPath, [path.join(__dirname, 'rebuild-lists.js')], { stdio: 'inherit' });
+  if (res.status !== 0) console.error('⚠ القوايم ما اتحدثتش — شغّل: node scripts/rebuild-lists.js');
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
-  // إعادة بناء القوائم والكاش والخريطة بس (بيستخدمها update-content.js)
+  // للتوافق: نفس node scripts/rebuild-lists.js
   if (process.argv.includes('--chain-only')) {
-    await rebuildShortTitles();
-    await purgeCloudflareCache();
-    await rebuildGenreIndex();
-    await rebuildGenreLists();
-    await rebuildSitemapUrls();
-    localDb.close();
-    return;
-  }
-
-  // Standalone mode: rebuild short-title search lists only, no content sync
-  if (process.argv.includes('--rebuild-short-titles')) {
-    await rebuildShortTitles();
+    rebuildLists();
     localDb.close();
     return;
   }
@@ -750,26 +549,7 @@ async function main() {
   }
   console.log('═══════════════════════════════════════════');
 
-  // Rebuild short-title search lists so 1-2 char searches stay in sync with the catalog
-  await rebuildShortTitles();
-
-  // Purge the Cloudflare edge cache so the newly synced content is served immediately
-  await purgeCloudflareCache();
-
-  // Rebuild the materialized genre index so newly synced content appears in
-  // /api/movies?genre= and /api/series?genre= (failure here is logged, never fatal —
-  // الوصل للدالة يعني المزامنة نجحت بالكامل)
-  await rebuildGenreIndex();
-
-  // Rebuild the precomputed genre lists (list_*_genre + list_*_top_rated) so
-  // /movies|series/genres/{slug}/page/N and the ?genre= filters serve fresh content
-  // (failure logged, never fatal — same policy)
-  await rebuildGenreLists();
-
-  // Rebuild sitemap_urls so newly synced content appears in /sitemap-index.xml
-  // and the shards (failure logged, never fatal — same policy)
-  await rebuildSitemapUrls();
-
+  rebuildLists();
   localDb.close();
 }
 

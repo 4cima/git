@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { Film, Tv } from 'lucide-react'
-import { getGenresWithCounts } from '@/lib/genres'
+import { getGenresWithCounts, getCatalogTotals } from '@/lib/genres'
 import { VignetteSlot } from '@/components/features/system/adsV2'
 import { MobileStickyAd } from '@/components/features/system/MobileStickyAd'
 import { Footer } from '@/components/layout/Footer'
@@ -51,14 +51,12 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic' // D1 not available at build time on CI
 
 export default async function GenresPage() {
-  const genres = (await getGenresWithCounts())
+  const [allGenres, totals] = await Promise.all([getGenresWithCounts(), getCatalogTotals()])
+  const genres = allGenres
     // لا يُعرض أي تصنيف بلا أعمال (0 أفلام و0 مسلسلات)
     .filter((g: any) => g.total_count > 0)
     // الأكثر محتوى أولًا — الأكثر فائدة للزائر
     .sort((a: any, b: any) => b.total_count - a.total_count)
-
-  const totalMovies = genres.reduce((s: number, g: any) => s + g.movie_count, 0)
-  const totalSeries = genres.reduce((s: number, g: any) => s + g.series_count, 0)
 
   /* JSON-LD — CollectionPage + ItemList بكل التصنيفات وروابطها (SEO) */
   const jsonLd = {
@@ -99,9 +97,9 @@ export default async function GenresPage() {
             اختر النوع، ثم الأفلام أو المسلسلات من نفس البطاقة.
           </p>
           <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
-            <span><span className="font-bold tabular-nums text-paper">{genres.length.toLocaleString('ar-EG')}</span> تصنيف</span>
-            <span><span className="font-bold tabular-nums text-paper">{totalMovies.toLocaleString('ar-EG')}</span> فيلم</span>
-            <span><span className="font-bold tabular-nums text-paper">{totalSeries.toLocaleString('ar-EG')}</span> مسلسل</span>
+            <span><span className="font-bold tabular-nums text-paper">{genres.length.toLocaleString('en-US')}</span> تصنيف</span>
+            <span><span className="font-bold tabular-nums text-paper">{totals.movies.toLocaleString('en-US')}</span> فيلم</span>
+            <span><span className="font-bold tabular-nums text-paper">{totals.series.toLocaleString('en-US')}</span> مسلسل</span>
           </p>
         </header>
 
@@ -145,7 +143,7 @@ export default async function GenresPage() {
                     >
                       <Film className="h-4 w-4 text-muted" />
                       <span className="text-sm font-bold text-muted transition-colors duration-300 group-hover/m:text-accent">أفلام</span>
-                      <span className="text-sm font-bold tabular-nums text-paper">{genre.movie_count.toLocaleString('ar-EG')}</span>
+                      <span className="text-sm font-bold tabular-nums text-paper">{genre.movie_count.toLocaleString('en-US')}</span>
                     </Link>
                   )}
                   {genre.series_count > 0 && (
@@ -158,7 +156,7 @@ export default async function GenresPage() {
                     >
                       <Tv className="h-4 w-4 text-muted" />
                       <span className="text-sm font-bold text-muted transition-colors duration-300 group-hover/s:text-accent">مسلسلات</span>
-                      <span className="text-sm font-bold tabular-nums text-paper">{genre.series_count.toLocaleString('ar-EG')}</span>
+                      <span className="text-sm font-bold tabular-nums text-paper">{genre.series_count.toLocaleString('en-US')}</span>
                     </Link>
                   )}
                 </div>

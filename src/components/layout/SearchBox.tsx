@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { memo, startTransition, useCallback, useState, useEffect, useRef, useMemo } from 'react'
 import { X, Film, Tv, Loader2, Star, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -112,6 +112,90 @@ function YouTubeKeyboard({ onKeyPress, onClose }: { onKeyPress: (key: string) =>
   )
 }
 
+const PAGE = 24
+
+function genreLabel(genresJson?: string): string {
+  try {
+    const first = JSON.parse(genresJson || '[]')[0]
+    return first?.name_ar || first?.name || ''
+  } catch {
+    return ''
+  }
+}
+
+/** شبكة النتائج — memo: الكتابة في خانة البحث ماتعيدش رسم الكروت غير لما النتايج تتغير. */
+const SearchResults = memo(function SearchResults({ items, onPick }: { items: SearchResult[]; onPick: () => void }) {
+  const [limit, setLimit] = useState(PAGE)
+  useEffect(() => setLimit(PAGE), [items])
+
+  return (
+    <div className="p-2">
+      <div className="grid grid-cols-2 gap-2">
+        {items.slice(0, limit).map((result) => {
+          const year = result.release_year || result.first_air_year
+          const titleAr = result.title_ar || result.name_ar || ''
+          const titleEn = result.title_en || result.name_en || ''
+          const mainGenre = genreLabel(result.genres_json)
+          return (
+            <Link
+              key={`${result.media_type}-${result.id}`}
+              href={`/${result.media_type === 'movie' ? 'movies' : 'series'}/${result.slug}`}
+              onClick={onPick}
+              prefetch={false}
+              className="block overflow-hidden rounded-lg border border-line-strong/50 bg-surface/50 transition-colors duration-150 hover:border-accent/50 hover:bg-raised/70"
+            >
+              <div className="relative aspect-[2/3] bg-raised">
+                {result.poster_path ? (
+                  <img
+                    src={`/img/w154${result.poster_path}`}
+                    alt={titleAr}
+                    width={154}
+                    height={231}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-subtle">
+                    {result.media_type === 'movie' ? <Film size={24} /> : <Tv size={24} />}
+                  </div>
+                )}
+                {result.vote_average > 0 && (
+                  <div className="absolute left-1 top-1 flex items-center gap-0.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-accent">
+                    <Star size={9} className="fill-accent" />
+                    {result.vote_average.toFixed(1)}
+                  </div>
+                )}
+                {year && (
+                  <div className="absolute right-1 top-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-muted">{year}</div>
+                )}
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-ink/95 to-transparent px-2 pb-1 pt-4 text-[10px]">
+                  <span className="font-bold text-paper">{result.media_type === 'movie' ? 'فيلم' : 'مسلسل'}</span>
+                  {mainGenre && <span className="max-w-[60px] truncate text-muted">{mainGenre}</span>}
+                </div>
+              </div>
+              <div className="space-y-0.5 p-1.5">
+                <h4 className="line-clamp-1 text-[11px] font-bold leading-tight text-paper">{titleAr}</h4>
+                <p className="line-clamp-1 text-[10px] leading-tight text-muted">{titleEn}</p>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
+      {limit < items.length && (
+        <button
+          type="button"
+          onClick={() => setLimit((n) => n + PAGE)}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent transition-colors duration-150 hover:border-accent/50 hover:bg-accent/20"
+        >
+          عرض المزيد ({items.length - limit})
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  )
+})
+
 export function SearchBox() {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
@@ -127,13 +211,9 @@ export function SearchBox() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
   const [loading, setLoading] = useState(false)
-  const [totalFound, setTotalFound] = useState(0)
-  const [searchStrategy, setSearchStrategy] = useState<string>('')
+  const [closest, setClosest] = useState(false) // مفيش اسم مطابق: المعروض أقرب أسماء
   const [sortBy, setSortBy] = useState<SortOption>('relevance')
   const [filterBy, setFilterBy] = useState<FilterOption>('all')
-  const [showFilters, setShowFilters] = useState(false)
-  const [hoveredResult, setHoveredResult] = useState<number | null>(null)
-  const [displayLimit, setDisplayLimit] = useState(50) // عرض 50 في البداية
   const [isListening, setIsListening] = useState(false) // البحث الصوتي
   const [showKeyboard, setShowKeyboard] = useState(false) // الكيبورد الافتراضي
   const searchRef = useRef<HTMLDivElement>(null)
@@ -150,7 +230,6 @@ export function SearchBox() {
     const handleClickOutside = (event: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
         setIsOpen(false)
-        setShowFilters(false)
       }
     }
 
@@ -199,7 +278,6 @@ export function SearchBox() {
       // Escape to close
       if (e.key === 'Escape' && isOpen) {
         setIsOpen(false)
-        setShowFilters(false)
         setShowKeyboard(false)
       }
     }
@@ -371,94 +449,61 @@ export function SearchBox() {
   useEffect(() => {
     if (!query.trim() || query.length < 1) {
       setResults([])
-      setDisplayLimit(50) // إعادة تعيين الحد عند مسح البحث
       return
     }
 
+    const controller = new AbortController()
     const timeoutId = setTimeout(async () => {
       setLoading(true)
       try {
-        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query.trim())}`, { signal: controller.signal })
         if (response.ok) {
           const data = await response.json()
-          setResults(data.results || [])
-          setTotalFound(data.totalFound || 0)
-          setSearchStrategy(data.searchStrategy || '')
-          setDisplayLimit(50) // إعادة تعيين الحد عند بحث جديد
+          // رسم الكروت أولوية أقل من الكتابة: الحرف الجاي يظهر فورًا
+          startTransition(() => {
+            setResults(data.results || [])
+            setClosest(data.closest === true)
+          })
         }
       } catch (error) {
-        console.error('Search error:', error)
+        if (!controller.signal.aborted) console.error('Search error:', error)
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }, 200)
 
-    return () => clearTimeout(timeoutId)
+    return () => {
+      clearTimeout(timeoutId)
+      controller.abort()
+    }
   }, [query])
 
-  // Sort and filter results with interleaving for 'all' mode
+  // «الأفضل» = ترتيب السيرفر (الأقرب للاسم ثم الأشهر) زي ما هو
   const filteredAndSortedResults = useMemo(() => {
-    let filtered = results
-
-    // Apply sort first
-    const sorted = [...filtered].sort((a, b) => {
-      switch (sortBy) {
-        case 'rating':
-          return (b.vote_average || 0) - (a.vote_average || 0)
-        case 'year':
-          return (b.release_year || b.first_air_year || 0) - (a.release_year || a.first_air_year || 0)
-        case 'popularity':
-          return (b.popularity || 0) - (a.popularity || 0)
-        case 'relevance':
-        default:
-          return 0
-      }
-    })
-
-    // Apply filter with special handling for 'all' mode
-    if (filterBy === 'all') {
-      // التداخل: فيلم → مسلسل → فيلم → مسلسل
-      const movies = sorted.filter(r => r.media_type === 'movie')
-      const series = sorted.filter(r => r.media_type === 'tv')
-      const interleaved: SearchResult[] = []
-      
-      const maxLength = Math.max(movies.length, series.length)
-      for (let i = 0; i < maxLength; i++) {
-        if (i < movies.length) interleaved.push(movies[i])
-        if (i < series.length) interleaved.push(series[i])
-      }
-      
-      return interleaved
-    } else {
-      // فلترة حسب النوع المحدد
-      return sorted.filter(r => r.media_type === filterBy)
-    }
+    const shown = filterBy === 'all' ? results : results.filter(r => r.media_type === filterBy)
+    if (sortBy === 'relevance') return shown
+    const value = (r: SearchResult) =>
+      sortBy === 'rating' ? r.vote_average || 0
+        : sortBy === 'year' ? r.release_year || r.first_air_year || 0
+        : r.popularity || 0
+    return [...shown].sort((a, b) => value(b) - value(a))
   }, [results, sortBy, filterBy])
 
   const handleClear = () => {
     setQuery('')
     setResults([])
-    setTotalFound(0)
-    setSearchStrategy('')
-    setDisplayLimit(50)
+    setClosest(false)
     inputRef.current?.focus()
   }
 
-  const handleResultClick = () => {
+  const handleResultClick = useCallback(() => {
     setIsOpen(false)
     setQuery('')
     setResults([])
-    setTotalFound(0)
-    setSearchStrategy('')
-    setShowFilters(false)
-    setDisplayLimit(50)
-  }
+    setClosest(false)
+  }, [])
   
-  const handleLoadMore = () => {
-    setDisplayLimit(prev => prev + 50)
-  }
-  
-  // Virtual Keyboard - Handle key press
+// Virtual Keyboard - Handle key press
   const handleKeyPress = (key: string) => {
     if (key === 'backspace') {
       setQuery(prev => prev.slice(0, -1))
@@ -470,15 +515,6 @@ export function SearchBox() {
       setQuery(prev => prev + key)
     }
     inputRef.current?.focus()
-  }
-
-  const getGenres = (genresJson?: string): string[] => {
-    try {
-      const genres = JSON.parse(genresJson || '[]')
-      return genres.slice(0, 2).map((g: any) => g.name_ar || g.name).filter(Boolean)
-    } catch {
-      return []
-    }
   }
 
   const stats = useMemo(() => {
@@ -537,7 +573,7 @@ export function SearchBox() {
 
       {/* Search Modal — مثبت في الـDOM والتحكم بـCSS (بديل framer) — نفس الحركة بالعين */}
       <div
-        aria-hidden={!isOpen}
+        inert={!isOpen}
         className={`nav-search-modal ${isOpen ? 'nav-search-modal-open' : ''} w-[280px] sm:w-[320px] max-h-screen z-[999] flex flex-col`}
         style={{
           position: 'fixed',
@@ -645,6 +681,10 @@ export function SearchBox() {
                     </div>
                   </div>
 
+                  {closest && results.length > 0 && (
+                    <p className="border-t border-line-strong/30 px-3 py-2 text-xs text-muted">لا يوجد اسم مطابق تمامًا، وهذه أقرب النتائج:</p>
+                  )}
+
                   {/* Stats Bar with External Type Filter */}
                   {results.length > 0 && (
                     <div
@@ -724,100 +764,7 @@ export function SearchBox() {
                   {query.length >= 1 && (
                     <>
                       {filteredAndSortedResults.length > 0 ? (
-                        <div className="p-2 space-y-2">
-                          {/* 2-Column Grid Layout */}
-                          <div className="grid grid-cols-2 gap-2">
-                          {filteredAndSortedResults.slice(0, displayLimit).map((result, index) => {
-                            const year = result.release_year || result.first_air_year
-                            const titleAr = result.title_ar || result.name_ar || ''
-                            const titleEn = result.title_en || result.name_en || ''
-                            const genres = getGenres(result.genres_json)
-                            const mainGenre = genres[0] || ''
-
-                            return (
-                              <div
-                                key={`${result.media_type}-${result.id}`}
-                                style={{ animationDelay: `${index * 0.02}s` }}
-                                className="animate-[nav-card-in_0.25s_ease-out_both]"
-                              >
-                                <Link
-                                  href={`/${result.media_type === 'movie' ? 'movies' : 'series'}/${result.slug}`}
-                                  onClick={handleResultClick}
-                                  className="block relative rounded-lg overflow-hidden border border-line-strong/50 hover:border-accent/50 bg-surface/50 hover:bg-raised/70 transition-all duration-200 group"
-                                >
-                                  {/* Poster with Badges */}
-                                  <div className="relative aspect-[2/3] bg-raised">
-                                    {result.poster_path ? (
-                                      <img
-                                        src={`/img/w154${result.poster_path}`}
-                                        alt={titleAr}
-                                        width={154}
-                                        height={231}
-                                        className="w-full h-full object-cover group-hover:transition-transform duration-300"
-                                        loading="lazy"
-                                      />
-                                    ) : (
-                                      <div className="w-full h-full flex items-center justify-center text-subtle">
-                                        {result.media_type === 'movie' ? <Film size={24} /> : <Tv size={24} />}
-                                      </div>
-                                    )}
-                                    
-                                    {/* Rating Badge - Top Left */}
-                                    {result.vote_average > 0 && (
-                                      <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm rounded text-[10px] font-bold text-accent flex items-center gap-0.5">
-                                        <Star size={9} className="fill-accent" />
-                                        {result.vote_average.toFixed(1)}
-                                      </div>
-                                    )}
-                                    
-                                    {/* Year Badge - Top Right */}
-                                    {year && (
-                                      <div className="absolute top-1 right-1 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm rounded text-[10px] font-bold text-muted">
-                                        {year}
-                                      </div>
-                                    )}
-                                    
-                                    {/* Type Badge - Bottom */}
-                                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink/95 to-transparent px-2 pb-1 pt-4">
-                                      <div className="flex items-center justify-between text-[10px]">
-                                        <span className="font-bold text-paper">
-                                          {result.media_type === 'movie' ? 'فيلم' : 'مسلسل'}
-                                        </span>
-                                        {mainGenre && (
-                                          <span className="text-muted truncate max-w-[60px]">{mainGenre}</span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  
-                                  {/* Title Below Poster */}
-                                  <div className="p-1.5 space-y-0.5">
-                                    <h4 className="text-[11px] font-bold text-paper line-clamp-1 leading-tight">
-                                      {titleAr}
-                                    </h4>
-                                    <p className="text-[9px] text-muted line-clamp-1 leading-tight">
-                                      {titleEn}
-                                    </p>
-                                  </div>
-                                </Link>
-                              </div>
-                            )
-                          })}
-                          </div>
-                          {/* Load More Button */}
-                          {displayLimit < filteredAndSortedResults.length && (
-                            <button
-                              onClick={handleLoadMore}
-                              className="col-span-2 mt-3 px-4 py-3 bg-gradient-to-r from-accent/10 to-accent/10 hover:from-accent/20 hover:to-accent/20 border border-accent/30 hover:border-accent/50 rounded-xl transition-all duration-300 animate-[nav-fade-up_0.25s_ease-out_both] hover:scale-[1.02] active:scale-[0.98]"
-                            >
-                              <div className="flex items-center justify-center gap-2 text-accent font-semibold text-sm">
-                                <ChevronDown size={18} />
-                                <span>تحميل المزيد ({Math.min(50, filteredAndSortedResults.length - displayLimit)})</span>
-                                <ChevronDown size={18} />
-                              </div>
-                            </button>
-                          )}
-                        </div>
+                        <SearchResults items={filteredAndSortedResults} onPick={handleResultClick} />
                       ) : (
                         !loading && (
                           <div

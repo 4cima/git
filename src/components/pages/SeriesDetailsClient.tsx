@@ -575,10 +575,7 @@ export const SeriesDetailsClient = ({ series, seasons, initialSimilar }: SeriesD
                       <Play className="h-5 w-5 translate-x-px fill-current" />
                     </span>
                     <span className="flex min-w-0 flex-col text-right">
-                      <StealthText
-                        encodedText={encodeStealthText('مشاهدة المسلسل')}
-                        className="whitespace-nowrap text-base font-extrabold leading-tight sm:text-lg"
-                      />
+                      <span className="whitespace-nowrap text-base font-extrabold leading-tight sm:text-lg">مشاهدة المسلسل</span>
                       <span className="text-xs font-semibold leading-tight text-accent-ink/75">الموسم {selectedSeason} - الحلقة {selectedEpisode}</span>
                     </span>
                   </button>

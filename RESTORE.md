@@ -20,7 +20,7 @@
 **لا يغطي** (حدود معروفة — الباكب اليومي بيصدّر الجداول الأربعة دي فقط):
 - `users` / `sessions` / `favorites` / `completed_watch` / `user_reviews` / `watch_history` — بيانات المستخدمين.
 - جداول الفهرس المجمّعة (`*_by_genre`، `excluded_genre_*_ids`، `similar_cache`…) — **دي بتتعاد بناؤها من الصفر بعد الاسترجاع** (شوف خطوة 6).
-- `sitemap_urls` — بتتعاد بـ`node scripts/build-sitemap-urls.js --remote --apply`.
+- `sitemap_urls` — بتتعاد بـ`node scripts/rebuild-lists.js`.
 - ⚠️ الـ49 جدول كامل في القاعدة، والباكب بغطي جزء منهم — لو محتاج توسعة التغطية: زوّد أسماء الجداول في `TABLES_CFG` داخل `scripts/backup-d1.js`.
 
 ---
@@ -126,11 +126,9 @@ CLOUDFLARE_API_TOKEN=<توكن بصلاحية D1:Edit> npx wrangler d1 execute 4
 الجداول المجمّعة والخريطة **بتتولد من الكتالوج** — بعد استرجاع `movies`/`tv_series` لازم:
 
 ```bash
-node scripts/build-genre-index.js            # جداول الفهرس (*_by_genre + excluded_*_ids)
 node scripts/4-precompute-similar.js         # similar-cache
-node scripts/5-precompute-lists.js           # قوائم البحث القصيرة
-node scripts/6-precompute-genre-lists.js     # list_*_genre (لو اتعملها wipe في الاسترجاع مش لازم تكتمل تاني — قارن العدادات بالـmanifest الأول)
-node scripts/build-sitemap-urls.js --remote --apply   # sitemap_urls
+node scripts/setup-search-index.js --rebuild # فهرس البحث
+node scripts/rebuild-lists.js                # كل القوايم + sitemap_urls + مسح الكاش
 ```
 
 ثم **مسح كاش الحافة** (زر المسح في لوحة الأدمن، أو purge_everything بنفس توكن
