@@ -6,10 +6,7 @@ const { fetchMovieDetails, fetchSeriesDetails, fetchSeasonDetails } = require('.
 const { shouldFilterContent, getFilterReason, getFilterDetails, shouldRejectWork } = require('./services/content-filter');
 const { getGenreNameAr } = require('./services/genre-translations');
 
-// DeepLX Worker (مجاني، بدون مفتاح) — منشور على Cloudflare Workers (الجزء أ)
-// ملاحظة: ريبو Atticus6/deeplx-worker يستخدم /hi/translate بحقول camelCase + ترويسة Bearer
-const DEEPLX_URL = 'https://deeplx-worker.iaaelsadek.workers.dev/hi/translate';
-const DEEPLX_TOKEN = 'test123';
+const { toArabic } = require('./services/arabic-translate');
 
 const CONCURRENCY = 40;
 const limiter = pLimit(CONCURRENCY);
@@ -28,34 +25,6 @@ const stats = { moviesProcessed: 0, moviesFiltered: 0, moviesNotFound: 0, movies
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-// ─── الترجمة عبر DeepLX (بدلاً من Groq/سلسلة المزودات) ────────
-async function translateWithDeepLX(text, targetLang = 'AR') {
-  try {
-    const response = await fetch(DEEPLX_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${DEEPLX_TOKEN}`
-      },
-      body: JSON.stringify({
-        sourceLang: 'EN',
-        targetLang: targetLang,
-        text: text
-      })
-    });
-    const result = await response.json();
-    if (result.code === 200) {
-      return result.data;
-    } else {
-      console.warn(`DeepLX error: ${result.message || 'Unknown error'}`);
-      return null;
-    }
-  } catch (error) {
-    console.error(`DeepLX fetch error: ${error.message}`);
-    return null;
-  }
-}
-
 // ─── كاش الترجمة (SQLite translation_cache — نفس جدول translation-service) ───
 async function translateWithCache(text, targetLang = 'AR') {
   try {
@@ -65,8 +34,8 @@ async function translateWithCache(text, targetLang = 'AR') {
     const cached = db.prepare('SELECT translated_text FROM translation_cache WHERE source_text = ? AND target_lang = ?').get(text, cacheLang);
     if (cached) return cached.translated_text;
 
-    // 2) الترجمة عبر DeepLX
-    const translation = await translateWithDeepLX(text, targetLang);
+    // 2) الترجمة (بترفض أي رد مش عربي)
+    const translation = await toArabic(text);
 
     // 3) حفظ في الكاش (INSERT OR REPLACE — نفس نمط translation-service)
     if (translation) {
@@ -135,7 +104,7 @@ async function processMovie(tmdbId) {
     }
 
     const title_en = movie.title || movie.original_title;
-    /* الترجمة عبر DeepLX + كاش SQLite — عند الفشل يبقى الحقل null ويُعتمد الإنجليزية في شرط الاكتمال */
+    /* الترجمة + كاش SQLite — عند الفشل يبقى الحقل null ويُعتمد الإنجليزية في شرط الاكتمال */
     const title_ar = await translateWithCache(title_en);
     const overview_ar = await translateWithCache(movie.overview);
     
@@ -259,7 +228,7 @@ async function processSeries(tmdbId) {
     }
 
     const name_en = series.name || series.original_name;
-    /* الترجمة عبر DeepLX + كاش SQLite — عند الفشل يبقى الحقل null ويُعتمد الإنجليزية في شرط الاكتمال */
+    /* الترجمة + كاش SQLite — عند الفشل يبقى الحقل null ويُعتمد الإنجليزية في شرط الاكتمال */
     const name_ar = await translateWithCache(name_en);
     const overview_ar = await translateWithCache(series.overview);
     

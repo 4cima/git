@@ -13,7 +13,6 @@
     "fetch": "node scripts/1-fetch-and-enrich.js",
     "enrich": "node scripts/2-enrich-incomplete.js",
     "sync": "node scripts/3-sync-to-d1.js",
-    "full-workflow": "npm run download-ids && npm run fetch && npm run sync",
     "check-secrets": "node scripts/check-secrets.js",
     "check:d1": "node scripts/check-d1.js",
     "setup-secrets": "node scripts/setup-secrets.js",
@@ -22,7 +21,8 @@
     "build:cloudflare": "node -e \"fs.rmSync('.next',{recursive:true,force:true})\" && opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/verify-build-secrets.js",
     "deploy:staging": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --name 4cima-staging",
     "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "update": "node scripts/update-content.js"
   },
   "keywords": [
     "tmdb",

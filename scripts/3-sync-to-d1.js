@@ -570,6 +570,17 @@ async function rebuildSitemapUrls() {
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
+  // إعادة بناء القوائم والكاش والخريطة بس (بيستخدمها update-content.js)
+  if (process.argv.includes('--chain-only')) {
+    await rebuildShortTitles();
+    await purgeCloudflareCache();
+    await rebuildGenreIndex();
+    await rebuildGenreLists();
+    await rebuildSitemapUrls();
+    localDb.close();
+    return;
+  }
+
   // Standalone mode: rebuild short-title search lists only, no content sync
   if (process.argv.includes('--rebuild-short-titles')) {
     await rebuildShortTitles();
