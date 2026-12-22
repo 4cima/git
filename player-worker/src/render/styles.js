@@ -296,12 +296,6 @@ button{font-family:inherit}
 .footer-hairline::after{content:'';position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:128px;background:linear-gradient(to left,transparent,rgba(6,182,212,.8),transparent);box-shadow:0 0 15px rgba(6,182,212,.8)}
 @keyframes hairPulse{0%,100%{opacity:.4}50%{opacity:1}}
 .footer-body{max-width:1060px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.trust{display:flex;flex-wrap:wrap;gap:8px}
-.trust-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,.3);border:1px solid rgba(30,41,59,.5);font-size:11px;font-weight:700;color:var(--muted)}
-.trust-badge svg{width:12px;height:12px}
-.trust-badge.tb-ssl{color:#34d399}
-.trust-badge.tb-safe{color:#60a5fa}
-.trust-badge.tb-fast{color:#fbbf24}
 .copyright{font-size:12px;color:#71717a;line-height:1.8}
 .copyright b{background:linear-gradient(to left,#ef4444,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
 .copyright a{color:var(--muted);text-decoration:none}

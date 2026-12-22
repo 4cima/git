@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     if (!genre) return { title: 'تصنيف غير موجود' }
     const genreName = String(genre.name_ar || genre.name_en || 'تصنيف')
     const genreTitle = `أفلام ${genreName}`
-    const genreDescription = `استكشف أفضل أفلام ${genreName} - جودة عالية ومترجم`
+    const genreDescription = `تصفّح أفلام ${genreName} المترجمة على فور سيما: الأحدث والأعلى تقييمًا، مع فلترة حسب السنة والدولة واللغة، وتفاصيل كل فيلم وإعلانه الرسمي.`
     const genrePageUrl = `https://4cima.com/movies/genres/${slug}`
     return {
       title: genreTitle,

@@ -58,8 +58,10 @@ export const TmdbImage = memo(({
 
   // Fix hydration race condition where image loads before React attaches onLoad
   useEffect(() => {
-    if (imgRef.current?.complete && status === 'loading') {
-      setStatus('loaded')
+    // الصورة ظاهرة من أول رسمة؛ هنا بنلحق بس صورة فشلت قبل ما React يربط onError.
+    const img = imgRef.current
+    if (img?.complete && status === 'loading') {
+      setStatus(img.naturalWidth > 0 ? 'loaded' : 'error')
     }
   }, [status, src])
 
@@ -99,7 +101,7 @@ export const TmdbImage = memo(({
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : 'low'}
-        className={`h-full w-full object-cover transition-all duration-500 select-none ${status === 'loaded' ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
+        className={`h-full w-full object-cover transition-transform duration-500 select-none ${imgClassName}`}
         onLoad={() => setStatus('loaded')}
         onError={() => setStatus('error')}
         onDragStart={(e) => e.preventDefault()}

@@ -9,6 +9,20 @@ export function clientScript() {
 (function () {
   'use strict';
   var D = window.__PLAYER__;
+  // توكن الجلسة يفضل داخل الإغلاق ده بس — سكربتات الإعلانات بتشتغل بعدنا ومتشوفهوش.
+  try { delete window.__PLAYER__; } catch (e) { window.__PLAYER__ = undefined; }
+  var boot = document.getElementById('playerBoot');
+  if (boot) boot.remove();
+  var safeFetch = window.fetch.bind(window);
+  // تنظيف العنوان من باراميترات الجلسة (بتتحفظ في كوكي من السيرفر).
+  try {
+    var here = new URL(window.location.href);
+    var dirty = false;
+    ['who', 'avatar', 'pt', 'bye'].forEach(function (k) {
+      if (here.searchParams.has(k)) { here.searchParams.delete(k); dirty = true; }
+    });
+    if (dirty) history.replaceState(null, '', here.pathname + here.search);
+  } catch (e) { /* متصفح قديم */ }
   var P = document.getElementById('player');
   var S = document.getElementById('status');
   var B = document.getElementById('serverBar');
@@ -103,7 +117,7 @@ export function clientScript() {
     if (btn) btn.classList.add('active');
     var label = document.getElementById('srvDdLabel');
     if (label) label.textContent = btn ? btn.getAttribute('data-label') : 'اختر السيرفر';
-    load(s.src || srcFor(s));
+    load(srcFor(s));
     closeAllMenus();
   }
 
@@ -325,7 +339,7 @@ export function clientScript() {
     favBtn.addEventListener('click', function () {
       // نفس حالة مفضلة صفحة العمل عبر جسر المشغّل الموقّع — بلا تنقل.
       if (!D.pt) return;
-      fetch('https://4cima.com/api/player/card-action', {
+      safeFetch('https://4cima.com/api/player/card-action', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + D.pt, 'Content-Type': 'application/json' },
         body: JSON.stringify({

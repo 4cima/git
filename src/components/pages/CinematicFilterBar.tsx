@@ -24,7 +24,7 @@ export function CinematicFilterBar({ children, className = '' }: CinematicFilter
   return (
     <div className={`relative z-30 rounded-2xl border border-line bg-surface ${className}`}>
       {/* صف المحتوى: البحث أولاً على الجوال، والفلاتر بجانبه على الشاشات الأكبر */}
-      <div className="relative flex flex-col items-stretch gap-3 p-3 md:flex-row md:items-center md:gap-4 md:p-4">
+      <div className="relative flex flex-col items-stretch gap-3 p-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:p-4">
         {children}
       </div>
     </div>
@@ -196,7 +196,7 @@ export function CinematicSearch({ id, value, onChange, placeholder, ariaLabel }:
     }, 250)
   }
   return (
-    <div className="relative flex-1 order-1 md:order-2">
+    <div className="relative order-1 md:order-first md:basis-full">
       <input
         type="text"
         id={id}

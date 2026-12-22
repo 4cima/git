@@ -36,7 +36,7 @@ const FAVICON_BYTES = Uint8Array.from(atob(FAVICON_BASE64), (c) => c.charCodeAt(
 
 // رؤوس وظيفية فقط (بلا قيود أمنية على السكربتات — بطلب المالك).
 const COMMON_HEADERS = {
-  'Referrer-Policy': 'no-referrer-when-downgrade',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'fullscreen=*, encrypted-media=*, autoplay=*',
 };
 
@@ -56,6 +56,69 @@ const RESERVED_PATHS = new Set([
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    const session = sessionStep(request, url);
+    if (session.response) return session.response;
+    const res = await route(session.url);
+    if (!session.personal && !session.setCookie) return res;
+    const out = new Response(res.body, res);
+    if (session.personal) out.headers.set('Cache-Control', 'private, no-store');
+    if (session.setCookie) out.headers.append('Set-Cookie', session.setCookie);
+    return out;
+  },
+};
+
+// ------------------------------------------------------------------
+// جلسة المشاهدة: who/avatar/pt بتيجي في الرابط من 4cima.com، فبننقلها
+// لكوكي HttpOnly ونحوّل لرابط نضيف — فمتتسربش لسكربتات الإعلانات ولا للمصادر.
+// ------------------------------------------------------------------
+const SESSION_PARAMS = ['who', 'avatar', 'pt'];
+const SESSION_COOKIE = 'fc_s';
+const cookieLine = (value, maxAge) =>
+  `${SESSION_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+
+function sessionStep(request, url) {
+  if (url.pathname === '/healthz' || url.pathname === '/robots.txt' || url.pathname === '/ads.txt' || url.pathname === '/favicon.ico') {
+    return { url };
+  }
+  if (url.searchParams.has('bye')) {
+    const clean = new URL(url);
+    SESSION_PARAMS.forEach((k) => clean.searchParams.delete(k));
+    clean.searchParams.delete('bye');
+    return { url: clean, setCookie: cookieLine('', 0), personal: true };
+  }
+  if (SESSION_PARAMS.some((k) => url.searchParams.has(k))) {
+    // داخل iframe من موقع تاني الكوكي ممكن تتمنع — نسيب السلوك القديم.
+    if (request.method !== 'GET' || request.headers.get('sec-fetch-dest') === 'iframe') {
+      return { url, personal: true };
+    }
+    const keep = new URLSearchParams();
+    const clean = new URL(url);
+    SESSION_PARAMS.forEach((k) => {
+      if (url.searchParams.has(k)) keep.set(k, url.searchParams.get(k));
+      clean.searchParams.delete(k);
+    });
+    return {
+      response: new Response(null, {
+        status: 302,
+        headers: {
+          Location: clean.toString(),
+          'Set-Cookie': cookieLine(encodeURIComponent(keep.toString()), 60 * 60 * 6),
+          'Cache-Control': 'no-store',
+          ...COMMON_HEADERS,
+        },
+      }),
+    };
+  }
+  const found = (request.headers.get('cookie') || '').match(/(?:^|;\s*)fc_s=([^;]+)/);
+  if (!found) return { url };
+  let kept;
+  try { kept = new URLSearchParams(decodeURIComponent(found[1])); } catch { return { url }; }
+  const inner = new URL(url);
+  SESSION_PARAMS.forEach((k) => { if (kept.has(k)) inner.searchParams.set(k, kept.get(k)); });
+  return { url: inner, personal: true };
+}
+
+async function route(url) {
     const path = url.pathname;
     try {
       if (path === '/healthz') return new Response('ok', { status: 200 });
@@ -117,8 +180,7 @@ export default {
       console.error(err);
       return new Response('Server error', { status: 500, headers: COMMON_HEADERS });
     }
-  },
-};
+}
 
 // ------------------------------------------------------------------
 // معالج الراوت القديم /watch — حل برقم TMDB ثم رسم نفس صفحة المشغّل.

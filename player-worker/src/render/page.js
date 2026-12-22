@@ -180,12 +180,7 @@ function menuHtml({ displayName, avatarUrl, sessionUser, loginUrl, logoutUrl }) 
 const FOOTER_HTML = `<footer class="site-footer">
   <div class="footer-hairline"></div>
   <div class="footer-body">
-    <div class="trust">
-      <span class="trust-badge tb-ssl">${MENU_SVGS.ssl}<span>SSL مشفّر</span></span>
-      <span class="trust-badge tb-safe">${MENU_SVGS.shield}<span>آمن</span></span>
-      <span class="trust-badge tb-fast">${MENU_SVGS.zap}<span>سريع</span></span>
-    </div>
-    <div class="copyright">شاهد أحدث الأفلام والمسلسلات بجودة عالية على <a href="https://4cima.com" target="_blank" rel="noopener"><b>4cima.com</b></a> — بث مباشر عبر <a href="https://4cima.stream" target="_blank" rel="noopener"><b>4cima.stream</b></a></div>
+    <div class="copyright"><a href="https://4cima.com" target="_blank" rel="noopener"><b>4cima.com</b></a></div>
   </div>
 </footer>`;
 
@@ -211,9 +206,12 @@ export function htmlPage({
   const displayName = (sessionUser?.name || who || '').trim();
   const avatarUrl = (sessionUser?.avatar || avatar || '').trim();
   const heartState = (bridge && bridge.heartState) || 'neutral';
-  const nextParam = encodeURIComponent(selfUrl || 'https://4cima.stream/');
+  const nextParam = encodeURIComponent(cleanSelf || selfUrl || 'https://4cima.stream/');
   const loginUrl = `https://4cima.com/login?next=${nextParam}`;
-  const logoutUrl = `https://4cima.com/api/auth/logout?next=${encodeURIComponent(cleanSelf || selfUrl || 'https://4cima.stream/')}`;
+  // bye=1 بتمسح كوكي الجلسة على المشغّل بعد الخروج.
+  const signedOut = (cleanSelf || selfUrl || 'https://4cima.stream/');
+  const logoutNext = signedOut + (signedOut.includes('?') ? '&' : '?') + 'bye=1';
+  const logoutUrl = `https://4cima.com/api/auth/logout?next=${encodeURIComponent(logoutNext)}`;
   const pageTitle = title
     ? (isTv ? `مشاهدة ${title} — موسم ${season} حلقة ${episode}` : `مشاهدة ${title}`) + ' | 4cima'
     : '4cima Player';
@@ -351,7 +349,7 @@ ${infoRowHtml}
 ${FOOTER_HTML}
 ${STICKY_AD_HTML}
 ${SIDE_RAILS_HTML}
-<script>window.__PLAYER__ = ${boot};</script>
+<script id="playerBoot">window.__PLAYER__ = ${boot};</script>
 <script>${clientScript()}</script>
 <script>${adsScript(jsonForScript(STREAM_ADS))}</script>
 </body>

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     /* جولة التفريق: الاسم الظاهر = اسم التصنيف كما هو (أكشن / مغامرة) — لا توحيد */
     const genreName = String(genre.name_ar || genre.name_en || 'تصنيف')
     const genreTitle = `مسلسلات ${genreName}`
-    const genreDescription = `استكشف أفضل مسلسلات ${genreName} - جودة عالية ومترجم`
+    const genreDescription = `تصفّح مسلسلات ${genreName} المترجمة على فور سيما: الأحدث والأعلى تقييمًا، مع فلترة حسب السنة والدولة واللغة، ومواسم وحلقات كل مسلسل.`
     const genrePageUrl = `https://4cima.com/series/genres/${slug}`
     return {
       title: genreTitle,
