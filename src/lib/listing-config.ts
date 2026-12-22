@@ -32,3 +32,17 @@ export const LISTING_PAGE_SIZE = 24
  * الجوال: كل الكروت تبقى في شبكة واحدة كاملة العرض (كما هي).
  */
 export const LISTING_TOP_CARDS_COUNT = 16
+
+/** عدد أعمال جداول list_*_top_rated الجاهزة (scripts/rebuild-lists.js) */
+export const TOP_RATED_LIST_SIZE = 300
+
+/**
+ * أقل عدد أصوات عشان العمل يدخل «الأعلى تقييمًا» — من غيره القايمة كانت كلها أعمال
+ * واخدة 10 من صوت واحد. الأرقام العامة هي نفس حدود TMDB، وأقل للتصنيفات،
+ * وأقل بكتير مع لغة أو دولة (الأعمال العربية أصواتها على TMDB قليلة).
+ */
+export function topRatedMinVotes(type: 'movie' | 'tv', filters: { genre?: string | null; language?: string | null; country?: string | null }): number {
+  if ((filters.language && filters.language !== 'en') || (filters.country && filters.country !== 'US')) return 10
+  if (filters.genre) return type === 'movie' ? 100 : 50
+  return type === 'movie' ? 300 : 200
+}

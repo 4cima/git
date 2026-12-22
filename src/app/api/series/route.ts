@@ -3,6 +3,7 @@ import { executeAll, executeFirst } from '@/lib/db'
 import { listSearchFilter } from '@/lib/search-utils'
 import { resolveGenreSlug } from '@/lib/genre-siblings'
 import { filterExcludedGenres } from '@/utils/excludedGenres'
+import { TOP_RATED_LIST_SIZE, topRatedMinVotes } from '@/lib/listing-config'
 
 export const dynamic = 'force-dynamic'
 
@@ -119,6 +120,10 @@ export async function GET(request: NextRequest) {
       }
     }
     
+    if (sort === 'vote_average' && !search) {
+      conditions.push(`${sortRef}.vote_count >= ${topRatedMinVotes('tv', { genre, language, country })}`)
+    }
+
     // Exclude unwanted genres (excludedGenres.ts) —
     // anti-join على جدول الممنوعات المُجمّع بدل json_each الحي. نفس الدلالات:
     // genres_json IS NULL ⇒ يُقبل.
@@ -137,8 +142,8 @@ export async function GET(request: NextRequest) {
     const sortColumn  = validSorts.includes(sort) ? sort : 'popularity'
     const sortOrder   = order.toUpperCase() === 'ASC' ? 'ASC' : 'DESC'
     
-    // Use cache for first page top rated with no filters
-    if (page === 1 && sort === 'vote_average' && !genre && !year && !country && !language && !ratingMin && !search) {
+    // «الأعلى تقييمًا» من غير فلاتر: القايمة الجاهزة لحد آخرها
+    if (offset + limit <= TOP_RATED_LIST_SIZE && sort === 'vote_average' && order === 'desc' && !genre && !year && !country && !language && !ratingMin && !search) {
       try {
         const cacheRows = await executeAll(
           `SELECT id, tmdb_id, slug, name_ar, name_en, poster_path,
@@ -148,8 +153,8 @@ export async function GET(request: NextRequest) {
            LIMIT ? OFFSET ?`,
           [limit + 1, offset]
         )
-        const hasMore = cacheRows.length > limit
-        if (hasMore) cacheRows.pop()
+        const hasMore = cacheRows.length > limit || offset + limit === TOP_RATED_LIST_SIZE
+        if (cacheRows.length > limit) cacheRows.pop()
         const filteredCache = filterExcludedGenres(cacheRows)
         const response = NextResponse.json({
           series: filteredCache,

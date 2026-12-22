@@ -25,10 +25,10 @@ const GENRE_LIST_SIZE = 500;
 const SIDES = [
   { type: 'movie', table: 'movies', year: 'release_year', ar: 'title_ar', en: 'title_en',
     byGenre: 'movies_by_genre', excluded: 'excluded_genre_movie_ids', count: 'movie_count',
-    popular: 'list_movies_popular', top: 'list_movies_top_rated', genre: 'list_movies_genre', short: 'movie', sitemap: 'movie' },
+    popular: 'list_movies_popular', top: 'list_movies_top_rated', topVotes: 300, genre: 'list_movies_genre', short: 'movie', sitemap: 'movie' },
   { type: 'series', table: 'tv_series', year: 'first_air_year', ar: 'name_ar', en: 'name_en',
     byGenre: 'series_by_genre', excluded: 'excluded_genre_series_ids', count: 'series_count',
-    popular: 'list_series_popular', top: 'list_series_top_rated', genre: 'list_series_genre', short: 'tv', sitemap: 'series' },
+    popular: 'list_series_popular', top: 'list_series_top_rated', topVotes: 200, genre: 'list_series_genre', short: 'tv', sitemap: 'series' },
 ];
 
 const num = v => Number(v) || 0;
@@ -147,7 +147,8 @@ async function syncList(s, table, works, gid) {
 async function syncLists(s, visible, members) {
   const byPop = (a, b) => b.pop - a.pop || a.id - b.id;
   await syncList(s, s.popular, [...visible].sort(byPop).slice(0, LIST_SIZE));
-  await syncList(s, s.top, [...visible].sort((a, b) => b.va - a.va || b.vc - a.vc || a.id - b.id).slice(0, LIST_SIZE));
+  // حد الأصوات زي topRatedMinVotes في src/lib/listing-config.ts
+  await syncList(s, s.top, visible.filter(w => w.vc >= s.topVotes).sort((a, b) => b.va - a.va || b.vc - a.vc || a.id - b.id).slice(0, LIST_SIZE));
   // الأعمال اللي التصنيف ده أول تصنيف ليها، وبعدها الأشهر
   for (const [gid, works] of members) {
     const first = w => (w.genres[0] === gid ? 0 : 1);
