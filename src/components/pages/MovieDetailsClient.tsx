@@ -496,9 +496,16 @@ export const MovieDetailsClient = ({ movie, initialSimilar }: MovieDetailsClient
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-ink/15">
                       <Play className="h-5 w-5 translate-x-px fill-current" />
                     </span>
+                    {/* النص متشفّر بقرار المالك (2026-12-23) — وكذلك الاسم الإنجليزي فوق */}
                     <span className="flex min-w-0 flex-col text-right">
-                      <span className="whitespace-nowrap text-base font-extrabold leading-tight sm:text-lg">مشاهدة الفيلم</span>
-                      <span className="text-xs font-semibold leading-tight text-accent-ink/75">تشغيل مباشر — جودة المصدر</span>
+                      <StealthText
+                        encodedText={encodeStealthText('مشاهدة الفيلم')}
+                        className="whitespace-nowrap text-base font-extrabold leading-tight sm:text-lg"
+                      />
+                      <StealthText
+                        encodedText={encodeStealthText('تشغيل مباشر — جودة المصدر')}
+                        className="text-xs font-semibold leading-tight text-accent-ink/75"
+                      />
                     </span>
                   </button>
                   {user ? (
