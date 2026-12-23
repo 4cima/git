@@ -1,0 +1,38 @@
+name: Weekly New Content
+
+# كل خميس 3:37 UTC (الفجر بتوقيت مصر والسعودية، قبل الويك إند): أعمال جديدة + حلقات جديدة
+# من TMDB، ثم القوايم والسايت ماب ومسح الكاش. أسماء اللي اتضاف بتظهر في ملخص التشغيلة.
+on:
+  schedule:
+    - cron: '37 3 * * 4'
+  workflow_dispatch:
+  # تعديل ملف التشغيل نفسه بيجربه فورًا
+  push:
+    branches: [main]
+    paths: [".github/workflows/weekly-content.yml"]
+
+permissions:
+  contents: read
+
+# نفس مجموعة التحديث اليومي: الاتنين بيكتبوا نفس القوايم، فميشتغلوش مع بعض
+concurrency:
+  group: refresh-lists
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_CACHE_PURGE_TOKEN: ${{ secrets.CF_CACHE_PURGE_TOKEN }}
+      CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+    steps:
+    - uses: actions/checkout@v5
+    # السكربت من غير مكتبات خارجية: مفيش npm ci
+    - uses: actions/setup-node@v5
+      with:
+        node-version: '22'
+    - name: New titles and episodes
+      run: node scripts/update-content.js

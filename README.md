@@ -62,7 +62,8 @@ Clean, production-ready data ingestion from TMDB to Cloudflare D1.
 │   ├── 2-enrich-incomplete.js      # Update incomplete records
 │   ├── 3-sync-to-d1.js             # Sync to Cloudflare D1 production
 │   ├── 4-precompute-similar.js     # Precompute similar/recommended (by popularity)
-│   ├── update-content.js           # New titles + new episodes (npm run update)
+│   ├── update-content.js           # New titles + new episodes (weekly, GitHub Actions)
+│   ├── setup-ingest-veto.js        # Titles the weekly import must never bring back
 │   ├── refresh-popularity.js       # Daily popularity/ratings from TMDB (GitHub Actions)
 │   ├── rebuild-lists.js            # All precomputed lists + sitemap, changes only
 │   ├── setup-search-index.js       # Search index tables and triggers
