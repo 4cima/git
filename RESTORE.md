@@ -29,7 +29,8 @@
 
 | المصدر | مكانه | ملاحظات |
 |---|---|---|
-| **GitHub Artifacts** (المصدر الرئيسي) | Actions → «D1 Daily Backup» → آخر تشغيل ناجح → Artifacts → `d1-backup-<run_id>` | احتفاظ 30 يومًا |
+| **GitHub Artifacts** (المصدر الرئيسي) | Actions → «D1 Daily Backup» → آخر تشغيل ناجح → Artifacts → `d1-backup-<run_id>` | احتفاظ 30 يومًا، مشفّرة (بند 3) |
+| **D1 Time Travel** | Cloudflare نفسه: `npx wrangler d1 time-travel restore 4cima-db` | بيرجّع القاعدة كلها لأي وقت في آخر 30 يوم، ومش محتاج المفتاح |
 | نسخة محلية | `data/backups/d1/YYYY-MM-DD/` على جهاز إسلام | آخر 7 مجلدات فقط |
 | R2 | **غير مفعّل حاليًا** (`R2_BUCKET` مش مضبوط في سكرتات GitHub) | لو اتفعّل بيبقى أقوى مصدر |
 
@@ -47,7 +48,15 @@ gh run download <RUN_ID> -n "d1-backup-<RUN_ID>" -D restore-work/
 
 ---
 
-## 3) فك الضغط
+## 3) فك التشفير والضغط
+
+ملفات GitHub مقفولة (`.json.gz.enc`) لأن المستودع مفتوح. بتتفتح بالمفتاح الخاص بس:
+`D:\4cima-keys\backup-private.pem` على جهاز إسلام، ومعاه نسخة تانية بره الجهاز.
+النسخ اللي قبل 2026-12-23 والنسخ المحلية مش مشفّرة. **من غير المفتاح الخاص النسخ دي مابتتفتحش.**
+
+```bash
+node scripts/backup-crypt.js decrypt restore-work/ "D:\4cima-keys\backup-private.pem"
+```
 
 كل جدول ملف مستقل: `<table>-YYYY-MM-DD.json.gz` + ملف `manifest.json` فيه عدد الصفوف المتوقع لكل جدول.
 
@@ -170,7 +179,7 @@ SELECT slug, title_ar FROM movies WHERE tmdb_id = <id معروف>;  -- عينة 
 |---|---|
 | **إسلام** (مالك المشروع) | القرار والتنفيذ — حساب Cloudflare + GitHub (`github.com/4cima`) |
 | دعم Cloudflare | لو المشكلة في الحساب/القاعدة نفسها (مش في بياناتنا) |
-| جلسات ZCode/DeepSeek | المساعدة التقنية بالتنفيذ — ارفق لهم هذا الملف + HANDOFF |
+| جلسات ZCode/DeepSeek | المساعدة التقنية بالتنفيذ — ارفق لهم هذا الملف + HANDOFF (على جهاز إسلام) |
 
 **التوكنات المطلوبة للإجراء:** `CLOUDFLARE_D1_TOKEN` (في `.env.local` محليًا /
 `CLOUDFLARE_API_TOKEN` سكرت في GitHub) — القيم لا تُشارك ولا تُكتب في أي ملف.

@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
+  # تعديل ملف التشغيل نفسه بيجربه فورًا
+  push:
+    branches: [main]
+    paths: [".github/workflows/backup-d1.yml"]
 
 # أقل صلاحية: قراءة الكود + قراءة حالة الـruns للارتيفاكت — مفيش أي كتابة
 permissions:
@@ -41,13 +45,20 @@ jobs:
     - name: Show backup summary
       run: cat data/backups/d1/*/manifest.json
 
-    # 3 أيام بس: المستودع الخاص (Private) مساحته المجانية 500 ميجا لكل النسخ مع بعض
-    - name: Upload backup artifact (3 days retention)
+    # المستودع مفتوح وأي حساب GitHub يقدر ينزّل الـArtifacts: الملفات بتتقفل بالمفتاح العام،
+    # ومابتفتحش غير بالمفتاح الخاص اللي على جهاز إسلام (RESTORE.md بند 3)
+    - name: Encrypt backup
+      run: node scripts/backup-crypt.js encrypt data/backups/d1
+
+    # 30 يوم: المساحة مجانية للمستودع المفتوح. لو اتحوّل لخاص لازم تقل (حدّه 500 ميجا)
+    - name: Upload backup artifact (30 days retention)
       uses: actions/upload-artifact@v4
       with:
         name: d1-backup-${{ github.run_id }}
-        path: data/backups/d1/**/*.json.gz
-        retention-days: 3
+        path: |
+          data/backups/d1/**/*.json.gz.enc
+          data/backups/d1/**/manifest.json
+        retention-days: 30
         if-no-files-found: error
 
     # اختياري: رفع إلى Cloudflare R2

@@ -74,3 +74,15 @@ migrate-secrets.ps1
 
 # zcode agent artifacts
 .zcode/
+
+# مستندات داخلية: على الجهاز بس، لأن المستودع مفتوح للناس
+SECURITY-AUDIT-*.md
+HANDOFF-*.md
+INDEXING-RECOVERY-PLAN.md
+baselines/
+data/seo/
+
+# مفاتيح
+*.pem
+!scripts/backup-public.pem
+*.key

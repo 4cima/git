@@ -47,7 +47,7 @@ if (dirs.length === 0) {
 const latest = dirs[0];
 const latestDir = path.join(BACKUP_ROOT, latest);
 
-const files = fs.readdirSync(latestDir).filter(f => f.endsWith('.json') || f.endsWith('.json.gz'));
+const files = fs.readdirSync(latestDir).filter(f => f.endsWith('.json') || f.endsWith('.json.gz') || f.endsWith('.json.gz.enc'));
 if (files.length === 0) {
   console.error(`❌  مجلد النسخة ${latest} فارغ`);
   process.exit(1);

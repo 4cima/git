@@ -3,7 +3,7 @@
 // ============================================
 require('dotenv').config({ path: './.env.local' })
 
-const TMDB_KEY = process.env.TMDB_API_KEY || 'afef094e7c0de13c1cac98227a61da4d'
+const TMDB_KEY = process.env.TMDB_API_KEY
 const TMDB_URL = 'https://api.themoviedb.org/3'
 
 const START_PAGE = 1

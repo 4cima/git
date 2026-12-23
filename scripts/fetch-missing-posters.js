@@ -11,7 +11,7 @@ const pLimit = require('p-limit').default || require('p-limit');
 console.log('🖼️ جلب الملصقات المفقودة\n');
 console.log('═'.repeat(100));
 
-const TMDB_KEY = process.env.TMDB_API_KEY || 'afef094e7c0de13c1cac98227a61da4d';
+const TMDB_KEY = process.env.TMDB_API_KEY;
 const TMDB_URL = 'https://api.themoviedb.org/3';
 const CONCURRENCY = 50;
 const limiter = pLimit(CONCURRENCY);

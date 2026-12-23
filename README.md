@@ -63,6 +63,8 @@ Clean, production-ready data ingestion from TMDB to Cloudflare D1.
 │   ├── 3-sync-to-d1.js             # Sync to Cloudflare D1 production
 │   ├── 4-precompute-similar.js     # Precompute similar/recommended (by popularity)
 │   ├── update-content.js           # New titles + new episodes (weekly, GitHub Actions)
+│   ├── backup-crypt.js             # Encrypts backups before they leave for GitHub
+│   ├── guard-secrets.js            # Blocks a push that contains a key (.githooks/pre-push)
 │   ├── setup-ingest-veto.js        # Titles the weekly import must never bring back
 │   ├── refresh-popularity.js       # Daily popularity/ratings from TMDB (GitHub Actions)
 │   ├── rebuild-lists.js            # All precomputed lists + sitemap, changes only

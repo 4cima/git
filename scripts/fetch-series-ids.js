@@ -4,7 +4,7 @@
 require('dotenv').config({ path: './.env.local' })
 const db = require('./services/local-db')
 
-const TMDB_KEY = process.env.TMDB_API_KEY_2 || '1298554bf3b09eee57972f0876ad096e'
+const TMDB_KEY = process.env.TMDB_API_KEY_2
 const TMDB_URL = 'https://api.themoviedb.org/3'
 const PAGES_PER_CATEGORY = 500
 const DELAY_MS = 300
